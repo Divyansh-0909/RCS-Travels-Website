@@ -58,6 +58,9 @@
     ['focus-border', 'Focused input border', '#3067FD', '#243AFB'],
     ['disabled-background', 'Disabled input background', '#E8E8EC', '#262636'],
     ['disabled-border', 'Disabled input border', '#D8D8DE', '#363644'],
+    ['frame-tray', 'Frame tray (headings and links)', '#F3F3F5', '#161616'],
+    ['frame-panel', 'Frame panel (content)', '#FFFFFF', '#232220'],
+    ['frame-divider', 'Frame panel dividers', '#D8D8DE', '#1C1C23'],
   ];
   const responsibilityKeys = responsibilityFields.map(([role, label, light, dark]) => [
     register(`responsibility-review.${role}.light`, `Responsibility review light: ${label}`, light),

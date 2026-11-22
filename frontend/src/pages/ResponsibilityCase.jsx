@@ -8,12 +8,19 @@ import {useResponsibilityPageSize} from '../hooks/useResponsibilityPageSize';
 import {ReviewTopBar,CaseHeader,ORIGINAL_REFRESH_ACTION} from '../components/responsibility/story/PageChrome';
 import {DEFAULT_FILTERS,OpenCasesTable} from '../components/responsibility/story/CaseBrowser';
 import ReviewJourney from '../components/responsibility/story/ReviewJourney';
+import {WithAppRail} from '../components/ui/AppRail';
+import {ReviewSkeleton} from '../components/responsibility/story/ReviewSkeletons';
 import {Feedback} from '../components/responsibility/story/ui/feedback';
 import {RefreshCw,ArrowLeft} from '../components/responsibility/story/ui/icons';
 import {Button} from '../components/responsibility/ui/button';
 import '../components/responsibility/appearance.css';
 import '../components/responsibility/story/story.css';
 
+// The step a saved draft of this case was on, so its loading skeleton matches what opens.
+function draftStep(drafts,caseId){
+  for(const [key,value] of drafts){try{if(JSON.parse(key)[0]===caseId)return value?.step||0;}catch{/* Keys are written by this page. */}}
+  return 0;
+}
 export default function ResponsibilityCase() {
   const api=useApi(),{resolvedTheme,setTheme}=useTheme();
   const [params,setParams]=useSearchParams(),caseId=params.get('case')?.trim()??'';
@@ -66,15 +73,15 @@ export default function ResponsibilityCase() {
       if(overlap>0)window.scrollBy({top:overlap,behavior:'instant'});
     });
   }
-  return <main className="responsibility-page responsibility-story" data-testid="responsibility-page" data-motion-input={inputMode} onFocusCapture={revealFocusedControl}>
+  return <WithAppRail className="responsibility-rail-page"><main className="responsibility-page responsibility-story" data-testid="responsibility-page" data-motion-input={inputMode} onFocusCapture={revealFocusedControl}>
     <div ref={frame} className="template-page mx-auto max-w-[1440px] space-y-6 px-4 pt-3 pb-6 sm:px-6 sm:pt-4 sm:pb-8 lg:px-8">
-      <ReviewTopBar theme={resolvedTheme} setTheme={setTheme}/>
+      <ReviewTopBar theme={resolvedTheme} setTheme={setTheme} caseId={caseId}/>
       <fieldset disabled={reviewBusy} className="review-header-fields"><CaseHeader input={input} setInput={value=>{if(!value&&caseId)browseCases();else setDraft({caseId,value});}} cases={suggestions.items} onSelect={openCase} onOpenId={openCase}
         clearCase={()=>{browseCases();requestAnimationFrame(()=>document.getElementById('responsibility-case-id')?.focus());}}
         caseOpen={!!caseId} filters={filters} onFilter={setFilters} refreshCase={()=>setRefresh(value=>value+1)} refreshing={loading||(!caseId&&cases.loading)} searchLoading={suggestions.loading||query!==input.trim()} searchError={!!suggestions.error}/></fieldset>
-      {caseId?(loading?<Feedback kind="loading">Loading case…</Feedback>:error?<div className="case-load-error"><Feedback kind="error">{error}</Feedback><div className="flex gap-3"><Button variant="outline" className={ORIGINAL_REFRESH_ACTION} onClick={()=>setRefresh(value=>value+1)}><RefreshCw/>Retry</Button><Button variant="outline" className={ORIGINAL_REFRESH_ACTION} onClick={browseCases}><ArrowLeft/>Open cases</Button></div></div>:context?<ReviewJourney key={identity} context={context} api={api} footerRef={footer} inputMode={inputMode} draft={drafts.get(identity)} onDraftChange={storeDraft} onReviewed={reviewed} onBrowse={browseCases} receipt={receipt?.caseId===caseId?receipt:null} onBusyChange={setReviewBusy} onResume={()=>setReceipt(null)}/>:null)
+      {caseId?(loading?<ReviewSkeleton step={draftStep(drafts,caseId)} footerRef={footer}/>:error?<div className="case-load-error"><Feedback kind="error">{error}</Feedback><div className="flex gap-3"><Button variant="outline" className={ORIGINAL_REFRESH_ACTION} onClick={()=>setRefresh(value=>value+1)}><RefreshCw/>Retry</Button><Button variant="outline" className={ORIGINAL_REFRESH_ACTION} onClick={browseCases}><ArrowLeft/>Open cases</Button></div></div>:context?<ReviewJourney key={identity} context={context} api={api} footerRef={footer} inputMode={inputMode} draft={drafts.get(identity)} onDraftChange={storeDraft} onReviewed={reviewed} onBrowse={browseCases} receipt={receipt?.caseId===caseId?receipt:null} onBusyChange={setReviewBusy} onResume={()=>setReceipt(null)}/>:null)
         :<OpenCasesTable key={JSON.stringify([queryKey,page.index])} footerRef={footer} cases={cases.items} total={cases.total} loading={cases.loading} error={cases.error} onRetry={()=>setRefresh(value=>value+1)} onSelect={openCase} onReset={()=>{setDraft({caseId:'',value:''});setFilters(DEFAULT_FILTERS);}} actionClassName={ORIGINAL_REFRESH_ACTION} filtered={!!query || Object.values(filters).some(value=>value!=="all")} direction={direction} onDirectionChange={setDirection} pageIndex={page.index} pageSize={pageSize} hasNext={!!cases.nextCursor}
           onPrevious={()=>setPagination({...page,index:Math.max(0,page.index-1)})} onNext={()=>{if(cases.nextCursor)setPagination({key:queryKey,cursors:[...page.cursors.slice(0,page.index+1),cases.nextCursor],index:page.index+1});}}/>}
     </div>
-  </main>;
+  </main></WithAppRail>;
 }

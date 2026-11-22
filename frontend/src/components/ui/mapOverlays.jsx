@@ -6,6 +6,7 @@ import hatchbackMapVehicle from "../../assets/vehicles-v2/hatchback-map.webp";
 import sedanMapVehicle from "../../assets/vehicles-v2/sedan-map.webp";
 import suvMapVehicle from "../../assets/vehicles-v2/suv-map.webp";
 import premiumSuvMapVehicle from "../../assets/vehicles-v2/suv-premium-map.webp";
+import palette from "../../../../shared/theme/final-palette.json";
 
 // Shared map furniture for every screen that draws a ride on the singleton
 // map (VehicleSelect, TrackingPage). Overlay handles are module-level for the
@@ -28,7 +29,7 @@ const ENDPOINT_X = 20;
 const ENDPOINT_CIRCLE_Y = 12;
 const ENDPOINT_TIP_Y = 32;
 const PICKUP_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="#ffffff"/></g></svg>`;
-const DROP_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="#243AFB" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="#243AFB"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="3" fill="#0A0A19"/></g></svg>`;
+const DROP_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="#243AFB" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="#243AFB"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="3" fill="${palette.colors['brand.3']}"/></g></svg>`;
 const LIVE_DRIVER_MARKER_SIZE = 72;
 const LIVE_VEHICLE_CLASSES = new Set(["hatchback", "sedan", "suv", "suv_premium"]);
 // Keep these logical sizes aligned with the generated captain-app marker assets.

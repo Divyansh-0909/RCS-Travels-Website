@@ -18,7 +18,7 @@ export function check(event) {
     if (!input.limit && large(input.file_path ?? input.path ?? '')) return redirect;
     if (Number(input.limit) > 350) return redirect;
   }
-  if (!/^(Bash|exec_command|shell_command|shell)$/.test(event.tool_name ?? '')) return null;
+  if (!/^(Bash|PowerShell|exec_command|shell_command|shell)$/.test(event.tool_name ?? '')) return null;
   const command = input.command ?? input.cmd ?? '';
   if (typeof command !== 'string') return null;
   // Deliberately recognize simple literal reads, not arbitrary shell programs.

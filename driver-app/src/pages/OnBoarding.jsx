@@ -6,10 +6,11 @@ import { useNavigate } from "react-router-native";
 import AppText from "../components/AppText";
 import { useLanguage } from '../i18n';
 import { signOutCurrentSession } from '../../../shared/auth/signOutCurrentSession.mjs';
+import { themeColors } from '../theme/colors';
 
 const backgroundIllustration = require("../../assets/app-mobile.webp");
 
-const SCRIMBOTTOM = "linear-gradient(to top, #0A0A19 5%, #0A0A19 15%, rgba(10,10,25,0) 40%)";
+const SCRIMBOTTOM = `linear-gradient(to top, ${themeColors.dark.canvas} 5%, ${themeColors.dark.canvas} 15%, ${themeColors.dark.canvas}00 40%)`;
 
 const TITLE_TRACKING = { letterSpacing: -0.72 };
 

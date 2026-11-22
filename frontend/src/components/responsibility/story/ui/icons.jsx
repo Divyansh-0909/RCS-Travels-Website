@@ -7,7 +7,7 @@ import {
   mdiCalendarMonthOutline, mdiMessageTextOutline, mdiCar, mdiAccount,
   mdiAccountGroup, mdiClockOutline, mdiProgressClock, mdiHelpCircleOutline,
   mdiEarth, mdiContentSaveOutline, mdiClipboardCheckOutline, mdiRestore,
-  mdiInboxOutline, mdiMagnifyClose, mdiLoading, mdiCircleOutline,
+  mdiInboxOutline, mdiMagnifyClose, mdiLoading, mdiCircleOutline, mdiInformationOutline,
 } from '@mdi/js';
 
 // Official Pictogrammers MDI 7.4.47 paths. The compatibility exports also replace
@@ -45,6 +45,7 @@ export const FileText = icon('file-document', mdiFileDocument);
 export const TriangleAlert = icon('alert-outline', mdiAlertOutline);
 export const CircleAlert = icon('alert-circle-outline', mdiAlertCircleOutline);
 export const Check = icon('check', mdiCheck);
+export const Info = icon('information-outline', mdiInformationOutline);
 export const Minus = icon('minus', mdiMinus);
 export const MoreHorizontal = icon('dots-horizontal', mdiDotsHorizontal);
 export const History = icon('history', mdiHistory);

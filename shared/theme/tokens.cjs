@@ -22,7 +22,7 @@
  * what makes the utility classes (bg-primary, text-negative, ...) exist, and
  * spread into theme.extend.colors for the app so the same classes exist there.
  */
-// Approved palette exported from the color editor on 3 November 2026.
+// Owner-approved palette exported on 11 November 2026 and adopted on 12 November.
 const approvedPalette = require('./final-palette.json').colors;
 const nearBlack = approvedPalette['brand.3'];
 
@@ -60,7 +60,7 @@ const surfaces = {
   'input-border': 'rgba(255,255,255,0.3)',
   'input-placeholder': 'rgba(255,255,255,0.42)',
   foreground: '#ffffff',
-  'foreground-muted': '#f3f3f3',
+  'foreground-muted': approvedPalette['foundation.2.light'],
 
   text: '#ffffff',
   'text-muted': approvedPalette['brand.9'],

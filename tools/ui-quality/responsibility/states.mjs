@@ -40,19 +40,18 @@ try{
   report.push({name:'text-200-percent',result:'PASS'});await zoom.close();
   const reduced=await pageFor('dark',390,{reducedMotion:'reduce'});
   await reduced.goto(`${origin}/dashboard/responsibility?case=QA-REDUCED`,{waitUntil:'domcontentloaded'});await toForm(reduced);
-  const decision=reduced.getByRole('button',{name:/^Decision:/});await decision.click();await settle(reduced);
-  expect(await reduced.locator('.responsibility-dropdown-menu').evaluate(e=>getComputedStyle(e).transform)).toBe('none');
-  await reduced.screenshot({path:`${out}/screenshots/reduced-motion-menu.png`});await reduced.keyboard.press('Escape');
-  await decision.focus();await reduced.keyboard.press('Enter');
-  expect(await reduced.locator('.responsibility-dropdown-menu').evaluate(e=>getComputedStyle(e).transitionDuration)).toBe('0s');
-  report.push({name:'reduced-motion-and-keyboard-menu',result:'PASS'});await reduced.close();
+  const decision=reduced.getByRole('group',{name:/^Decision/}).getByRole('radio').first();await decision.focus();await reduced.keyboard.press('Space');await settle(reduced);
+  await expect(decision).toBeChecked();
+  expect(await reduced.locator('.choice-card').first().evaluate(e=>getComputedStyle(e).transform)).toBe('none');
+  await reduced.screenshot({path:`${out}/screenshots/reduced-motion-choice.png`});
+  report.push({name:'reduced-motion-and-keyboard-choice',result:'PASS'});await reduced.close();
   const empty=await pageFor('light',390);let calls=0;
   await empty.route('**/api/admin/responsibility/cases?*',async route=>{
     if(!calls++){await new Promise(resolve=>setTimeout(resolve,1500));return route.fulfill({status:503,json:{error:'Synthetic list outage. Please retry.'}});}
     return route.fulfill({json:{items:[],total:0,nextCursor:null,limit:5}});
   });
   await empty.goto(`${origin}/dashboard/responsibility`,{waitUntil:'domcontentloaded'});
-  await expect(empty.locator('.case-empty-state [role=status]')).toContainText('Loading cases');
+  await expect(empty.locator('.open-cases [role=status]')).toContainText('Loading cases');
   await expect(empty.locator('.case-empty-state [role=alert]')).toContainText('Couldn’t load cases.');
   await empty.getByRole('button',{name:'Retry',exact:true}).click();await expect(empty.getByText('No open cases',{exact:true})).toBeVisible();
   await empty.screenshot({path:`${out}/screenshots/empty-list.png`});report.push({name:'list-loading-error-retry-empty',result:'PASS'});await empty.close();

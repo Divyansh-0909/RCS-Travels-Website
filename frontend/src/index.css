@@ -33,15 +33,15 @@
 :root,
 :root[data-theme="legacy"] {
     color-scheme: dark;
-    --canvas: #0A0A19;
-    --immersive: #0A0A19;
+    --canvas: var(--color-near-black);
+    --immersive: var(--color-near-black);
     --surface: #ffffff;
-    --surface-muted: #f3f3f3;
+    --surface-muted: #F3F3F5;
     --raised: #ffffff;
     --ink: #000000;
     --ink-muted: #737373;
     --border: #D8D8DE;
-    --strong: #0A0A19;
+    --strong: var(--color-near-black);
     --on-strong: #ffffff;
     --primary: #243AFB;
     --color-primary: var(--primary);

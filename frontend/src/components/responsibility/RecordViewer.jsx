@@ -11,10 +11,11 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "./ui/collapsible";
+  RecordDisclosureScope,
+  TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger,
+} from "./story/ui/record-collapsible";
 import { ChevronDown, Circle, CircleDot, MessageSquareText, Bot, ClipboardCheck, FileText, History } from './story/ui/icons';
 import {
-  TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger,
   Trace, TraceIcon, TraceTitle,
 } from "./ui/trace";
 import {
@@ -416,21 +417,7 @@ function RecordTraceSection({ title, icon: Icon = FileText, defaultOpen = true, 
 function DifferenceTrace({ value }) {
   const differences = Array.isArray(value) ? value : [value];
   if (!differences.length) return <p className="text-sm text-ink-muted">No differences were recorded.</p>;
-  return <div className="record-difference-groups">{differences.map((difference, index) => {
-    if (!difference || typeof difference !== 'object' || Array.isArray(difference)) {
-      return <Trace key={index}><RecordTraceSection title={`Difference ${index + 1}`} icon={MessageSquareText}><DataValue value={difference} /></RecordTraceSection></Trace>;
-    }
-    const { claimKey, observations, ...metadata } = difference;
-    const heading = typeof claimKey === 'string' && claimKey.trim() ? recordLabel(claimKey) : `Difference ${index + 1}`;
-    return <section key={index} aria-label={heading} className="record-difference-group">
-      <h3>{heading}</h3>
-      {Object.keys(metadata).length > 0 && <DataValue value={metadata} />}
-      <Trace className="record-trace">{Array.isArray(observations) && observations.length > 0
-        ? observations.map((observation, account) => <RecordTraceSection key={account} title={`Saved account ${account + 1}`} icon={MessageSquareText}><DataValue value={observation} /></RecordTraceSection>)
-        : <RecordTraceSection title="Saved accounts" icon={MessageSquareText}><DataValue value={observations} /></RecordTraceSection>}
-      </Trace>
-    </section>;
-  })}</div>;
+  return <Trace className="record-trace"><RecordTraceSection title="Where the saved accounts differ" icon={MessageSquareText}><ContradictionList value={differences} /></RecordTraceSection></Trace>;
 }
 
 const assessmentTraceIcons = { suggestion: Bot, informationChecks: ClipboardCheck, serviceRules: FileText, assessmentHistory: History, work: CircleDot };
@@ -445,13 +432,80 @@ function AssessmentTrace({ value }) {
   </RecordTraceSection>)}</Trace>;
 }
 
+// Every record sheet uses the same shape: titled sections, each a card of label and value rows.
+const sectionIcons = { evidence: FileText, evidenceVersions: History, timeline: History, chronology: History, events: History, completeness: ClipboardCheck, validation: ClipboardCheck, contradictions: MessageSquareText, statements: MessageSquareText };
+function splitFields(value) {
+  const scalars = {}, groups = [];
+  for (const [key, entry] of Object.entries(value)) {
+    if (rootReferences.has(key)) continue;
+    if (entry != null && typeof entry === 'object' && !isScalarList(entry) && !(Array.isArray(entry) && !entry.length)) groups.push([key, entry]);
+    else scalars[key] = entry;
+  }
+  return { scalars, groups };
+}
+
+function GenericTrace({ value }) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return <DataValue value={value} />;
+  const { scalars, groups } = splitFields(value);
+  if (!Object.keys(scalars).length && !groups.length) return <DataValue value={value} />;
+  // Beside a full evidence record the other details are a closed footnote at the end, not the first thing read.
+  const hasEvidence = groups.some(([key]) => key === 'evidence');
+  return <Trace className="record-trace">
+    {Object.keys(scalars).length > 0 && !hasEvidence && <RecordTraceSection title="Details" icon={FileText}><DataValue value={scalars} depth={1} /></RecordTraceSection>}
+    {groups.map(([key, entry], index) => key === 'evidence' && entry && typeof entry === 'object' && !Array.isArray(entry)
+      ? <EvidenceSections key={key} value={entry} />
+      : <RecordTraceSection key={key} title={recordLabel(key)} icon={sectionIcons[key] || FileText} defaultOpen={index < 2}><DataValue value={entry} field={key} depth={1} /></RecordTraceSection>)}
+    {Object.keys(scalars).length > 0 && hasEvidence && <RecordTraceSection title="Other details" icon={FileText} defaultOpen={false}><DataValue value={scalars} depth={1} /></RecordTraceSection>}
+  </Trace>;
+}
+
+// One saved account in a list of differences: what it said, and which records it came from.
+function ObservationRow({ observation, index }) {
+  const plain = observation && typeof observation === 'object' && !Array.isArray(observation) && Object.hasOwn(observation, 'value');
+  const sources = plain && Array.isArray(observation.evidenceIds) ? observation.evidenceIds : [];
+  return <div className="record-field grid min-w-0" data-record-layout="inline">
+    <dt>Account {index + 1}</dt>
+    <dd className="min-w-0">{plain ? <><span className="block">{recordScalar(observation.value, 'value')}</span>{sources.length > 0 && <span className="record-source-note">From record {sources.join(', ')}</span>}</> : <DataValue value={observation} depth={2} />}</dd>
+  </div>;
+}
+
+function ContradictionList({ value }) {
+  const items = Array.isArray(value) ? value : [value];
+  if (!items.length) return <p className="text-ink-muted">None recorded</p>;
+  return <div className="record-contradictions">{items.map((item, index) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return <DataValue key={index} value={item} depth={1} />;
+    const { claimKey, observations, ...rest } = item;
+    return <section key={index} className="record-contradiction">
+      <h4>{typeof claimKey === 'string' && claimKey.trim() ? recordLabel(claimKey) : 'Difference ' + (index + 1)}</h4>
+      <dl className="record-fields">
+        {(Array.isArray(observations) ? observations : []).map((observation, account) => <ObservationRow key={account} observation={observation} index={account} />)}
+      </dl>
+      {Object.keys(rest).length > 0 && <DataValue value={rest} depth={2} />}
+    </section>;
+  })}</div>;
+}
+
+function EvidenceSections({ value }) {
+  const field = ['timeline', 'chronology', 'events'].find(key => Array.isArray(value[key]));
+  const checks = value.completeness && typeof value.completeness === 'object' && !Array.isArray(value.completeness)
+    ? Object.fromEntries(Object.entries(value.completeness).filter(([key]) => ['complete', 'missing', 'unavailable'].includes(key))) : null;
+  const metadata = Object.fromEntries(Object.entries(value).filter(([key]) => ![field, 'reportedReason', 'contradictions', 'completeness'].includes(key) && !rootReferences.has(key)));
+  return <>
+    {Object.hasOwn(value, 'reportedReason') && <RecordTraceSection title="Reported reason" icon={FileText}><p className="record-paragraph">{recordScalar(value.reportedReason, 'reportedReason')}</p></RecordTraceSection>}
+    {field && <RecordTraceSection title="Recorded events" icon={History}><DataValue value={value[field]} field={field} timeline depth={1} /></RecordTraceSection>}
+    {checks && Object.keys(checks).length > 0 && <RecordTraceSection title="Information checks" icon={ClipboardCheck}><DataValue value={checks} depth={1} /></RecordTraceSection>}
+    {Object.hasOwn(value, 'contradictions') && <RecordTraceSection title="Details that do not match" icon={MessageSquareText}><ContradictionList value={value.contradictions} /></RecordTraceSection>}
+    {Object.keys(metadata).length > 0 && <RecordTraceSection title="More about these records" icon={FileText} defaultOpen={false}><DataValue value={metadata} depth={1} /></RecordTraceSection>}
+  </>;
+}
+
 export function RecordDetails({ title, value, layout, empty = 'No saved details are available.' }) {
-  return <div className="record-data min-w-0 text-ink" role="region" aria-label={`${title} record`}>
+  return <RecordDisclosureScope><div className="record-data min-w-0 text-ink" role="region" aria-label={`${title} record`}>
     {value == null ? <p className="text-sm leading-5 text-ink-muted">{empty}</p> : <>
-      {layout === 'differences' ? <DifferenceTrace value={value} /> : layout === 'assessment' ? <AssessmentTrace value={value} /> : <DataValue value={value} />}
+      {layout === 'differences' ? <DifferenceTrace value={value} /> : layout === 'assessment' ? <AssessmentTrace value={value} /> : <GenericTrace value={value} />}
       <Disclosure label="Technical record"><pre aria-label={`${title} technical record`} tabIndex={0} className="record-technical max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-muted p-3 text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{JSON.stringify(value,null,2)}</pre></Disclosure>
     </>}
-  </div>;
+  </div></RecordDisclosureScope>;
 }
 
 export default function RecordViewer({

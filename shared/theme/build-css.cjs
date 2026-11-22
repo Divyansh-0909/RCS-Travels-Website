@@ -104,7 +104,7 @@ const schemeBlock = (scheme) => {
     'input-border': dark ? 'rgba(255,255,255,0.3)' : values.borderUi,
     'input-placeholder': dark ? 'rgba(255,255,255,0.42)' : values.inkMuted,
   });
-  for (const role of ['border', 'input-border', 'input-background', 'lookup-background', 'focus-border', 'disabled-background', 'disabled-border']) {
+  for (const role of ['border', 'input-border', 'input-background', 'lookup-background', 'focus-border', 'disabled-background', 'disabled-border', 'frame-tray', 'frame-panel', 'frame-divider']) {
     variables[`responsibility-${role}`] = palette[`responsibility-review.${role}.${scheme}`];
   }
   // A scoped panel can follow the account theme inside a legacy marketing page.

@@ -8,6 +8,8 @@ import { mdiClose, mdiHome, mdiMenu } from '@mdi/js';
 import { useViewNavigate } from "../../hooks/useViewNavigate";
 import { useExitAnim } from "../../hooks/useExitAnim";
 import BrandWordmark from './BrandWordmark';
+import AppRail from './AppRail';
+import { useAuth } from '@clerk/clerk-react';
 
 // Every panel these pages float over their content gets the same dim behind it
 // as Outstation's booking panel: the page recedes instead of competing with the
@@ -49,17 +51,23 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     // on sm+ both columns are always visible and this state is inert. Pages that
     // are opened onto a specific tab (navbar's Ride History) start on content.
     const [menuOpen, setMenuOpen] = useState(!startOnContent);
+    // Signed-in pages navigate from the left rail; signed-out visitors keep the wordmark home link.
+    const { isSignedIn } = useAuth();
 
     return (
-        <div className="box-border w-[100vw] max-w-full h-[100dvh] flex flex-col justify-center items-center overflow-x-hidden px-5 sm:px-10 bg-surface text-ink">
+        <div className="flex h-[100dvh] w-[100vw] max-w-full overflow-hidden bg-surface">
+        <AppRail />
+        <div className="box-border min-w-0 flex-1 h-[100dvh] flex flex-col justify-center items-center overflow-x-hidden px-5 sm:px-10 bg-surface text-ink">
             <PanelBackdrop open={panelOpen} onClose={onPanelClose} />
             <div className="flex h-[58px] w-full shrink-0 justify-start items-center gap-3 sm:h-[90px]">
-                <BrandWordmark as="h3" onClick={() => navigate('/')} className="sm:block hidden cursor-pointer text-ink pl-1 opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />
-                <Icon onClick={() => navigate('/')} className="sm:hidden block cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" path={mdiHome} size={1.2} />
+                {!isSignedIn && <>
+                    <BrandWordmark as="h3" onClick={() => navigate('/')} className="sm:block hidden cursor-pointer text-ink pl-1 opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />
+                    <Icon onClick={() => navigate('/')} className="sm:hidden block cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" path={mdiHome} size={1.2} />
+                </>}
                 {title && (
                     <>
-                        <span className="text-ink-muted/50 text-xl font-light select-none">/</span>
-                        <h3 className="text-ink-muted text-xl">{title}</h3>
+                        {!isSignedIn && <span className="text-ink-muted/50 text-xl font-light select-none">/</span>}
+                        <h3 className="text-ink-muted text-xl pl-1">{title}</h3>
                     </>
                 )}
                 <IconButton type="button" aria-label={menuOpen ? dc("Hide sections") : dc("Show sections")} onClick={() => setMenuOpen((open) => !open)} className="ml-auto sm:hidden shrink-0"><Icon path={menuOpen ? mdiClose : mdiMenu} size={1.2} /></IconButton>
@@ -92,6 +100,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                     {children}
                 </div>
             </div>
+        </div>
         </div>
     );
 };
