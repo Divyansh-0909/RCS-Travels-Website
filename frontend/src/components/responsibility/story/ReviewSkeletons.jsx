@@ -72,10 +72,10 @@ function OverviewSkeleton() {
 function EvidenceSkeleton() {
   return <div className="chapter-body evidence-body"><div className="evidence-step"><div className="evidence-panels">
     <div className="timeline-column"><FramePanel as="div" className="evidence-panel timeline-panel" label={<PanelLabel w="12rem"/>} aside={<RecordAction w="7rem"/>}>
-      <div className="timeline-scroll"><ol className="ride-timeline">{['9rem','11rem','8rem'].map(w=><li key={w}><span className="event-dot"/><time><Bone w="3.75rem"/></time><div className="event-content"><h3><Bone w={w}/></h3><p><Bone w="80%"/></p><div className="event-meta"><Bone shape="pill" w="5rem"/><Bone shape="pill" w="5.5rem"/></div></div></li>)}</ol></div>
+      <div className="timeline-scroll"><ol className="ride-timeline">{['9rem','11rem','8rem'].map(w=><li key={w} className="history-event"><span className="history-mark"/><div className="history-body"><div className="history-head"><h3><Bone w={w}/></h3><time><Bone w="3.5rem"/></time></div><p><Bone w="80%"/></p><div className="history-meta"><Bone w="3.5rem"/><Bone shape="pill" w="5.5rem"/></div></div></li>)}</ol></div>
     </FramePanel></div>
     <div className="accounts-panel"><FramePanel as="div" className="evidence-panel accounts" label={<PanelLabel w="11rem"/>} aside={<RecordAction w="7rem"/>}>
-      <ul className="account-compare">{['85%','70%'].map(w=><li key={w} className="account-quote"><span className="account-speaker source-label"><Bone shape="icon"/><Bone w="3rem"/></span><blockquote><p><Bone w={w}/></p></blockquote></li>)}</ul>
+      <ul className="account-columns">{['85%','70%'].map(w=><li key={w} className="account-quote"><span className="account-speaker source-label"><Bone shape="icon"/><Bone w="3rem"/></span><blockquote><p><Bone w={w}/><br/><Bone w="50%"/></p></blockquote></li>)}</ul>
     </FramePanel></div>
   </div></div></div>;
 }

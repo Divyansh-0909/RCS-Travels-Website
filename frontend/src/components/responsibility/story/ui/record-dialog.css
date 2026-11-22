@@ -60,7 +60,7 @@ html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron,
 /* Record sheet, after the shadcn/ui Base UI Sheet (side=right): flush to the top, right and
    bottom edges, one surface in the review tray color (expanded record cards use the panel color), a left border, and a short slide with a fade.
    Size and placement come from the Tailwind classes in motion-dialog.jsx. */
-.responsibility-story-layer.review-dialog.review-sheet { --surface: var(--review-frame-tray); --canvas: var(--review-frame-tray); --surface-muted: var(--review-frame-card); --border: var(--review-frame-divider); --responsibility-input-background: var(--review-frame-card);
+.responsibility-story-layer.review-dialog.review-sheet { --surface: var(--review-frame-tray); --canvas: var(--review-frame-tray); --surface-muted: var(--review-frame-card); --border: var(--responsibility-border); --responsibility-input-background: var(--review-frame-card);
   max-height: none; border-radius: 0; background: var(--review-frame-tray); box-shadow: -12px 0 32px -8px rgb(0 0 0 / .16), -2px 0 6px -2px rgb(0 0 0 / .08); font-size: .875rem; line-height: 1.25rem; transform: none; }
 .responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 0; transform: translateX(2.5rem); }
 html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet { transition-duration: var(--motion-enter-duration); transition-timing-function: var(--motion-easing); }
