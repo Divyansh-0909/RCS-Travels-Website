@@ -6,6 +6,7 @@ import { Feedback } from './ui/feedback';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { Button, buttonVariants } from '@/components/responsibility/ui/button';
 import { Badge } from '@/components/responsibility/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/responsibility/ui/avatar';
 import { Label } from '@/components/responsibility/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/responsibility/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -17,12 +18,34 @@ import { Bone, CaseRowsSkeleton, SuggestionsSkeleton } from './ReviewSkeletons';
 export const DEFAULT_FILTERS = { status: 'all', reporter: 'all', period: 'all' };
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
-// Phones show one direct word; the full status stays for wider screens and screen readers.
 const SHORT_STATUS = { 'Needs review': 'Review', 'In review': 'Processing', 'Waiting for details': 'Waiting' };
 function StatusBadge({ status }) {
-  const compactLines = { 'Needs review': ['Needs', 'review'], 'Waiting for details': ['Waiting for', 'details'] }[status];
   const short = SHORT_STATUS[status];
-  return <Badge variant="secondary" className="case-status" data-case-status={status} title={short ? status : undefined}><CaseStatusIcon status={status} data-icon="inline-start" className="size-3" /><span className="case-status-label">{compactLines ? <>{compactLines[0]}<span className="case-status-break"> </span>{compactLines[1]}</> : status}</span>{short && <span className="case-status-short" aria-hidden="true">{short}</span>}</Badge>;
+  return (
+    <Badge variant="secondary" className="case-status relative w-max max-w-none whitespace-nowrap" data-case-status={status} title={short ? status : undefined}>
+      <CaseStatusIcon status={status} data-icon="inline-start" className="size-3" />
+      {short && <span className="sr-only">{status}</span>}
+      <span aria-hidden={short ? true : undefined}>{short ?? status}</span>
+    </Badge>
+  );
+}
+
+function CaseReporter({ reporter, reporterInitial }) {
+  return (
+    <span className="source-label">
+      {(reporter === 'Driver' || reporter === 'Rider') && (
+        <Avatar className="size-6" aria-hidden="true">
+          <AvatarFallback className="text-xs">{reporterInitial || reporter[0]}</AvatarFallback>
+        </Avatar>
+      )}
+      {reporter === 'Booking record' && (
+        <span className="grid size-6 shrink-0 place-items-center" aria-hidden="true">
+          <SourceIcon by={reporter} monochrome />
+        </span>
+      )}
+      {reporter}
+    </span>
+  );
 }
 
 export function CaseSearch({ cases, input, setInput, onSelect, clearCase, inputClassName, loading = false, error = false, onOpenId }) {
@@ -114,7 +137,7 @@ export function OpenCasesTable({ cases, total, onSelect, onReset, actionClassNam
     { accessorKey: 'id', header: 'Case', cell: ({ row }) => <div className="case-id-cell"><CaseIdCopy id={row.original.id} onCopy={copyIds} /><button className="case-id-link" onClick={() => selectCase.current(row.original)} aria-label={'Review case ' + row.original.id}>{row.original.id}</button></div> },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
     { accessorKey: 'booking', header: 'Booking' },
-    { accessorKey: 'reporter', header: 'Reported by', cell: ({ row }) => <span className="source-label"><SourceIcon by={row.original.reporter} monochrome />{row.original.reporter}</span> },
+    { accessorKey: 'reporter', header: 'Reported by', cell: ({ row }) => <CaseReporter reporter={row.original.reporter} reporterInitial={row.original.reporterInitial} /> },
     { accessorKey: 'opened', header: () => <Button variant="ghost" className="table-sort-button" onClick={() => sortRef.current.onDirectionChange(sortRef.current.direction === "desc" ? "asc" : "desc")}>Opened</Button>, cell: ({ row }) => <time dateTime={row.original.opened} title={dateFormat.format(new Date(row.original.opened)) + ', ' + timeFormat.format(new Date(row.original.opened)).toUpperCase()}>{dateFormat.format(new Date(row.original.opened))}<span className="case-opened-time">{timeFormat.format(new Date(row.original.opened)).toUpperCase()}</span></time> },
   ], [copyIds]);
   const tableCases = useMemo(() => loading || error ? [] : cases, [loading, error, cases]);

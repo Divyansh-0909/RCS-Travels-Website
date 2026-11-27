@@ -31,6 +31,32 @@ export function caseBrowserReporter(snapshot) {
   return roles.size === 1 ? [...roles][0] : 'Booking record'
 }
 
+const reporterEvidence = {
+  Driver: { field: 'driverId', kinds: ['assigned_driver_at_cancellation', 'assigned_driver_at_incident', 'assignment_at_customer_transition'] },
+  Rider: { field: 'userId', kinds: ['booking_state_at_driver_cancellation', 'booking_state_at_incident', 'booking_state_at_customer_transition'] },
+}
+
+function reporterProfileId(snapshot, bookingId, reporter) {
+  const evidence = reporterEvidence[reporter]
+  if (!evidence || snapshot?.bookingId !== bookingId || !Array.isArray(snapshot.timeline)) return null
+
+  // Use the incident assignment so a later reassignment cannot change the avatar.
+  const ids = new Set()
+  for (const entry of snapshot.timeline) {
+    if (entry?.source !== `booking:${bookingId}` || entry.basis !== 'direct' || entry.availability !== 'available'
+      || !evidence.kinds.includes(entry.kind)) continue
+    const id = entry.value?.[evidence.field]
+    if (typeof id === 'string' && id.trim()) ids.add(id)
+  }
+  return ids.size === 1 ? ids.values().next().value : null
+}
+
+async function profileInitials(model, ids) {
+  if (!ids.size) return new Map()
+  const profiles = await model.findMany({ where: { id: { in: [...ids] } }, select: { id: true, name: true } })
+  return new Map(profiles.map(({ id, name }) => [id, Array.from(name?.trim() ?? '')[0]?.toUpperCase() ?? null]))
+}
+
 const roleQuery = roles => ({ OR: roles.flatMap(role => [
   { evidenceSnapshot: { path: ['reportedBy'], equals: role } },
   { evidenceSnapshot: { path: ['reporter', 'role'], equals: role } },
@@ -78,9 +104,21 @@ export async function listResponsibilityCases(input, { db, now = new Date() }) {
       take: query.limit + 1, select: { id: true, bookingId: true, state: true, caseType: true, createdAt: true, evidenceSnapshot: true } }),
     db.responsibilityCase.count({ where }),
   ])
-  const items = rows.slice(0, query.limit).map(row => ({ id: row.id, booking: row.bookingId,
-    state: row.state, status: caseBrowserStatus(row.state), issue: row.caseType,
-    reporter: caseBrowserReporter(row.evidenceSnapshot), opened: row.createdAt.toISOString() }))
+  const profileIds = { Driver: new Set(), Rider: new Set() }
+  const page = rows.slice(0, query.limit).map(row => {
+    const reporter = caseBrowserReporter(row.evidenceSnapshot)
+    const profileId = reporterProfileId(row.evidenceSnapshot, row.bookingId, reporter)
+    if (profileId) profileIds[reporter].add(profileId)
+    return { row, reporter, profileId }
+  })
+  const [driverInitials, riderInitials] = await Promise.all([
+    profileInitials(db.driver, profileIds.Driver),
+    profileInitials(db.user, profileIds.Rider),
+  ])
+  const initials = { Driver: driverInitials, Rider: riderInitials }
+  const items = page.map(({ row, reporter, profileId }) => ({ id: row.id, booking: row.bookingId,
+    state: row.state, status: caseBrowserStatus(row.state), issue: row.caseType, reporter,
+    reporterInitial: initials[reporter]?.get(profileId) ?? null, opened: row.createdAt.toISOString() }))
   const last = items.at(-1)
   return { items, total, limit: query.limit,
     nextCursor: rows.length > query.limit && last ? Buffer.from(JSON.stringify([last.opened, last.id])).toString('base64url') : null }

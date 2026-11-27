@@ -91,12 +91,11 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     );
 
     return (
-        <div className="flex h-[100dvh] w-[100vw] max-w-full overflow-hidden bg-surface">
+        <div className="flex h-[100dvh] w-[100vw] max-w-full overflow-hidden bg-surface dark:bg-canvas">
         <AppRail />
         {/* sm+: the sections continue the rail's surface and end in squircle
-            corners on the right. Browsers without corner-shape get plain rounding.
-            A hairline divides it from the rail, which only shows signed in on md+. */}
-        <aside className={`hidden sm:flex h-[100dvh] w-56 lg:w-64 shrink-0 flex-col overflow-y-auto rounded-r-[56px] [corner-shape:squircle] bg-surface-muted px-3 text-ink ${isSignedIn ? "md:border-l md:border-border" : ""}`}>
+            corners on the right. Browsers without corner-shape get plain rounding. */}
+        <aside className="hidden sm:flex h-[100dvh] w-56 lg:w-64 shrink-0 flex-col overflow-y-auto rounded-r-[56px] [corner-shape:squircle] border border-border bg-surface-muted px-3 text-ink">
             <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-x-3 px-4">
                 {!isSignedIn && <BrandWordmark as="h3" onClick={() => navigate('/')} className="cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />}
                 {title && <>
@@ -106,7 +105,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
             </div>
             <div className="pt-2 pb-6">{sectionList(true)}</div>
         </aside>
-        <div className="box-border min-w-0 flex-1 h-[100dvh] flex flex-col justify-center items-center overflow-x-hidden px-3 sm:px-10 bg-surface text-ink">
+        <div className="box-border min-w-0 flex-1 h-[100dvh] flex flex-col justify-center items-center overflow-x-hidden px-3 sm:px-10 text-ink">
             <PanelBackdrop open={panelOpen} onClose={onPanelClose} />
             <div className="flex h-[58px] w-full shrink-0 justify-start items-center gap-3 sm:h-[90px]">
                 {!isSignedIn && <Icon onClick={() => navigate('/')} className="sm:hidden block cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" path={mdiHome} size={1.2} />}
@@ -127,7 +126,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                 <div className={`${menuOpen ? "flex animate-account-menu" : "hidden"} w-full sm:hidden justify-start items-start h-full`}>
                     {sectionList(false)}
                 </div>
-                <div className={`${menuOpen ? "hidden" : "flex animate-account-content"} w-full min-w-0 sm:flex flex-col justify-start items-start h-full min-h-0 overflow-hidden bg-surface pb-5 [&>ul]:px-0 sm:[&>ul]:px-5`}>
+                <div className={`${menuOpen ? "hidden" : "flex animate-account-content"} w-full min-w-0 sm:flex flex-col justify-start items-start h-full min-h-0 overflow-hidden pb-5 [&>ul]:px-0 sm:[&>ul]:px-5`}>
                     <div className="flex w-full flex-col items-stretch gap-4 pb-6 px-5 max-sm:px-1 max-sm:pt-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-center gap-3">
                             <h3 className="min-w-0 flex-1 break-words text-4xl sm:text-5xl text-ink font-semibold leading-tight tracking-[-0.04em]">{items[selected]}</h3>

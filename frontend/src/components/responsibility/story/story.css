@@ -416,8 +416,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 :where(.responsibility-story, .responsibility-story-layer) .case-table-footer { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; margin: 0; padding-block: .75rem max(.75rem, env(safe-area-inset-bottom)); background: var(--canvas); color: var(--ink-muted); font-size: .75rem; line-height: 1rem; }
 :where(.responsibility-story, .responsibility-story-layer) .case-pagination-controls { margin-inline-start: auto; }
 /* Balance the visible MDI path and text glyphs, rather than their empty boxes. */
-:where(.responsibility-story, .responsibility-story-layer) .case-status { white-space: normal; max-width: 9rem; padding-left: .40625rem; }
-:where(.responsibility-story, .responsibility-story-layer) .case-status-label { min-width: 0; }
+:where(.responsibility-story, .responsibility-story-layer) .case-status { padding-left: .40625rem; }
 :root[data-theme] .responsibility-story.responsibility-page .case-status[data-slot=badge][data-case-status="Needs review"] { color: var(--status-warning); background: color-mix(in srgb, var(--status-warning) 15%, var(--canvas)); }
 :root[data-theme] .responsibility-story.responsibility-page .case-status[data-slot=badge][data-case-status="In review"] { color: var(--status-info); background: color-mix(in srgb, var(--status-info) 15%, var(--canvas)); }
 :root[data-theme] .responsibility-story.responsibility-page .case-status[data-slot=badge][data-case-status="Waiting for details"] { color: var(--ink-muted); background: var(--surface-muted); }
@@ -441,15 +440,8 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
   :where(.responsibility-story, .responsibility-story-layer) .case-table-frame [data-column=opened] { white-space: normal; }
   :where(.responsibility-story, .responsibility-story-layer) .case-table-footer-content { align-items: flex-start; }
 }
-@media (max-width: 767px) {
-  :where(.responsibility-story, .responsibility-story-layer) .case-status { width: max-content; max-width: none; }
-  :where(.responsibility-story, .responsibility-story-layer) .case-status-break { display: block; }
-}
 @media (min-width: 640px) and (max-width: 767px) {
   :where(.responsibility-story, .responsibility-story-layer) .case-table-frame :is(th, td) { padding-inline: .75rem; }
-}
-@media (max-width: 359px) {
-  :where(.responsibility-story, .responsibility-story-layer) .case-status[data-case-status="Waiting for details"] .case-status-label { width: min-content; }
 }
 :where(.responsibility-story, .responsibility-story-layer) .template-page .decision-fields { grid-template-columns: minmax(0,1fr); }
 :where(.responsibility-story, .responsibility-story-layer) .template-page .decision-fields .form-row:nth-child(3), :where(.responsibility-story, .responsibility-story-layer) .template-page .decision-fields .form-row:has(textarea) { grid-column: 1 / -1; }
@@ -493,10 +485,8 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 .responsibility-story .secondary-copy { color: var(--ink-muted); }
 .responsibility-story .case-load-error { display: grid; gap: 1rem; }
 .responsibility-story-layer.responsibility-select-content { --review-option-background: var(--responsibility-field-background); --review-option-highlight: color-mix(in srgb, var(--ink) 8%, var(--review-option-background)); background: var(--review-option-background); box-shadow: var(--review-dropdown-shadow); font-size: .875rem; }
-/* The case ID takes whatever width the other columns leave and cuts off with an ellipsis at
-   that one length for every row, so the table always fits the screen without sideways scrolling.
-   max-width: 0 lets the column shrink below its text; the width decides how much it may take:
-   a fixed share on wide screens (the other columns keep their spacing), all the spare room below.
+/* The case ID cuts off with an ellipsis at the same width for every row.
+   max-width: 0 lets the column shrink below the intrinsic width of the ID text.
    Narrower screens drop the columns the case page repeats: Booking below 1024px, Reported by below 768px. */
 .responsibility-story .case-id-link { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .responsibility-story .case-table-frame [data-column=id] { width: 40%; max-width: 0; }
@@ -509,7 +499,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 }
 /* From tablet width up the other columns stay on one line; only the case ID gives way. */
 @media (min-width: 768px) {
-  .responsibility-story .case-table-frame :is(th, td):not([data-column=id]), .responsibility-story .case-table-frame .case-status, .responsibility-story .case-table-frame .case-status * { white-space: nowrap; }
+  .responsibility-story .case-table-frame :is(th, td):not([data-column=id]) { white-space: nowrap; }
 }
 
 .responsibility-story .account-messages:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: .5rem; }
@@ -973,14 +963,11 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 .responsibility-story .step-heading { flex: 1 1 18rem; min-width: 0; }
 .responsibility-story .step-heading-row .step-tabs { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; }
 
-/* Phones: each status shows one direct word (the full wording stays for screen readers and
-   on hover), so badges stay on one line and the date column keeps its two short lines;
-   the case ID gives up the width instead (it still cuts off at one length for every row). */
-.responsibility-story .case-status-short { display: none; }
 @media (max-width: 767px) {
-  .responsibility-story .case-table-frame .case-status-short { display: inline; }
-  .responsibility-story .case-table-frame .case-status-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .responsibility-story .case-table-frame .case-status { position: relative; white-space: nowrap; width: max-content; }
   .responsibility-story .case-table-frame [data-column=status] { width: 1%; white-space: nowrap; }
-  .responsibility-story .case-table-frame [data-column=opened] { width: 1%; }
+  .responsibility-story .case-table-frame [data-column=opened] { width: 1%; padding-inline-end: 1.25rem; }
+}
+@media (min-width: 375px) and (max-width: 767px) {
+  .responsibility-story .case-table-frame [data-column=id] { width: 44%; }
+  .responsibility-story .case-table-frame [data-column=status] { width: auto; }
 }

@@ -65,3 +65,42 @@ test('source labels need explicit reporter evidence, never case type or causal i
   assert.equal(caseBrowserReporter({ timeline: [{ value: { initiator: 'driver' } }, { value: { initiator: 'rider' } }] }), 'Booking record')
   assert.equal(caseBrowserReporter({ reportedBy: 'CAPTAIN' }), 'Driver')
 })
+
+test('reporter avatars use the recorded participant and return only an initial', async () => {
+  const assignment = (driverId) => ({ kind: 'assigned_driver_at_cancellation', value: { driverId } })
+  const rider = (userId) => ({ kind: 'booking_state_at_customer_transition', value: { userId } })
+  const incident = (id, reportedBy, entries) => {
+    const record = row(id)
+    record.evidenceSnapshot = {
+      bookingId: record.bookingId, reportedBy,
+      timeline: entries.map(entry => ({ source: `booking:${record.bookingId}`, basis: 'direct', availability: 'available', ...entry })),
+    }
+    return record
+  }
+  const fixture = database([
+    incident('a', 'driver', [assignment('incident-driver')]),
+    incident('b', 'driver', [assignment('incident-driver')]),
+    incident('c', 'rider', [rider('incident-rider')]),
+    incident('d', 'driver', [assignment('incident-driver'), assignment('other-driver')]),
+    incident('e', 'rider', [rider('missing-rider')]),
+    incident('f', 'system', [assignment('unrelated-driver'), rider('unrelated-rider')]),
+    incident('g', 'driver', [assignment('next-page-driver')]),
+  ])
+  const queries = []
+  fixture.db.driver = { findMany: async query => {
+    queries.push(query)
+    return [{ id: 'incident-driver', name: '  sam Driver' }]
+  } }
+  fixture.db.user = { findMany: async query => {
+    queries.push(query)
+    return [{ id: 'incident-rider', name: 'Taylor Rider' }]
+  } }
+
+  const result = await listResponsibilityCases({ limit: 6 }, { db: fixture.db })
+  assert.deepEqual(result.items.map(item => item.reporterInitial), ['S', 'S', 'T', null, null, null])
+  assert.deepEqual(queries, [
+    { where: { id: { in: ['incident-driver'] } }, select: { id: true, name: true } },
+    { where: { id: { in: ['incident-rider', 'missing-rider'] } }, select: { id: true, name: true } },
+  ])
+  assert.doesNotMatch(JSON.stringify(result), /sam Driver|Taylor Rider|incident-driver|incident-rider/)
+})
