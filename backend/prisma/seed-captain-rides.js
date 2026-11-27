@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import './use-development-database.js' // must load before db/prisma.js
 import { prisma } from '../db/prisma.js'
 import { normalizePhone } from '../lib/phone.js'
 

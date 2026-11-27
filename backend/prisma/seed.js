@@ -1,3 +1,4 @@
+import './use-development-database.js' // must load before db/prisma.js
 import { prisma } from '../db/prisma.js'
 import { clerkClient } from '@clerk/express'
 import { seatsOf } from '../constants/vehicles.js'

@@ -1,6 +1,8 @@
+import {useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import { Moon, RefreshCw, Sun, LoaderCircle } from './ui/icons';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from './ui/breadcrumb';
+import { AppNavMenu, useAppNavAvailable } from '@/components/ui/AppRail';
+import { Moon, RefreshCw, Sun, LoaderCircle, MenuIcon } from './ui/icons';
+import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from './ui/breadcrumb';
 import { Button } from '@/components/responsibility/ui/button';
 import { CaseSearch, CaseFilters } from './CaseBrowser';
 
@@ -17,15 +19,23 @@ function ReviewBreadcrumb({ caseId }) {
   return <Breadcrumb aria-label="Breadcrumb"><BreadcrumbList>
     <BreadcrumbItem><BreadcrumbLink render={<Link to="/dashboard" />}>Dashboard</BreadcrumbLink></BreadcrumbItem>
     <BreadcrumbSeparator />
-    <BreadcrumbItem>{caseId ? <BreadcrumbLink render={<Link to="/dashboard/responsibility" />}>Responsibility review</BreadcrumbLink> : <BreadcrumbPage>Responsibility review</BreadcrumbPage>}</BreadcrumbItem>
+    <BreadcrumbItem>{caseId ? <BreadcrumbLink render={<Link to="/dashboard/responsibility" aria-label="Responsibility review" />}><span className="crumb-full">Responsibility review</span><BreadcrumbEllipsis className="crumb-short" /></BreadcrumbLink> : <BreadcrumbPage>Responsibility review</BreadcrumbPage>}</BreadcrumbItem>
     {caseId && <><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Case {caseId}</BreadcrumbPage></BreadcrumbItem></>}
   </BreadcrumbList></Breadcrumb>;
 }
 
+// Phones have no rail: this button, styled like the Filter button and placed at the right of the top bar, opens the same links full screen.
+function AppNavButton() {
+  const [open,setOpen]=useState(false),button=useRef(null);
+  if(!useAppNavAvailable())return null;
+  return <><span ref={button} className="inline-flex md:hidden"><Button type="button" variant="outline" className={'review-nav-toggle review-icon-action '+ORIGINAL_REFRESH_ACTION} aria-label="Open menu" aria-expanded={open} aria-haspopup="dialog" title="Menu" onClick={()=>setOpen(true)}><MenuIcon aria-hidden="true"/></Button></span><AppNavMenu open={open} onOpenChange={setOpen} anchorRef={button}/></>;
+}
+
 export function ReviewTopBar({ theme, setTheme, caseId }) {
   return <header className="review-topbar" data-testid="original-topbar">
-    <ReviewBreadcrumb caseId={caseId} />
-    {SHOW_THEME_TOGGLE && <Button type="button" variant="outline" size="icon-sm" className="review-theme-toggle ml-auto" aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button>}
+    <div className="review-topbar-lead"><ReviewBreadcrumb caseId={caseId} /></div>
+    <div className="review-topbar-actions">
+    {SHOW_THEME_TOGGLE && <Button type="button" variant="outline" size="icon-sm" className="review-theme-toggle review-icon-action" aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button>}<AppNavButton /></div>
   </header>;
 }
 
@@ -35,7 +45,7 @@ export function CaseHeader({ input, setInput, cases, onSelect, clearCase, refres
     <h1 className="text-[1.75rem] font-bold leading-9 tracking-[-0.02em] sm:text-[2rem] sm:leading-10">Responsibility review</h1>
     <div className="case-toolbar" data-case-open={caseOpen}>
       {!caseOpen && <CaseFilters value={filters} onApply={onFilter} actionClassName={ORIGINAL_REFRESH_ACTION} />}
-      <Button type="button" variant="outline" aria-label={refreshing ? 'Refreshing cases' : 'Refresh cases'} disabled={refreshing} aria-busy={refreshing} onClick={refreshCase} title="Refresh cases" className={"case-refresh " + ORIGINAL_REFRESH_ACTION}>{refreshing ? <LoaderCircle className="icon-spin" /> : <RefreshCw />}</Button>
+      <Button type="button" variant="outline" aria-label={refreshing ? 'Refreshing cases' : 'Refresh cases'} disabled={refreshing} aria-busy={refreshing} onClick={refreshCase} title="Refresh cases" className={"case-refresh review-icon-action " + ORIGINAL_REFRESH_ACTION}>{refreshing ? <LoaderCircle className="icon-spin" /> : <RefreshCw />}</Button>
       <CaseSearch cases={cases} input={input} setInput={setInput} onSelect={onSelect} clearCase={clearCase} inputClassName={ORIGINAL_CASE_INPUT} loading={searchLoading} error={searchError} onOpenId={onOpenId} />
     </div>
   </div>;

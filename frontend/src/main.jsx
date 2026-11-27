@@ -29,7 +29,7 @@ const OpenDriverApp = lazy(() => import('./pages/OpenDriverApp'))
 const CaptainAccountDeletion = lazy(() => import('./pages/CaptainAccountDeletion'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 import { legalPaths } from './constants/legal';
-import LoadingScreen from './components/LoadingScreen';
+import LoadingScreen, { LoadingOverlay } from './components/LoadingScreen';
 import './i18n';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
@@ -183,6 +183,8 @@ createRoot(document.getElementById('root')).render(
             <RefreshNotice />
           </AuthLoadingGate>
         </ErrorBoundary>
+        {/* The one branded loading screen; every <LoadingScreen /> above only holds it open. */}
+        <LoadingOverlay />
       </ThemeProvider>
     </ClerkProvider>
   </StrictMode>,

@@ -88,9 +88,12 @@ export function DecisionFields({context,story,action,valid,busy,decision,classif
       <div className="frame-panel-rim"><p className="frame-panel-label"><ClipboardCheck/>{action==='review'?'Your decision':'Appeal decision'}</p></div>
       <div className="frame-panel-body decision-fields">
         <ChoiceCards name="decision" legend="Decision" value={decision} options={choices} onChange={value=>change('decision',value)} disabled={busy}/>
-        <ChoiceCards name="classification" legend="Cause of the issue" value={classification} options={causeOptions} onChange={value=>change('classification',value)} disabled={!decision||busy} help={decision?undefined:'Choose a decision first.'}/>
+        {/* The rest of the form follows from the decision, so it appears only once one is chosen. */}
+        {decision&&<>
+        <ChoiceCards name="classification" legend="Cause of the issue" value={classification} options={causeOptions} onChange={value=>change('classification',value)} disabled={busy}/>
         {decision==='UPHOLD'&&<ChoiceCards name="consequenceLevel" legend="Action level" value={level} options={levels} onChange={value=>change('level',value)} disabled={busy} help="As set by your service policy" info={levelInfo}/>}
         <div className="form-row"><Label htmlFor="review-reason">Reason for your decision <span aria-hidden="true">*</span></Label><Textarea id="review-reason" required minLength={3} maxLength={2000} rows={3} value={reason} disabled={busy} onChange={event=>change('reason',event.target.value)} aria-describedby="review-reason-help" placeholder="Explain your decision"/><p className="field-help" id="review-reason-help">3–2,000 characters <span>{reason.length.toLocaleString('en-IN')} / 2,000</span></p></div>
+        </>}
       </div>
     </form>
     <CheckedRecap story={story}/>

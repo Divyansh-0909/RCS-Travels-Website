@@ -88,7 +88,7 @@ export default function ReviewJourney({context,api,footerRef,inputMode,draft,onD
   return <>{!saved&&<CaseRecordHeader context={context} story={story}/>}<div className="review-shell" data-layout="tabs">
     <div className="review-main" id="review-main"><section ref={section} className="step-content" aria-labelledby="step-title" data-step={step+1} data-stage={String(!saved)}>
       {saved?<SavedReview context={context} receipt={receipt} onBrowse={onBrowse}/>:<>
-        <ReviewSteps step={step} highest={highest} reviewed={reviewed} busy={busy} onNavigate={navigate}/><h2 id="step-title" className="stage-title" tabIndex={-1}>{titles[step]}</h2><p className="lead">{descriptions[step]}</p>
+        <div className="step-heading-row"><div className="step-heading"><h2 id="step-title" className="stage-title" tabIndex={-1}>{titles[step]}</h2><p className="lead">{descriptions[step]}</p></div><ReviewSteps step={step} highest={highest} reviewed={reviewed} busy={busy} onNavigate={navigate}/></div>
         {step===0&&<CaseOverview context={context} story={story}/>}
         {step===1&&<div className="chapter-body evidence-body"><EvidenceStep story={story} context={context}/></div>}
         {step===2&&<div className="chapter-body"><EarlierReviewsStep story={story} context={context}/></div>}

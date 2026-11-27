@@ -51,7 +51,7 @@ function StepsSkeleton({step}) {
 }
 
 function StepHeaderSkeleton({step}) {
-  return <><StepsSkeleton step={step}/><p className="stage-title"><Bone w="14rem"/></p><p className="lead"><Bone w="20rem"/></p></>;
+  return <div className="step-heading-row"><div className="step-heading"><p className="stage-title"><Bone w="14rem"/></p><p className="lead"><Bone w="20rem"/></p></div><StepsSkeleton step={step}/></div>;
 }
 
 function OverviewSkeleton() {

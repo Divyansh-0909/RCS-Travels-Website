@@ -7,7 +7,7 @@ import {
   mdiCalendarMonthOutline, mdiMessageTextOutline, mdiCar, mdiAccount,
   mdiAccountGroup, mdiClockOutline, mdiProgressClock, mdiHelpCircleOutline,
   mdiEarth, mdiContentSaveOutline, mdiClipboardCheckOutline, mdiRestore,
-  mdiInboxOutline, mdiMagnifyClose, mdiLoading, mdiCircleOutline, mdiInformationOutline,
+  mdiInboxOutline, mdiMagnifyClose, mdiLoading, mdiCircleOutline, mdiInformationOutline, mdiMenu,
 } from '@mdi/js';
 
 // Official Pictogrammers MDI 7.4.47 paths. The compatibility exports also replace
@@ -36,6 +36,7 @@ export const ChevronUp = icon('chevron-up', mdiChevronUp);
 export const ChevronRight = icon('chevron-right', mdiChevronRight);
 export const Copy = icon('content-copy', mdiContentCopy);
 export const ListFilter = icon('filter-variant', mdiFilterVariant);
+export const MenuIcon = icon('menu', mdiMenu);
 export const Search = icon('magnify', mdiMagnify);
 export const X = icon('close', mdiClose);
 export const Sun = icon('weather-sunny', mdiWeatherSunny);

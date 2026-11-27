@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import { clerkClient } from '@clerk/express'
+import './use-development-database.js' // must load before db/prisma.js
 import { prisma } from '../db/prisma.js'
 import { isVehicleClass, seatsOf } from '../constants/vehicles.js'
 import { ensurePrimaryVehicle } from '../services/driverVehicles.js'

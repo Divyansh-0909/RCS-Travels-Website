@@ -1,3 +1,4 @@
+import './use-development-database.js' // must load before db/prisma.js
 import { prisma } from '../db/prisma.js'
 
 const WRITE = process.argv.includes('--write')

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { HELP_SECTIONS } from "../constants/accountSections";
 import Icon from '@mdi/react';
 import { mdiPhone, mdiWhatsapp, mdiEmailOutline, mdiChevronDown } from '@mdi/js';
 import AccountLayout from "../components/ui/AccountLayout";
@@ -7,7 +8,7 @@ import CircleIconButton from "../components/ui/CircleIconButton";
 import { supportPhoneDisplay, supportEmail, callSupport, emailSupport, openSupportWhatsApp } from "../constants/support";
 import { useWebsiteCopy } from "../hooks/useWebsiteCopy";
 
-const items = ["FAQ", "Contact Us", "Cancellation"]
+const items = HELP_SECTIONS
 
 const faqs = [
     {

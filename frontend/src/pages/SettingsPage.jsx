@@ -1,4 +1,5 @@
 import { useTranslation as useCopyLanguage } from "react-i18next";
+import { SETTINGS_SECTION_KEYS } from "../constants/accountSections";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect } from "react"
 import Icon from '@mdi/react';
@@ -181,7 +182,7 @@ const SettingsPage = () => {
 
     return (
         <AccountLayout
-            items={[t("settings.theme"), t("settings.language"), t("settings.notifications"), t("settings.savedPlaces")]}
+            items={SETTINGS_SECTION_KEYS.map(key => t(key))}
             selected={selected}
             onSelect={setSelected}
             title={t("settings.title")}

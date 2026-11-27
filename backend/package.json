@@ -23,6 +23,7 @@
     "rag:test": "node --import tsx --test tests/ragIngestion.test.js tests/ragAnswers.test.js",
     "db:migrate": "prisma migrate dev --config ./prisma.config.js",
     "db:deploy": "prisma migrate deploy --config ./prisma.config.js",
+    "db:deploy:production": "prisma migrate deploy --config ./prisma.production.config.js",
     "db:push": "prisma db push --config ./prisma.config.js",
     "db:studio": "prisma studio --config ./prisma.config.js",
     "db:seed": "node --import tsx prisma/seed.js",

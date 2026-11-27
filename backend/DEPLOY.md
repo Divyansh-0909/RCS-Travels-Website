@@ -326,8 +326,12 @@ one-off action, so it is run as one:
 
 ```powershell
 cd backend
-npm run db:deploy      # uses DIRECT_URL from your local .env
+npm run db:deploy:production   # uses DIRECT_URL from your local .env
 ```
+
+Plain `npm run db:deploy` (and `db:migrate`, `db:push`, `db:studio`) now targets
+the development database (`DEVELOPMENT_DATABASE_URL`), so a local command can't
+touch production by accident. Production goes only through the `:production` script.
 
 Run it *before* deploying a release whose code depends on the new schema.
 

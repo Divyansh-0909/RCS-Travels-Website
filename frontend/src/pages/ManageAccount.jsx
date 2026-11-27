@@ -1,4 +1,5 @@
 import { fieldClass, fieldGeometry, fieldSurface, fieldBorder } from "../components/ui/fieldStyles";
+import { MANAGE_ACCOUNT_RIDE_TAB, MANAGE_ACCOUNT_SECTIONS } from "../constants/accountSections";
 import IconButton from "../components/ui/IconButton";
 import PillControl from "../components/ui/PillControl";
 import { useTranslation as useCopyLanguage } from "react-i18next";
@@ -31,8 +32,8 @@ import { useWebsiteCopy } from "../hooks/useWebsiteCopy";
 
 const genderOptions = ["Male", "Female", "Others", "Rather not say"]
 
-const RIDE_TAB = "Ride History"
-const items = ["Account info", RIDE_TAB, "Privacy & Data"]
+const RIDE_TAB = MANAGE_ACCOUNT_RIDE_TAB
+const items = MANAGE_ACCOUNT_SECTIONS
 
 const rideStatuses = ["pending", "confirmed", "assigned", "en_route", "reached", "started", "completed", "cancelled"]
 const customerCancellableStatuses = new Set(["pending", "payment_pending", "confirmed", "assigned", "en_route", "reached"])

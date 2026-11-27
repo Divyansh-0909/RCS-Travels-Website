@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { cn } from '@/components/responsibility/utils';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { ChevronRight, Copy, ListFilter, Search, X, RotateCcw, CalendarDays, Users, SourceIcon, CaseStatusIcon, LoaderCircle, Check, CircleAlert, SearchX, Inbox, RefreshCw } from './ui/icons';
 import { Feedback } from './ui/feedback';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
@@ -16,20 +17,25 @@ import { Bone, CaseRowsSkeleton, SuggestionsSkeleton } from './ReviewSkeletons';
 export const DEFAULT_FILTERS = { status: 'all', reporter: 'all', period: 'all' };
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+// Phones show one direct word; the full status stays for wider screens and screen readers.
+const SHORT_STATUS = { 'Needs review': 'Review', 'In review': 'Processing', 'Waiting for details': 'Waiting' };
 function StatusBadge({ status }) {
   const compactLines = { 'Needs review': ['Needs', 'review'], 'Waiting for details': ['Waiting for', 'details'] }[status];
-  return <Badge variant="secondary" className="case-status" data-case-status={status}><CaseStatusIcon status={status} data-icon="inline-start" className="size-3" /><span className="case-status-label">{compactLines ? <>{compactLines[0]}<span className="case-status-break"> </span>{compactLines[1]}</> : status}</span></Badge>;
+  const short = SHORT_STATUS[status];
+  return <Badge variant="secondary" className="case-status" data-case-status={status} title={short ? status : undefined}><CaseStatusIcon status={status} data-icon="inline-start" className="size-3" /><span className="case-status-label">{compactLines ? <>{compactLines[0]}<span className="case-status-break"> </span>{compactLines[1]}</> : status}</span>{short && <span className="case-status-short" aria-hidden="true">{short}</span>}</Badge>;
 }
 
 export function CaseSearch({ cases, input, setInput, onSelect, clearCase, inputClassName, loading = false, error = false, onOpenId }) {
   const [open, setOpen] = useState(false), [selected, setSelected] = useState(null);
+  // Phones get a placeholder short enough to show in full beside the filter and refresh buttons.
+  const isMobile = useIsMobile();
   return <Combobox items={cases} value={input ? selected : null} inputValue={input}
     onInputValueChange={setInput} onValueChange={item => { setSelected(item); if (item) { onSelect(item); setOpen(false); } }}
     itemToStringLabel={item => item.id} autoHighlight open={open && !!input.trim()} onOpenChange={setOpen}
     filter={null}>
     <div className="relative min-w-0">
       <Label htmlFor="responsibility-case-id" className="sr-only">Search cases</Label>
-      <ComboboxInput id="responsibility-case-id" aria-label="Search cases" placeholder="Search case or booking ID" autoComplete="off" maxLength={200} onKeyDown={event => { if (event.key === "Enter" && !cases.length && !loading && !error && input.trim()) { event.preventDefault(); onOpenId?.(input.trim()); setOpen(false); } }} className={inputClassName} />
+      <ComboboxInput id="responsibility-case-id" aria-label="Search cases" placeholder={isMobile ? "Case or booking ID" : "Search case or booking ID"} autoComplete="off" maxLength={200} onKeyDown={event => { if (event.key === "Enter" && !cases.length && !loading && !error && input.trim()) { event.preventDefault(); onOpenId?.(input.trim()); setOpen(false); } }} className={cn(inputClassName, 'review-squircle-field')} />
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
       {input && <ComboboxClear keepMounted type="button" aria-label="Clear search" onClick={() => { clearCase(); setOpen(false); }} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'responsibility-input-action absolute right-0 top-1/2 size-11 -translate-y-1/2 opacity-80 hover:bg-transparent hover:text-inherit hover:opacity-100 dark:hover:bg-transparent' })}><X aria-hidden="true" /></ComboboxClear>}
     </div>
@@ -58,7 +64,7 @@ export function CaseFilters({ value, onApply, actionClassName }) {
     if (next) setDraft(value);
     setOpen(next);
   }}>
-    <PopoverTrigger data-slot="button" data-variant="outline" aria-label={count > 0 ? `Filter cases, ${count} active` : "Filter cases"} title="Filter cases" className={cn(buttonVariants({ variant: 'outline', className: actionClassName }))}><ListFilter aria-hidden="true" />{count > 0 && <Badge variant="secondary">{count}</Badge>}</PopoverTrigger>
+    <PopoverTrigger data-slot="button" data-variant="outline" aria-label={count > 0 ? `Filter cases, ${count} active` : "Filter cases"} title="Filter cases" className={cn(buttonVariants({ variant: 'outline', className: actionClassName }), count > 0 ? 'review-count-action' : 'review-icon-action')}><ListFilter aria-hidden="true" />{count > 0 && <Badge variant="secondary">{count}</Badge>}</PopoverTrigger>
     <PopoverContent align="start" className="case-filter-popover gap-0 p-0">
       <div className="case-filter-body flex flex-col gap-4 p-2.5 pb-5">
         <PopoverHeader><PopoverTitle>Filter cases</PopoverTitle><PopoverDescription>Choose which open cases to show.</PopoverDescription></PopoverHeader>

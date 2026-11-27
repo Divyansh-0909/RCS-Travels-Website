@@ -1,4 +1,5 @@
 import { useTranslation as useCopyLanguage } from "react-i18next";
+import { SAFETY_SECTIONS } from "../constants/accountSections";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react"
 import Icon from '@mdi/react';
@@ -15,7 +16,7 @@ import { supportTel } from "../constants/support";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
 import { useWebsiteCopy } from "../hooks/useWebsiteCopy";
 
-const items = ["Emergency contact", "Live location", "Helpline"]
+const items = SAFETY_SECTIONS
 const panelTones = ["bg-surface-muted", "bg-surface-muted", "bg-surface-muted"]
 
 // tel: numbers reachable from the Helpline section.

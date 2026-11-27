@@ -58,7 +58,7 @@ is introduced.
    `WHATSAPP_APP_SECRET`. `WHATSAPP_API_VERSION` optionally pins the Graph API
    version. The app secret is from **App settings → Basic**; the
    verify token is a random value chosen by us.
-2. Deploy the migration with `npm run db:deploy`, then deploy the backend.
+2. Deploy the migration with `npm run db:deploy:production`, then deploy the backend.
 3. In **WhatsApp → Configuration**, set the callback URL to
    `https://<api-host>/webhooks/whatsapp`, enter the same verify token, and
    subscribe to the `messages` webhook field.

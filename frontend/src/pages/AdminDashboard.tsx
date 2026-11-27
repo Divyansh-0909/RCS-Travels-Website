@@ -1,4 +1,5 @@
 import { fieldClass, fieldGeometry, fieldSurface } from "../components/ui/fieldStyles";
+import { ADMIN_SECTIONS } from "../constants/accountSections";
 import IconButton from "../components/ui/IconButton";
 import PillControl from "../components/ui/PillControl";
 import { useTranslation as useCopyLanguage } from "react-i18next";
@@ -34,7 +35,7 @@ const driverInitials = (name: string | null | undefined) => {
 // list tabs never touch, so the editor only loads once its tab is opened.
 const EditFares = lazy(() => import("./EditFares"))
 
-const items = ['Bookings', 'Drivers', 'Users', 'Edit Fares']
+const items = ADMIN_SECTIONS
 // The last tab is the zone editor, which shares none of the list chrome — no
 // search, no filters, no pagination, and no fetch on page change.
 const FARES_TAB = 3
