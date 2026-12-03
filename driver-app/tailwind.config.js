@@ -84,34 +84,31 @@ module.exports = {
                 ]),
             ),
 
-            // One family per file. The browser picks a face out of "PP Mori"
-            // by weight, so the website's font-medium quietly renders Regular
-            // — only three of its cuts exist as .woff2. RN has no such
-            // matching, so each name maps to a cut explicitly.
-            //
-            // font-bold is the exception to that parity. The app also ships
-            // Black, which the site does not have, so font-bold renders Black
-            // here and SemiBold there. It buys a weight step the site cannot
-            // make — font-semibold and font-bold are one face on the web — at
-            // the cost of the two platforms disagreeing on that one class.
+            // One family per file. The browser picks a face out of "RCS Allo"
+            // by weight; RN has no such matching, so each name maps to a cut
+            // explicitly. The site and the app now ship the same five weights,
+            // so every class renders the same face on both. font-medium stays
+            // on Regular, as the website renders it.
             //
             // Order here is presentational only. Tailwind emits utilities
             // alphabetically, so two of these on one element resolve by name
             // rather than by anything below — never rely on it; drop one.
             fontFamily: {
                 sans: [tokens.fontCuts.regular],
-                extralight: [tokens.fontCuts.extralight],
-                light: [tokens.fontCuts.extralight],
+                extralight: [tokens.fontCuts.light],
+                light: [tokens.fontCuts.light],
                 normal: [tokens.fontCuts.regular],
                 medium: [tokens.fontCuts.regular],
                 semibold: [tokens.fontCuts.semibold],
-                bold: [tokens.fontCuts.black],
+                bold: [tokens.fontCuts.bold],
+                black: [tokens.fontCuts.black],
                 // The website's italic utility sets font-style, which RN will
                 // not honour against a custom family. These are the real faces.
-                'light-italic': [tokens.fontCuts['extralight-italic']],
+                'light-italic': [tokens.fontCuts['light-italic']],
                 'normal-italic': [tokens.fontCuts['regular-italic']],
                 'semibold-italic': [tokens.fontCuts['semibold-italic']],
-                'bold-italic': [tokens.fontCuts['black-italic']],
+                'bold-italic': [tokens.fontCuts['bold-italic']],
+                'black-italic': [tokens.fontCuts['black-italic']],
             },
         },
     },

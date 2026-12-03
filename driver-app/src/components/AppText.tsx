@@ -19,7 +19,7 @@ const AppText = ({ className = '', ...rest }: TextProps) => {
         suppliesTracking(className) ? '' : 'tracking-slight',
     ];
 
-    // PP Mori has no Devanagari glyphs. Applying the Noto family explicitly is
+    // RCS Allo has no Devanagari glyphs. Applying the Noto family explicitly is
     // reliable across Android and iOS, including selector Hindi before a locale
     // has been chosen. Roman Hinglish deliberately retains the product family.
     const devanagari = language === 'hi' || /[\u0900-\u097F]/.test(String(rest.children ?? ''));

@@ -2,7 +2,7 @@
    Palette colors live in shared/theme/final-palette.json. Token mappings live in shared/theme/tokens.cjs. */
 
 @theme {
-    --font-sans: "PP Mori", "Poppins", sans-serif;
+    --font-sans: "RCS Allo", "Poppins", sans-serif;
     --color-near-black: #0B0B0E;
     --color-white-muted: #A1A1A1;
     --color-primary: #243AFB;

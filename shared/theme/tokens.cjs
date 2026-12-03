@@ -89,36 +89,38 @@ const schemes = Object.fromEntries(['light', 'dark'].map(scheme => [
  * no fallback chain and no font matching, so it uses fontCuts instead.
  */
 const fontFamily = {
-  sans: ['PP Mori', 'Poppins', 'sans-serif'],
+  sans: ['RCS Allo', 'Poppins', 'sans-serif'],
 };
 
 /**
- * One family name per PP Mori file, app only. The web can ask for "PP Mori" at
+ * One family name per RCS Allo file, app only. The web can ask for "RCS Allo" at
  * weight 600 and let the browser pick the face; React Native has no such
  * matching, so every cut has to be its own family.
  *
- * These are the *chosen* names, not names read out of the font files — all six
- * .otf files report the same internal family ("PP Mori") and differ only by
+ * These are the *chosen* names, not names read out of the font files — every
+ * .ttf reports the same typographic family ("RCS Allo") and differs only by
  * subfamily. Loading them through expo-font's useFonts makes the key below the
  * family name on iOS, Android and web alike, which the expo-font config plugin
  * would not: it takes the family from the filename on Android but from the file
- * on iOS, so iOS would collapse all six into one.
+ * on iOS, so iOS would collapse them into one.
+ *
+ * RCS Allo (tools/fonts) replaced PP Mori with five real weights, so the app and
+ * the site now share Light, Regular, SemiBold, Bold and Black.
  *
  * driver-app/src/theme/fonts.ts holds the matching require() map — the paths
  * have to be literals for Metro, so the two lists are kept in step by hand.
  */
 const fontCuts = {
-  extralight: 'PPMori-Extralight',
-  'extralight-italic': 'PPMori-ExtralightItalic',
-  regular: 'PPMori-Regular',
-  'regular-italic': 'PPMori-RegularItalic',
-  semibold: 'PPMori-SemiBold',
-  'semibold-italic': 'PPMori-SemiBoldItalic',
-  // App-only, with no counterpart in the web stack: the site loads six .woff2
-  // and has no Black, so a weight that resolves here to Black resolves there
-  // to SemiBold. Keep display type that has to match the site off these two.
-  black: 'PPMori-Black',
-  'black-italic': 'PPMori-BlackItalic',
+  light: 'RCSAllo-Light',
+  'light-italic': 'RCSAllo-LightItalic',
+  regular: 'RCSAllo-Regular',
+  'regular-italic': 'RCSAllo-RegularItalic',
+  semibold: 'RCSAllo-SemiBold',
+  'semibold-italic': 'RCSAllo-SemiBoldItalic',
+  bold: 'RCSAllo-Bold',
+  'bold-italic': 'RCSAllo-BoldItalic',
+  black: 'RCSAllo-Black',
+  'black-italic': 'RCSAllo-BlackItalic',
 };
 
 /**
@@ -149,8 +151,8 @@ const fontSize = {
    * Driver-app additions. Neither name exists in Tailwind's default scale, so
    * the website is untouched by them.
    *
-   * fare  — the figure a driver decides a job on, at the one size where PP Mori
-   *         Extralight reads as a display cut rather than thin body text.
+   * fare  — the figure a driver decides a job on, at the one size where RCS Allo
+   *         Light reads as a display cut rather than thin body text.
    * plate — registration numbers and deposits: wide-tracked so a string of
    *         digits reads as data instead of prose. Never use it for a payout;
    *         money in and money out must not share a treatment.
