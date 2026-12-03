@@ -5,10 +5,12 @@ import { Image, Pressable, View } from "react-native";
 import { useNavigate } from "react-router-native";
 import AppText from "../components/AppText";
 import { useLanguage } from '../i18n';
+import { signOutCurrentSession } from '../../../shared/auth/signOutCurrentSession.mjs';
+import { themeColors } from '../theme/colors';
 
 const backgroundIllustration = require("../../assets/app-mobile.webp");
 
-const SCRIMBOTTOM = "linear-gradient(to top, #0B0B14 5%, #121220 15%, rgba(18,18,32,0) 40%)";
+const SCRIMBOTTOM = `linear-gradient(to top, ${themeColors.dark.canvas} 5%, ${themeColors.dark.canvas} 15%, ${themeColors.dark.canvas}00 40%)`;
 
 const TITLE_TRACKING = { letterSpacing: -0.72 };
 
@@ -16,11 +18,11 @@ const OnBoarding = () => {
 
     const navigate = useNavigate();
     const { t } = useLanguage();
-    const { isSignedIn, signOut } = useAuth();
+    const { isSignedIn, signOut, sessionId } = useAuth();
 
     const openLogin = async () => {
         if (isSignedIn) {
-            await signOut();
+            await signOutCurrentSession(signOut, sessionId);
         }
         navigate("/login", { replace: true });
     };
@@ -67,7 +69,7 @@ const OnBoarding = () => {
                         <AppText className="text-base font-semibold text-white">{t('driver.onboarding.access')}</AppText>
                     </Pressable>
 
-                    <AppText className="text-sm text-[#AEAEAE]">
+                    <AppText className="text-sm text-white-muted">
                         {t('driver.onboarding.noAccount')}{" "}
                         <AppText
                             onPress={() => navigate("/signup")}

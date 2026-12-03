@@ -1,3 +1,4 @@
+import IconButton from "../components/ui/IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import Button from "../components/ui/Button";
@@ -8,6 +9,8 @@ import { INITIAL_SHEET_SNAP } from "../hooks/useBottomSheet";
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
 import { useState, useEffect, useRef } from "react";
+import { createRequestSequence } from "../lib/requestSequence";
+import { scheduledBookingNeedsTime } from "../lib/bookingTiming";
 import { useLocation } from "react-router-dom";
 import ErrorMark from "../components/illustrations/ErrorMark";
 import { useViewNavigate } from "../hooks/useViewNavigate";
@@ -22,7 +25,7 @@ import NoticePill from "../components/ui/NoticePill";
 import { openSupportWhatsApp } from "../constants/support";
 import RideDetails from "../components/RideDetails";
 import { RideOptionsTrigger, RideOptionsPopover, RideOptionsSheet } from "../components/RideOptions";
-import { CARRIER_CHARGE, CANCELLATION_CHARGE_PCT, SAFE_ROUTE_SURCHARGE, isDistancePriced } from "../constants/fares";
+import { CARRIER_CHARGE, SAFE_ROUTE_SURCHARGE, isDistancePriced } from "../constants/fares";
 import Skeleton from "../components/ui/Skeleton";
 import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
@@ -132,6 +135,7 @@ const VehicleSelect = () => {
     const tr = useWebsiteCopy();
     const phone = useData(state => state.phone)
     const scheduledTime = useData(state => state.scheduledTime)
+    const timing = useData(state => state.timing);
     const dropLocation = useData(state => state.dropLocation)
     const setDrop = useData(state => state.setDrop)
     const pickupLocation = useData(state => state.pickupLocation)
@@ -198,6 +202,8 @@ const VehicleSelect = () => {
     // everywhere — a card shown from one estimate and booked against another
     // would be rejected as a stale price.
     const [fareQuote, setFareQuote] = useState(() => initialEstimateRef.current?.quote ?? null);
+    const fareRequests = useRef(createRequestSequence());
+    useEffect(() => () => fareRequests.current.invalidate(), []);
     // serverFares === null covers three different situations — estimate in
     // flight, estimate failed, and route not priceable — and only the first
     // should show skeletons. Seeded from the same guard fetchEstimate uses, so
@@ -216,6 +222,7 @@ const VehicleSelect = () => {
 
     // Dev-only: /dev/vehicle?step=|?panel=|?safe= force internal states for previews.
     const devParams = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    const isDevPreview = import.meta.env.DEV && window.location.pathname.startsWith('/dev/');
     const [bookingReference, setBookingReference] = useState(activeBooking?.reference ?? null);
     const [paymentPhase, setPaymentPhase] = useState(() => {
         const preview = devParams?.get("payment");
@@ -237,6 +244,7 @@ const VehicleSelect = () => {
         devSafeRoute ?? initialEstimateRef.current?.safeRoute ?? null
     );
     const restoredScheduledTime = scheduledTime ?? activeBooking?.scheduledAt ?? null;
+    const needsScheduledTime = scheduledBookingNeedsTime(timing, scheduledTime, Boolean(activeBooking?.id));
     const [panelState, setPanelState] = useState(
         devParams?.get("panel") ?? (bookingId && restoredScheduledTime
             ? status === "confirmed" ? "confirmed" : status === "payment_pending" ? "payment" : ""
@@ -266,6 +274,9 @@ const VehicleSelect = () => {
     const [msgIndex, setMsgIndex] = useState(0);
     const [illusIndex, setIllusIndex] = useState(0);
     const navigate = useViewNavigate();
+    useEffect(() => {
+        if (!isDevPreview && needsScheduledTime) navigate('/book', { replace: true, state: { stage: 'timing' } });
+    }, [isDevPreview, needsScheduledTime, navigate]);
     const api = useApi();
     const isMobile = useIsMobile();
     // The raw Map instance of the mobile page-background map, for reframing on
@@ -341,15 +352,17 @@ const VehicleSelect = () => {
     // preferring pin-adjusted coords over the typed addresses. Vehicle type
     // only affects the fare, so any valid type works. Returns the fresh data
     // so callers that can't wait for a re-render (confirmBooking) can use it.
-    async function fetchEstimate() {
+    async function fetchEstimate(couponId = selectedCouponId) {
         if (!pickupLocation?.trim() || !dropLocation?.trim()) return null;
+        const current = fareRequests.current.begin();
         setPricing(true);
         setEstimateError(null);
         // finally, not a clear on each exit: the error path returns early and
         // estimateFare can throw, and either leaving `pricing` stuck true would
         // strand the cards on skeletons forever.
         try {
-            const data = await api.estimateFare(pickupLocation, dropLocation, vehicleClass ?? "hatchback", pickupCoords, dropCoords, safeRoute, needsCarrier, selectedCouponId);
+            const data = await api.estimateFare(pickupLocation, dropLocation, vehicleClass ?? "hatchback", pickupCoords, dropCoords, safeRoute, needsCarrier, couponId);
+            if (!current()) return null;
             if (data?.error) {
                 // These prices are what the booking is created with, so a failed
                 // estimate has to surface — say so and leave the cards unpriced.
@@ -385,6 +398,7 @@ const VehicleSelect = () => {
             setFareSource(devParams?.get("fare") ?? data.fareSource ?? null);
             return data;
         } catch (err) {
+            if (!current()) return null;
             // request() only converts HTTP errors into { error } — a network
             // failure rejects, and both call sites used to let it escape
             // unhandled, leaving the cards on "₹—" with nothing said.
@@ -395,7 +409,7 @@ const VehicleSelect = () => {
             setEstimateError(dc("Couldn't reach the server to price this route."));
             return null;
         } finally {
-            setPricing(false);
+            if (current()) setPricing(false);
         }
     }
 
@@ -795,6 +809,10 @@ const VehicleSelect = () => {
     const routeUnpriced = hasRoute && !pricing && !estimateError && anyFare == null;
 
     async function confirmBooking(freshMetrics) {
+        if (!isDevPreview && needsScheduledTime) {
+            navigate('/book', { replace: true, state: { stage: 'timing' } });
+            return;
+        }
         // freshMetrics carries the estimate that was just re-fetched for the
         // adjusted pin — its fares are newer than serverFares, which can't have
         // re-rendered yet. Falling back to state covers the unchanged-pin path.
@@ -927,7 +945,7 @@ const VehicleSelect = () => {
             if (checkout?.error) throw new Error(checkout.error);
             setScheduledCheckout(checkout);
             setPaymentPhase(PAYMENT_PHASE.OPENING);
-            const response = await openRazorpayCheckout(checkout, { get "description"() { return dc("15% scheduled ride advance"); } });
+            const response = await openRazorpayCheckout(checkout, { get "description"() { return dc("10% scheduled ride advance"); } });
             setPaymentPhase(PAYMENT_PHASE.VERIFYING);
             const verified = await api.verifyPayment(checkout.paymentId, response);
             if (verified?.error) throw new Error(verified.error);
@@ -1147,7 +1165,7 @@ const VehicleSelect = () => {
     // `form` attribute is what lets the phone copy submit a form it isn't nested
     // in — see Button's pass-through.
     const bookAction = (
-        <div className="w-full flex flex-col gap-2 sm:mt-3">
+        <div className="w-full flex flex-col gap-4 sm:mt-3">
             {/* The way into every option that changes the fare, immediately
                 above the button that commits to it. One line rather than the
                 two or three columns this used to be: at 377px those columns had
@@ -1161,7 +1179,7 @@ const VehicleSelect = () => {
                 columns were: these re-price the cards, and at that stop there
                 are no cards on screen to re-price. */}
             {!barCollapsed && (
-                <div className="relative w-full pt-1 pb-2">
+                <div className="relative w-full">
                     <RideOptionsTrigger
                         options={rideOptions}
                         open={optionsOpen}
@@ -1193,8 +1211,9 @@ const VehicleSelect = () => {
                             type="button"
                             className="block w-full text-left py-1"
                             onClick={() => {
-                                setSelectedCouponId(selectedCouponId === coupon.id ? null : coupon.id);
-                                setTimeout(() => fetchEstimate(), 0);
+                                const nextCouponId = selectedCouponId === coupon.id ? null : coupon.id;
+                                setSelectedCouponId(nextCouponId);
+                                fetchEstimate(nextCouponId);
                             }}
                         >
                             ₹{coupon.amount} coupon {selectedCouponId === coupon.id ? "✓" : ""}
@@ -1203,16 +1222,20 @@ const VehicleSelect = () => {
                 </div>
             )}
 
+            <div className="flex w-full flex-col gap-4 sm:gap-6">
             <Button
                 prop={{
                     type: "submit",
                     form: BOOK_FORM_ID,
+                    size: "action",
+                    loading,
                     width: "100%",
                     // no price yet = nothing legitimate to charge
                     disabled: !vehicleClass || fareFor(vehicleClass) == null,
                 }}
+                className="my-0!"
             >
-                <span className="text-base sm:text-lg">{loading ? tr("Booking...") : tr("Book ride")}</span>
+                <span>{loading ? tr("Booking...") : tr("Book ride")}</span>
             </Button>
             {/* Names the exact point the fee starts — "until the driver arrives"
                 was ambiguous about en_route, which is still free.
@@ -1223,10 +1246,11 @@ const VehicleSelect = () => {
             {!barCollapsed && (
                 <p className="text-xs sm:text-sm leading-snug text-center sm:text-left text-[var(--text-muted)]">
                     {scheduledTime
-                        ? tr("Cancel free while your driver is far from pickup. If near, the paid 15% advance is deducted.")
+                        ? tr("Scheduled rides take a 10% advance. If a cancellation fee applies near pickup, it is 10% of fare up to ₹100; listed valid reasons are free and the remaining advance is refunded.")
                         : tr("Ride Now cancellation is free before the trip starts.")}
                 </p>
             )}
+            </div>
         </div>
     );
 
@@ -1240,6 +1264,7 @@ const VehicleSelect = () => {
                 variant: "input",
                 width: "100%",
                 bg: "var(--background-muted)",
+                "aria-pressed": vehicleClass === cls,
             }}
             className={`${vehicleClass === cls ? "outline-2" : "outline-0"} px-3 sm:px-4 outline-primary focus:outline-2`}
         >
@@ -1326,7 +1351,6 @@ const VehicleSelect = () => {
                     </GoogleMap>
                 )}
                 <BackgroundPanel
-                    solid
                     show={["payment", "confirmed"].includes(panelState) && Boolean(restoredScheduledTime)}
                     contentKey={`${panelState}-${paymentPhase}-${scheduledFinancials?.advancePaid ?? "loading"}`}
                     className="z-4 sm:z-3 bottom-0 gap-4 py-6 text-left flex flex-col justify-center items-center"
@@ -1343,7 +1367,7 @@ const VehicleSelect = () => {
                         />
                     </div>
                 </BackgroundPanel>
-                <BackgroundPanel solid show={panelState === "noDriver"} className={`z-4 sm:z-3 bottom-0 gap-1.5 sm:gap-2 py-6 text-center flex flex-col justify-center items-center`}>
+                <BackgroundPanel show={panelState === "noDriver"} className={`z-4 sm:z-3 bottom-0 gap-1.5 sm:gap-2 py-6 text-center flex flex-col justify-center items-center`}>
                     <ErrorMark className="-mt-2" size={isMobile ? 120 : 140} />
                     <div className="flex w-[min(86vw,520px)] min-w-0 flex-col items-center">
                         <h2 className={`w-full min-w-0 [overflow-wrap:anywhere] ${TITLE}`}>{dc("No drivers nearby")}</h2>
@@ -1360,16 +1384,17 @@ const VehicleSelect = () => {
                             onClick={() => navigate('/')}
                             prop={{
                                 type: "submit",
+                                size: "action",
                                 width: "100%",
                             }}
                         >
-                            <span className="text-base sm:text-lg">{loading ? dc("Loading...") : dc("Go back")}</span>
+                            <span>{loading ? dc("Loading...") : dc("Go back")}</span>
                         </Button>
                     </div>
                 </BackgroundPanel>
 
                 {/* Searching panel — illustrations */}
-                <BackgroundPanel solid show={searchingVisible && detialsVisibility === false} className={`z-3 sm:z-2 sm:overflow-hidden py-6 text-left sm:px-[9%] md:px-[5%] xl:px-[13%] flex flex-col sm:flex-row sm:justify-center lg:justify-between items-center`}>
+                <BackgroundPanel show={searchingVisible && detialsVisibility === false} className={`z-3 sm:z-2 sm:overflow-hidden py-6 text-left sm:px-[9%] md:px-[5%] xl:px-[13%] flex flex-col sm:flex-row sm:justify-center lg:justify-between items-center`}>
                     {/* Back to the zoomed-out full-route view while searching */}
                     {!isMobile && searchingVisible && detialsVisibility === false && (
                         <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
@@ -1387,8 +1412,8 @@ const VehicleSelect = () => {
                                 <p className="text-left text-base sm:text-lg text-[var(--text-muted)]">{tr(searchMessages[msgIndex])}</p>
                                 {/* same pill as TrackingPage's — content-sized
                                         and fully rounded, not a fixed 110px box */}
-                                <Button onClick={() => setDetialsVisibility(true)} prop={{ variant: "input", bg: "var(--background-muted)", rounded: "999px" }} className="cursor-pointer px-3 shrink-0" >
-                                    <p className="text-sm sm:text-base text-[var(--text)] whitespace-nowrap">{tr("Ride details")}</p>
+                                <Button onClick={() => setDetialsVisibility(true)} prop={{ size: "pill", variant: "input", bg: "var(--background-muted)", rounded: "999px" }} className="cursor-pointer px-3 shrink-0" >
+                                    <p className="text-sm text-[var(--text)] whitespace-nowrap">{tr("Ride details")}</p>
                                 </Button>
                             </div>
                         </div>
@@ -1430,7 +1455,7 @@ const VehicleSelect = () => {
                 </BackgroundPanel>
 
                 {/* Searching panel — ride details */}
-                <BackgroundPanel solid show={searchingVisible && detialsVisibility === true} className={`z-3 sm:z-2 py-6 sm:overflow-hidden text-left flex flex-col sm:flex-row justify-center items-center sm:justify-center lg:justify-between sm:px-[9%] md:px-[5%] xl:px-[13%]`}>
+                <BackgroundPanel show={searchingVisible && detialsVisibility === true} className={`z-3 sm:z-2 py-6 sm:overflow-hidden text-left flex flex-col sm:flex-row justify-center items-center sm:justify-center lg:justify-between sm:px-[9%] md:px-[5%] xl:px-[13%]`}>
                     {/* same split as every other desktop panel: content
                             left, the booked route on the right */}
                     {!isMobile && detialsVisibility && (
@@ -1444,7 +1469,7 @@ const VehicleSelect = () => {
                 {/* Confirm-location panel — zoomed into the target endpoint;
                         the map drags under a fixed pin, and each settle
                         reverse-geocodes the center into the address card. */}
-                <BackgroundPanel solid show={step === "confirmLocation"} className={`z-1 sm:z-0 sm:overflow-hidden py-6 text-left flex flex-col sm:flex-row sm:px-[9%] md:px-[5%] xl:px-[13%] sm:justify-center lg:justify-between items-center`}>
+                <BackgroundPanel show={step === "confirmLocation"} className={`z-1 sm:z-0 sm:overflow-hidden py-6 text-left flex flex-col sm:flex-row sm:px-[9%] md:px-[5%] xl:px-[13%] sm:justify-center lg:justify-between items-center`}>
                     {!isMobile && step === "confirmLocation" && (
                         <GoogleMap
                             appearance="dark"
@@ -1458,9 +1483,7 @@ const VehicleSelect = () => {
                         </GoogleMap>
                     )}
 
-                    <div onClick={cancelLocationAdjust} className="max-sm:-top-12 max-sm:left-4 max-sm:h-9 max-sm:my-1 max-sm:px-3 max-sm:rounded-full max-sm:border max-sm:border-[var(--foreground)]/30 max-sm:bg-immersive max-sm:shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] flex items-center justify-center cursor-pointer sm:opacity-[0.8] transition-opacity duration-300 hover:opacity-[1] absolute z-20 sm:left-5 sm:top-6 text-[var(--text)]">
-                        <Icon path={mdiKeyboardBackspace} size={1.2} />
-                    </div>
+                    <IconButton onClick={cancelLocationAdjust} aria-label={dc("Back")} compact="mobile" className="max-sm:-top-12 max-sm:left-4 max-sm:my-1 flex absolute z-20 sm:left-5 sm:top-6"><Icon path={mdiKeyboardBackspace} size={1.2} /></IconButton>
 
                     <div className={`relative z-10 sm:order-1 flex flex-col justify-end sm:justify-center items-center sm:items-start ${STACK} w-full sm:w-auto h-full sm:h-auto py-2 sm:py-0`}>
                         <div className={`flex flex-col justify-center items-center sm:items-start ${PAIR} ${COL}`}>
@@ -1504,17 +1527,17 @@ const VehicleSelect = () => {
                             </div>
                             <Button
                                 onClick={handleConfirmLocation}
-                                prop={{ type: "button", width: "100%", disabled: loading }}
+                                prop={{ type: "button", size: "action", width: "100%", loading }}
                                 className="w-full"
                             >
-                                <span className="text-base sm:text-lg">{loading ? tr("Booking...") : bookAfterConfirm ? tr("Confirm pickup") : `${tr("Confirm")} ${confirmTarget === "pickup" ? tr("pickup") : tr("drop")} ${tr("location")}`}</span>
+                                <span>{loading ? tr("Booking...") : bookAfterConfirm ? tr("Confirm pickup") : `${tr("Confirm")} ${confirmTarget === "pickup" ? tr("pickup") : tr("drop")} ${tr("location")}`}</span>
                             </Button>
                             {/* Same wording as the booking step — this is the
                                     last screen before the ride is created, so it
                                     must not state softer terms than the one before. */}
                             <p className="text-xs sm:text-sm leading-snug text-[var(--text-muted)]">
                                 {scheduledTime
-                                    ? tr("Cancel free while your driver is far from pickup. If near, the paid 15% advance is deducted.")
+                                    ? tr("Scheduled rides take a 10% advance. If a cancellation fee applies near pickup, it is 10% of fare up to ₹100; listed valid reasons are free and the remaining advance is refunded.")
                                     : tr("Ride Now cancellation is free before the trip starts.")}
                             </p>
                         </div>
@@ -1545,7 +1568,6 @@ const VehicleSelect = () => {
                         scroller. */}
                 <BackgroundPanel
                     sheet
-                    solid
                     fillAvailable
                     duration={420}
                     bottomInset={pinBookBar ? bookBarHeight : 0}
@@ -1572,9 +1594,7 @@ const VehicleSelect = () => {
                     )}
 
                     {(!isMobile || sheetSnap !== "expanded") && (
-                    <div onClick={() => navigate('/')} className="max-sm:-top-12 max-sm:left-4 max-sm:h-9 max-sm:my-1 max-sm:px-3 max-sm:rounded-full max-sm:border max-sm:border-[var(--foreground)]/30 max-sm:bg-immersive max-sm:shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] flex items-center justify-center cursor-pointer sm:opacity-[0.8] transition-opacity duration-300 hover:opacity-[1] absolute z-20 sm:left-5 sm:top-6 text-[var(--text)]">
-                            <Icon path={mdiKeyboardBackspace} size={1.2} />
-                        </div>
+                    <IconButton onClick={() => navigate('/')} aria-label={dc("Back")} compact="mobile" className="max-sm:-top-12 max-sm:left-4 max-sm:my-1 flex absolute z-20 sm:left-5 sm:top-6"><Icon path={mdiKeyboardBackspace} size={1.2} /></IconButton>
                     )}
                     {/* Bounds the column to the sheet's height on phones, so the
                             scroll area inside it has something to be `flex-1` of.

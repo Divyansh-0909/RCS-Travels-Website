@@ -1,0 +1,136 @@
+.record-card {
+    --record-card-inset: .5rem;
+    --record-card-radius: 1.625rem;
+    --record-card-rim-ink: color-mix(in srgb, var(--ink-muted) 88%, var(--ink));
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 0;
+    flex-direction: column;
+    padding: 0 var(--record-card-inset) var(--record-card-inset);
+    border-radius: var(--record-card-radius);
+    background: var(--frame-tray);
+    color: var(--ink);
+    text-align: start;
+}
+
+button.record-card {
+    cursor: pointer;
+    transition: transform 150ms ease-out;
+}
+
+button.record-card:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    button.record-card:active { transform: scale(.99); }
+}
+
+.record-card > .frame-panel-rim {
+    display: flex;
+    min-block-size: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .375rem .5rem;
+    color: var(--record-card-rim-ink);
+}
+
+.record-card__meta {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .625rem;
+    overflow-wrap: anywhere;
+}
+
+.record-card__chevron { flex: none; }
+
+.record-card__status {
+    --record-status-ink: var(--status-info);
+    display: inline-block;
+    padding: .25rem .625rem;
+    border-radius: .5rem;
+    background: color-mix(in srgb, var(--record-status-ink) 11%, transparent);
+    color: var(--record-status-ink);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.record-card__status--ride { font-size: .68rem; }
+
+.record-card__status:is([data-status="approved"], [data-status="completed"]) { --record-status-ink: var(--status-success); }
+.record-card__status:is([data-status="cancelled"], [data-status="rejected"], [data-status="suspended"], [data-status="deleted"]) { --record-status-ink: var(--status-danger); }
+.record-card__status[data-status="pending"] { --record-status-ink: var(--status-warning); }
+.record-card__status[data-status="no_driver"] { --record-status-ink: var(--record-card-rim-ink); }
+
+.record-card > .frame-panel-body {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: .625rem;
+    padding: .625rem .75rem;
+    border-radius: calc(var(--record-card-radius) - var(--record-card-inset));
+    background: var(--frame-panel);
+}
+
+.record-card__person,
+.record-card__route {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: .75rem;
+}
+
+.record-card__avatar {
+    display: grid;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.record-card__avatar[data-driver-group] {
+    --driver-group-ring: var(--ink-muted);
+    outline: 2px solid var(--driver-group-ring);
+    outline-offset: 2px;
+}
+
+.record-card__avatar[data-driver-group="rcs"] { --driver-group-ring: var(--status-info); }
+.record-card__avatar[data-driver-group="admin"] { --driver-group-ring: var(--status-warning); }
+
+.record-card__vehicle {
+    inline-size: clamp(4rem, 34%, 6.25rem);
+    block-size: 3.75rem;
+    flex: none;
+    object-fit: contain;
+}
+
+.record-card__ride-facts {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: .5rem;
+}
+
+.record-card__parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-block-start: .25rem;
+}
+
+.record-card__placeholder {
+    max-inline-size: 100%;
+    background-color: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+@supports (corner-shape: squircle) {
+    .record-card { --record-card-radius: 2.25rem; }
+    .record-card,
+    .record-card > .frame-panel-body { corner-shape: squircle; }
+}

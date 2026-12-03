@@ -99,13 +99,13 @@ const RideCancelledToast = ({ outcome: outcomeOverride, dismissAfterMs = DISMISS
                         </p>
                         <p className="mt-0.5 text-2xl font-bold">₹{charge}</p>
                         {charge > 0 && (
-                            <p className="mt-1 text-xs text-[var(--text-muted)]">{dc("Retained from your paid advance as driver compensation—not charged again.")}</p>
+                            <p className="mt-1 text-xs text-[var(--text-muted)]">{dc("The cancellation fee is capped at 10% of the fare or ₹100. The remaining advance is refunded.")}</p>
                         )}
                     </div>
 
                     <div className="mt-3 w-[min(86vw,100%)] sm:w-[377px]">
-                        <Button onClick={dismiss} prop={{ width: "100%" }}>
-                            <span className="text-base sm:text-lg">{dc("Okay")}</span>
+                        <Button onClick={dismiss} prop={{ size: "action", width: "100%" }}>
+                            <span className="text-base">{dc("Okay")}</span>
                         </Button>
                     </div>
                 </div>

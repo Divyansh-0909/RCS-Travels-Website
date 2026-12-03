@@ -34,7 +34,7 @@ const LegalPage = () => {
             title={t("ui.legal")}
             startOnContent
         >
-            <div className="min-h-0 w-full flex-1 overflow-y-auto px-4 pb-8 sm:px-5">
+            <div className="account-pane__fill min-h-0 w-full flex-1 overflow-y-auto px-4 pb-8 sm:px-5">
                 <article key={path} className="account-panel-motion flex w-full max-w-[78ch] flex-col gap-4 text-left">
                     {DRAFT && (
                         <div className="rounded-3xl border border-status-danger/25 bg-status-danger/5 px-5 py-4 text-sm leading-relaxed text-status-danger sm:px-6">

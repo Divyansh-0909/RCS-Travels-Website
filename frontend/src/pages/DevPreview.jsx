@@ -30,6 +30,8 @@
      http://localhost:1574/dev/help         HelpPage
      http://localhost:1574/dev/admin        AdminDashboard
      http://localhost:1574/dev/states       EmptyState / FailureState / RefreshNotice
+     http://localhost:1574/dev/loading      LoadingScreen: holds 2.5s, then finishes and collapses
+                                            (?hold=<ms> to change, ?hold=0 to hold forever)
      http://localhost:1574/dev/crash        ErrorBoundary crash test
 
    The PREVIEWS list below is the source of truth for query-param variants
@@ -59,6 +61,8 @@ import SettingsPage from "./SettingsPage";
 import SafetyPage from "./SafetyPage";
 import HelpPage from "./HelpPage";
 import Services from "./Services";
+import LandingHero from "../components/hero/LandingHero";
+import BookingStoryPreview from "../components/booking-story/BookingStoryPreview";
 import RideDetails from "../components/RideDetails";
 import BackgroundPanel from "../components/ui/BackgroundPanel";
 import GoogleMap, { MAP_LAND_COLOR } from "../components/ui/GoogleMap";
@@ -68,6 +72,7 @@ import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import RefreshNotice from "../components/ui/RefreshNotice";
 import RideCancelledToast from "../components/ui/RideCancelledToast";
+import LoadingScreen from "../components/LoadingScreen";
 
 // Dev-only preview harness — registered in main.jsx behind import.meta.env.DEV.
 // Seeds the store with a mock booking and renders any booking-flow screen without
@@ -89,6 +94,9 @@ const MOCK = {
 
 // The whole flow, in the order a rider walks through it.
 const PREVIEWS = [
+    ["/dev/loading", "LoadingScreen: loads, runs to 100%, collapses upwards"],
+    ["/dev/hero", "Landing hero: character animation"],
+    ["/dev/booking-story", "Booking story: original SVG views and scroll preview"],
     ["/dev/home", "OnBoarding: fresh booking form"],
     ["/dev/vehicle", "VehicleSelect: choose a ride"],
     ["/dev/vehicle?fare=formula", "VehicleSelect: choose a ride, per-km (tolls pill)"],
@@ -147,6 +155,37 @@ const PREVIEWS = [
 // work on: --background (booking flow) and --foreground (account pages). They
 // are full-width by design, so each is boxed at the width it actually renders
 // at in the app — 290px inside the booking column, wide on the account pages.
+// Holds the global loading overlay for ?hold=<ms> (default 2500; 0 = forever),
+// then releases it so the finish and the upward collapse can be watched.
+const LoadingPreview = () => {
+    const { search } = useLocation();
+    const param = new URLSearchParams(search).get("hold");
+    const holdMs = param !== null && Number.isFinite(Number(param)) ? Number(param) : 2500;
+    const [run, setRun] = useState(0);
+    const [holding, setHolding] = useState(true);
+    useEffect(() => {
+        setHolding(true);
+        if (holdMs <= 0) return undefined;
+        const timer = setTimeout(() => setHolding(false), holdMs);
+        return () => clearTimeout(timer);
+    }, [holdMs, run]);
+    return (
+        <div className="min-h-[100dvh] grid place-items-center bg-[var(--background-primary)] text-[var(--text)]">
+            {holding && <LoadingScreen />}
+            <div className="flex flex-col items-center gap-4">
+                <p>The page behind the loading screen.</p>
+                <button
+                    type="button"
+                    onClick={() => setRun((n) => n + 1)}
+                    className="rounded-full bg-ink px-5 py-2 text-[var(--canvas)] transition-opacity duration-200 hover:opacity-80 active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                    Replay loading
+                </button>
+            </div>
+        </div>
+    );
+};
+
 const StatesGallery = () => {
     const Box = ({ label, tone, width, children }) => (
         <div className="flex flex-col gap-1">
@@ -335,6 +374,22 @@ const DevPreview = () => {
     // seen without breaking a real page. Dev-only, like everything on this route.
     if (view === "crash") throw new Error("Deliberate crash from /dev/crash");
     if (view === "states") return <StatesGallery />;
+    if (view === "loading") return <LoadingPreview />;
+    if (view === "hero") {
+        const time = new URLSearchParams(search).get("time");
+        const fixedTime = time !== null && Number.isFinite(Number(time)) ? Number(time) : null;
+        return <LandingHero characterTime={fixedTime} />;
+    }
+    if (view === "booking-story") {
+        const params = new URLSearchParams(search);
+        const progress = params.get('progress');
+        const time = params.get('time');
+        return <BookingStoryPreview
+            key={search}
+            initialProgress={progress !== null && Number.isFinite(Number(progress)) ? Math.max(0, Math.min(1, Number(progress))) : null}
+            fixedTime={time !== null && Number.isFinite(Number(time)) ? Number(time) : null}
+        />;
+    }
     // view in the key: /dev/rides and /dev/account render the same component,
     // and without a remount the rides tab would survive the switch between them.
     if (view === "rides" || view === "account") return <ManageAccount key={view + search} />;

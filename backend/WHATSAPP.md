@@ -45,7 +45,7 @@ still clears an in-progress booking.
 
 Pickup and destination accept either a WhatsApp location pin or a typed place.
 Ride Now enters the existing assignment/pooling service immediately. Scheduled
-rides create the existing 15% advance obligation and remain `payment_pending`;
+rides create the existing 10% advance obligation and remain `payment_pending`;
 the rider follows the authenticated tracking-page link to complete the existing
 Razorpay Checkout. Capturing it changes the ride to `confirmed`, after which the
 existing scheduled-offer sweep handles it. No second payment or dispatch system
@@ -58,7 +58,7 @@ is introduced.
    `WHATSAPP_APP_SECRET`. `WHATSAPP_API_VERSION` optionally pins the Graph API
    version. The app secret is from **App settings → Basic**; the
    verify token is a random value chosen by us.
-2. Deploy the migration with `npm run db:deploy`, then deploy the backend.
+2. Deploy the migration with `npm run db:deploy:production`, then deploy the backend.
 3. In **WhatsApp → Configuration**, set the callback URL to
    `https://<api-host>/webhooks/whatsapp`, enter the same verify token, and
    subscribe to the `messages` webhook field.

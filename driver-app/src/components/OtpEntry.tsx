@@ -194,6 +194,7 @@ export const OtpEntry = ({
                             return (
                                 <TextInput
                                     key={i}
+                                    accessibilityLabel={dc("Enter OTP") + " " + String(i + 1)}
                                     ref={(ref) => {
                                         otpRefs.current[i] = ref;
                                     }}
@@ -260,7 +261,7 @@ export const OtpEntry = ({
                                     : 'bg-primary-light'
                                 }`}
                         >
-                            <AppText className="text-base font-semibold text-on-strong">
+                            <AppText className="text-base font-semibold text-on-primary">
                                 {submitLabel}
                             </AppText>
                         </View>

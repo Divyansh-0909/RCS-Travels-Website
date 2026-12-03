@@ -36,6 +36,10 @@ const CustomerPaymentPanel = ({
     const tr = useWebsiteCopy();
     const amount = paymentAmount(purpose, financials);
     const paid = paymentIsSatisfied(purpose, financials);
+    const storedAdvancePercentage = Number(financials?.advancePercentage);
+    const advancePercentage = Number.isFinite(storedAdvancePercentage) && storedAdvancePercentage > 0
+        ? storedAdvancePercentage
+        : 10;
     const busy = paymentIsBusy(phase);
     const cancelled = phase === PAYMENT_PHASE.CANCELLED;
     const failed = phase === PAYMENT_PHASE.FAILED;
@@ -62,8 +66,8 @@ const CustomerPaymentPanel = ({
                     </div>
                 )}
 
-                <Button onClick={onViewBooking} className="my-0! w-full" prop={{ width: "100%", disabled: !onViewBooking }}>
-                    <span className="text-base sm:text-lg">{tr("View booking")}</span>
+                <Button onClick={onViewBooking} className="my-0! w-full" prop={{ size: "action", width: "100%", disabled: !onViewBooking }}>
+                    <span className="text-base">{tr("View booking")}</span>
                 </Button>
             </div>
         );
@@ -79,8 +83,8 @@ const CustomerPaymentPanel = ({
                         {tr("We couldn't verify a payment. Your booking has not been marked paid.")}
                     </p>
                 </div>
-                <Button onClick={onPay} className="my-0! w-full" prop={{ width: "100%", disabled: !canPay }}>
-                    <span className="text-base sm:text-lg">{tr("Retry payment")}</span>
+                <Button onClick={onPay} className="my-0! w-full" prop={{ size: "action", width: "100%", disabled: !canPay }}>
+                    <span className="text-base">{tr("Retry payment")}</span>
                 </Button>
             </div>
         );
@@ -100,8 +104,8 @@ const CustomerPaymentPanel = ({
                         <AmountRow label={tr("Amount due")} value={amount} strong />
                     </div>
                 )}
-                <Button onClick={onPay} className="my-0! w-full" prop={{ width: "100%", disabled: !canPay }}>
-                    <span className="text-base sm:text-lg">{tr("Resume payment")}</span>
+                <Button onClick={onPay} className="my-0! w-full" prop={{ size: "action", width: "100%", disabled: !canPay }}>
+                    <span className="text-base">{tr("Resume payment")}</span>
                 </Button>
             </div>
         );
@@ -116,7 +120,7 @@ const CustomerPaymentPanel = ({
                     </h2>
                     <p className="mt-1 text-base leading-snug text-[var(--text-muted)] sm:text-lg">
                         {purpose === "advance"
-                            ? tr("The 15% advance is part of your fare, not an extra charge.")
+                            ? tr("The advance is part of your fare, not an extra charge.")
                             : tr("Pay the balance securely to close your scheduled ride.")}
                     </p>
                 </div>
@@ -129,7 +133,7 @@ const CustomerPaymentPanel = ({
                         {purpose === "advance" ? (
                             <>
                                 {financials.coupon > 0 && <AmountRow label={tr("Coupon applied")} value={-financials.coupon} />}
-                                <AmountRow label={tr("Pay now (15%)")} value={financials.advance} strong />
+                                <AmountRow label={tr("Pay now ({{percentage}}%)", { percentage: advancePercentage })} value={financials.advance} strong />
                                 <AmountRow label={tr("Pay after ride")} value={financials.remaining} />
                             </>
                         ) : (
@@ -147,8 +151,8 @@ const CustomerPaymentPanel = ({
                 </div>
             )}
 
-            <Button onClick={onPay} className="my-0! w-full" prop={{ width: "100%", disabled: !canPay }}>
-                <span className="text-base sm:text-lg">
+            <Button onClick={onPay} className="my-0! w-full" prop={{ size: "action", width: "100%", disabled: !canPay }}>
+                <span className="text-base">
                     {busy
                         ? busyLabel(phase, tr)
                         : Number.isFinite(amount)

@@ -25,8 +25,6 @@ export const splitAddress = (addr) => {
     return [main, rest.join(",").trim()];
 };
 
-export const displayPhone = (p) => (p ?? "").replace(/^\+91/, "");
-
 export const formatDateTime = (d) =>
     `${new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} • ${new Date(d)
         .toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })
@@ -39,3 +37,17 @@ export const CopyBtn = ({ value, onCopy }) => (
         <Icon onClick={() => onCopy(value)} className="cursor-pointer mb-0.5 text-gray-500 transition-color duration-300 hover:text-[var(--text-foreground)]" path={mdiContentCopy} size={0.6} />
     </span>
 );
+
+/**
+ * @param {{ value?: string | null, onCopy?: (value: string) => void, className?: string }} props
+ */
+export function PhoneValue({ value, onCopy, className }) {
+    const phone = (value ?? "").trim().replace(/^\+91\s*/, "");
+
+    return (
+        <>
+            <span className={className}>{phone || "-"}</span>
+            {phone && phone !== "-" && onCopy && <CopyBtn value={phone} onCopy={onCopy} />}
+        </>
+    );
+}

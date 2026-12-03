@@ -1,0 +1,172 @@
+/* Responsibility dialogs share the approved page surfaces, controls and spacing. */
+:root { --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+.responsibility-story-layer.review-dialog {
+  background: var(--canvas);
+  overflow: hidden;
+  box-shadow: var(--review-dropdown-shadow);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transform-origin: center;
+  transition-property: opacity, transform;
+  transition-duration: 0ms;
+  transition-timing-function: var(--ease-feedback);
+}
+.responsibility-story-layer.review-dialog-overlay {
+  opacity: 1;
+  transition: opacity 0ms var(--ease-feedback);
+}
+.responsibility-story-layer:is(.review-dialog,.review-dialog-overlay):is([data-starting-style],[data-ending-style]) { opacity: 0; }
+.responsibility-story-layer.review-dialog[data-starting-style] { transform: translateY(6px) scale(.96); }
+.responsibility-story-layer.review-dialog[data-ending-style] { transform: translateY(4px) scale(.97); }
+.responsibility-story-layer:is(.review-dialog,.review-dialog-overlay)[data-ending-style] { pointer-events: none; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog { transition-duration: 220ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog[data-ending-style] { transition-duration: 140ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog-overlay { transition-duration: 200ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog-overlay[data-ending-style] { transition-duration: 130ms; }
+.review-dialog [data-slot=dialog-body] { background: var(--canvas); scrollbar-gutter: stable; scroll-padding-block: 1rem; }
+.record-details-dialog .record-expand-panel { height: var(--collapsible-panel-height, auto); overflow: hidden; }
+.record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style]) { height: 0; }
+.record-details-dialog .record-expand-panel[data-closed] { pointer-events: none; }
+.record-details-dialog .record-expand-panel > div { opacity: 1; transform: translateY(0); }
+.record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style], [data-closed]) > div { opacity: 0; transform: translateY(-6px); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel { transition: height 220ms var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] { transition-duration: 180ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel > div { transition: opacity 180ms var(--ease-feedback) 24ms, transform 180ms var(--ease-feedback) 24ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] > div { transition-duration: 120ms; transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { opacity: 1; transform: translateY(0); transition: opacity 180ms var(--ease-feedback), transform 180ms var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(2) { transition-delay: 24ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(3) { transition-delay: 48ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(4) { transition-delay: 72ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(n+5) { transition-delay: 96ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style], [data-closed]) :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { opacity: 0; transform: translateY(-6px); transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { transition-duration: 120ms; transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron, .record-disclosure > button > svg) { transition-property: transform, rotate; transition-duration: 180ms; transition-timing-function: var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog :is([aria-expanded=true] > .record-expand-chevron, .record-disclosure > button[aria-expanded=true] > svg) { transition-duration: 220ms; }
+.record-details-dialog .record-disclosure > button[aria-expanded=true] > svg { transform: rotate(180deg); }
+.review-dialog-scroll { overflow: hidden; }
+.review-dialog-scrollbar { display: flex; width: .625rem; padding: .25rem .125rem; opacity: 1; background: transparent; }
+.review-dialog-scrollbar-thumb { flex: 1; min-height: 1.5rem; border-radius: 999px; background: var(--ink-muted); opacity: .65; }
+.record-details-dialog .record-trace { gap: .5rem; }
+/* Override the legacy near-black button fill only for these trace headings. */
+:root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog button.record-trace-trigger[data-slot=trace-collapsible-trigger] { align-items: center; background: transparent; padding: .5rem 0; }
+.record-details-dialog .record-trace-trigger > [data-slot=trace-icon] { color: var(--ink-muted); }
+.record-details-dialog .record-trace-branch { padding-bottom: .5rem; color: var(--ink); }
+.record-details-dialog .record-trace-card { min-width: 0; border-radius: .75rem; background: var(--responsibility-field-background); padding: 1rem; }
+.record-details-dialog .record-difference-groups { display: grid; gap: 1rem; }
+.record-details-dialog .record-difference-group { display: grid; gap: .5rem; }
+.record-details-dialog .record-difference-group > h3 { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.record-details-dialog .record-fields { border: 0; }
+.record-details-dialog .record-field { grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: start; gap: .75rem; padding-block: .5rem; border: 0; }
+.record-details-dialog .record-field[data-record-layout=section] { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+.record-details-dialog .record-field[data-record-layout=section] > dt { color: var(--ink); font-size: .875rem; line-height: 1.25rem; }
+.record-details-dialog .record-field:first-child { padding-top: 0; }
+.record-details-dialog .record-field:last-child { padding-bottom: 0; }
+.record-details-dialog .record-field > dt { font-size: .75rem; line-height: 1.375rem; color: var(--ink-muted); }
+.record-details-dialog .record-field > dd { font-size: .875rem; line-height: 1.375rem; }
+.record-details-dialog .record-field .record-fields { padding-left: 0; border: 0; }
+.record-details-dialog .record-entry { background: transparent; border: 0; }
+.record-details-dialog .record-entry-content { padding: 0; }
+.record-details-dialog .record-entry .record-entry { border: 0; border-radius: 0; }
+.record-details-dialog .record-entry .record-entry .record-entry-content { padding: 0; }
+.record-details-dialog [data-slot=timeline-detail-box] { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.record-details-dialog [data-slot=timeline-detail-box] dt { color: var(--ink-muted); }
+.record-details-dialog .record-disclosure { margin-top: 1rem; padding-top: 0; border: 0; }
+.record-details-dialog .record-disclosure > button { min-height: 2.75rem; padding: .5rem 0; color: var(--ink-muted); font-size: .875rem; }
+.record-details-dialog .record-technical { max-height: none; overflow: visible; margin-top: .5rem; background: var(--responsibility-field-background); }
+.record-details-dialog .record-inline-values [data-slot=badge] { background: transparent; border-color: var(--input-border); font-size: .75rem; line-height: 1rem; font-weight: 400; }
+.review-dialog .details-list > div { grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: start; gap: .75rem; }
+/* Record sheet, after the shadcn/ui Base UI Sheet (side=right): flush to the top, right and
+   bottom edges, one surface in the review tray color (expanded record cards use the panel color), a left border, and a short slide with a fade.
+   Size and placement come from the Tailwind classes in motion-dialog.jsx. */
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { --surface: var(--frame-tray); --canvas: var(--frame-tray); --surface-muted: var(--frame-panel); --responsibility-field-background: var(--frame-panel);
+   max-height: none; border-radius: 0; background: var(--frame-tray); box-shadow: -12px 0 32px -8px rgb(0 0 0 / .16), -2px 0 6px -2px rgb(0 0 0 / .08); font-size: .875rem; line-height: 1.25rem; opacity: 1; transform: translateX(0); }
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 1; transform: translateX(100%); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet { transition-duration: 260ms; transition-timing-function: var(--ease-drawer); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-ending-style] { transition-duration: 180ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure) { opacity: 1; transform: translateY(0); transition: opacity 180ms var(--ease-feedback), transform 180ms var(--ease-feedback); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(2) { transition-delay: 24ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(3) { transition-delay: 48ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(n+4) { transition-delay: 72ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-starting-style] :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure) { opacity: 0; transform: translateY(6px); transition-delay: 0ms; }
+.review-sheet .review-dialog-header [data-slot] { color: inherit; }
+.review-sheet .review-dialog-header [id] + p, .review-sheet .review-dialog-header > div > p { color: var(--ink-muted); }
+.review-sheet [data-slot=dialog-body] { --border: var(--input-border); background: var(--frame-tray); }
+/* Ghost close button: clear until hovered, never the legacy near-black fill. */
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost] { background-color: transparent; border-color: transparent; color: var(--ink-muted); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost]:hover { background-color: var(--frame-panel); color: var(--ink); }
+}
+:root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog .record-disclosure > button[aria-expanded] { background-color: transparent; }
+/* Recorded event headings sit on the sheet itself, without the legacy near-black button fill. */
+:root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog button[data-slot=trace-collapsible-trigger][aria-expanded] { background-color: transparent; }
+.record-details-dialog .record-summary { margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); font-size: .875rem; line-height: 1.375rem; color: var(--ink); }
+/* Differences: the saved accounts sit side by side when the sheet has room. */
+.record-details-dialog .record-difference-group > .record-trace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.record-details-dialog .record-difference-group .record-field { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+.review-sheet .record-field { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+/* Phones: the sheet takes the whole screen. */
+@media (max-width: 639px) { .responsibility-story-layer.review-dialog.review-sheet { width: 100%; max-width: none; border-left-width: 0; } }
+@media (max-width: 639px) { .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); gap: .125rem; } }
+@media (prefers-reduced-motion:reduce) {
+  .responsibility-story-layer.review-dialog { transform: none !important; }
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 0; transform: none !important; }
+  html[data-input-mode=pointer] .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay),
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet,
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-ending-style] { transition-duration: var(--duration-feedback); }
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure),
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(n) { transform: none; transition-property: opacity; transition-duration: 140ms; transition-delay: 0ms; }
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style],
+  html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron, .record-disclosure > button > svg),
+  html[data-input-mode=pointer] .record-details-dialog :is([aria-expanded=true] > .record-expand-chevron, .record-disclosure > button[aria-expanded=true] > svg) { transition-duration: 0ms; }
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel > div,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] > div,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction),
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(n) { transform: none; transition-property: opacity; transition-duration: 140ms; transition-delay: 0ms; }
+}
+
+/* One look for every record sheet: section headings on the sheet, each section a full-width card in the
+   panel colour, and inside it label/value rows on a fixed label column, divided by hairlines. */
+.record-details-dialog .record-data > .record-trace, .record-details-dialog .record-difference-groups { gap: .75rem; }
+.record-details-dialog .record-trace-branch { margin-left: 0; padding-left: 0; border-left: 0; }
+:root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog button.record-trace-trigger[data-slot=trace-collapsible-trigger] { min-height: 2.5rem; padding: .5rem 0; gap: .5rem; }
+.record-details-dialog .record-trace-trigger [data-slot=trace-title] { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.record-details-dialog .record-trace-card { padding: .25rem 1rem; border-radius: .75rem; }
+.record-details-dialog .record-trace-card > .record-fields > .record-field, .record-details-dialog .record-contradiction .record-field { padding-block: .75rem; border-top: 1px solid var(--border); }
+.record-details-dialog .record-trace-card > .record-fields > .record-field:first-child, .record-details-dialog .record-contradiction .record-field:first-child { border-top: 0; }
+.record-details-dialog .record-trace-card > .record-fields > .record-field:first-child { padding-top: .75rem; }
+.record-details-dialog .record-trace-card > .record-fields > .record-field:last-child { padding-bottom: .75rem; }
+.review-sheet .record-field { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 1rem; row-gap: .25rem; }
+.review-sheet .record-field > dt, .review-sheet .record-contradiction .record-field > dt { font-size: .75rem; line-height: 1.25rem; font-weight: 400; color: var(--ink-muted); }
+.review-sheet .record-field > dd { font-size: .875rem; line-height: 1.25rem; color: var(--ink); }
+.review-sheet .record-field[data-record-layout=section] { grid-template-columns: minmax(0, 1fr); }
+.review-sheet .record-field[data-record-layout=section] > dt { font-size: .8125rem; line-height: 1.25rem; font-weight: 500; color: var(--ink); }
+.review-sheet .record-field[data-record-layout=section] > dd { padding-left: .75rem; border-left: 1px solid var(--border); }
+.record-details-dialog .record-paragraph { margin: 0; padding-block: .75rem; font-size: .875rem; line-height: 1.375rem; color: var(--ink); }
+.record-details-dialog .record-trace-card > .text-ink-muted, .record-details-dialog .record-trace-card > p { padding-block: .75rem; }
+.record-details-dialog .record-source-note { display: block; margin-top: .25rem; font-size: .75rem; line-height: 1rem; color: var(--ink-muted); }
+.record-details-dialog .record-contradictions { display: grid; }
+.record-details-dialog .record-contradiction { padding-block: .75rem; }
+.record-details-dialog .record-contradiction + .record-contradiction { border-top: 1px solid var(--border); }
+.record-details-dialog .record-contradiction > h4 { margin: 0 0 .25rem; font-size: .8125rem; line-height: 1.25rem; font-weight: 500; color: var(--ink); }
+/* Recorded events inside a card: the event list keeps its own rhythm. */
+.record-details-dialog .record-trace-card > [data-record-timeline] { padding-block: .5rem; }
+.record-details-dialog .record-trace-card [data-slot=trace-collapsible-content] > div { border-left-color: var(--border); }
+.record-details-dialog .record-summary { font-size: .9375rem; line-height: 1.5rem; }
+.record-details-dialog .record-disclosure > button { font-size: .8125rem; }
+@media (max-width: 639px) { .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sheet corners follow the case table's frame: the sheet's open (left) side takes
+   the table's outer radius and the panels inside take its inner radius (outer
+   minus the table's 8px inset). Squircles where corner-shape is drawn (40px /
+   32px, like .case-table-frame), plain 16px / 8px rounding elsewhere. Phones
+   show the sheet full width, so its corners stay square there. Admin Dashboard
+   sheets mark their panels with .sheet-panel. */
+.responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 1rem; --sheet-panel-radius: .5rem; }
+@supports (corner-shape: squircle) {
+  .responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 2.5rem; --sheet-panel-radius: 2rem; }
+}
+@media (min-width: 640px) {
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { border-top-left-radius: var(--sheet-radius); border-bottom-left-radius: var(--sheet-radius); corner-shape: squircle; }
+}
+.responsibility-story-layer.review-dialog.review-sheet :is(.record-trace-card, .record-technical, .sheet-panel) { border-radius: var(--sheet-panel-radius); corner-shape: squircle; }

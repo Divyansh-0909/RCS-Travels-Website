@@ -27,22 +27,24 @@
     --color-status-success: var(--status-success);
     --color-status-danger: var(--status-danger);
     --color-status-warning: var(--status-warning);
+    --color-status-info: var(--status-info);
 }
 
 :root,
 :root[data-theme="legacy"] {
     color-scheme: dark;
-    --canvas: #0B0B14;
-    --immersive: #0B0B14;
+    --canvas: var(--color-near-black);
+    --immersive: var(--color-near-black);
     --surface: #ffffff;
-    --surface-muted: #f3f3f3;
+    --surface-muted: #F3F3F5;
     --raised: #ffffff;
-    --ink: #121220;
-    --ink-muted: #4B5563;
+    --ink: #000000;
+    --ink-muted: #737373;
     --border: #D8D8DE;
-    --strong: #121220;
+    --strong: var(--color-near-black);
     --on-strong: #ffffff;
     --primary: #243AFB;
+    --color-primary: var(--primary);
     --on-primary: #ffffff;
     --tone-primary: #E5E9FF;
     --tone-teal: #DFF3EF;
@@ -51,58 +53,15 @@
     --status-success: #166534;
     --status-danger: #B91C1C;
     --status-warning: #92400E;
+    --status-info: var(--color-info);
 }
 
-:root[data-theme="light"] {
-    color-scheme: light;
-    --canvas: #F3F3F3;
-    --immersive: #F3F3F3;
-    --surface: #ffffff;
-    --surface-muted: #E8E8EC;
-    --raised: #ffffff;
-    --ink: #121220;
-    --ink-muted: #4B5563;
-    --border: #D8D8DE;
-    --strong: #121220;
-    --on-strong: #ffffff;
-    --primary: #243AFB;
-    --on-primary: #ffffff;
-    --tone-primary: #E5E9FF;
-    --tone-teal: #DFF3EF;
-    --tone-violet: #EEE8FA;
-    --tone-sand: #F3EEDD;
-    --status-success: #166534;
-    --status-danger: #B91C1C;
-    --status-warning: #92400E;
-    --input-background: var(--surface);
-    --input-border: var(--border);
-    --input-placeholder: var(--ink-muted);
-}
+/* Light/dark role values come from the approved palette through the theme generator. */
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --canvas: #121220;
-    --immersive: #121220;
-    --surface: #272634;
-    --surface-muted: #262636;
-    --raised: #323240;
-    --ink: #ffffff;
-    --ink-muted: #C7C7CF;
-    --border: #454552;
-    --strong: #121220;
-    --on-strong: #ffffff;
-    --primary: #243AFB;
-    --on-primary: #ffffff;
-    --tone-primary: #292B4B;
-    --tone-teal: #243C3B;
-    --tone-violet: #353047;
-    --tone-sand: #40392D;
-    --status-success: #86EFAC;
-    --status-danger: #E86A6A;
-    --status-warning: #FBBF24;
-    --input-background: #1d1d27;
-    --input-border: rgba(255,255,255,0.3);
-    --input-placeholder: rgba(255,255,255,0.42);
+/* The landing and booking surfaces retain their legacy treatment while the
+   primary accent follows the same appearance preference as other routes. */
+:root[data-theme="legacy"][data-appearance="light"] {
+    --primary: var(--color-primary-light);
 }
 
 /* Compatibility aliases keep existing website call sites semantic until they
@@ -226,10 +185,138 @@ html[lang="hi"] body {
 /* The @theme tokens and the :root theme colors now live in
    theme.generated.css, imported above. Edit shared/theme/tokens.cjs. */
 
-::view-transition-old(root),
+@keyframes vt-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes vt-stage-exit {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes vt-stage-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.account-vt-stage {
+    view-transition-name: account-stage;
+}
+
+.responsibility-rail-page .account-vt-stage {
+    view-transition-name: responsibility-stage;
+}
+
+@media (width >= 40rem) {
+    .account-sidebar {
+        view-transition-name: account-sidebar;
+    }
+}
+
+@media (width >= 48rem) {
+    .app-rail {
+        view-transition-name: app-rail;
+    }
+
+    .app-rail-mask {
+        view-transition-name: app-rail-mask;
+    }
+}
+
+::view-transition-group(*) {
+    animation-duration: 210ms;
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+::view-transition-group(app-rail),
+::view-transition-group(app-rail-mask),
+::view-transition-group(account-sidebar) {
+    z-index: 2;
+}
+
+::view-transition-group(account-stage),
+::view-transition-group(responsibility-stage) {
+    z-index: 1;
+    overflow: clip;
+}
+
+::view-transition-old(root) {
+    animation: vt-fade-out 110ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 ::view-transition-new(root) {
-    animation-duration: 0.4s;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation: vt-fade-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-old(account-stage) {
+    animation: vt-stage-exit 110ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-new(account-stage) {
+    animation: vt-stage-enter 210ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Entering or exiting Responsibility review (which doesn't pair with account-stage)
+   uses a pure Emil ease-out fade instead of a vertical shift. */
+::view-transition-old(responsibility-stage),
+::view-transition-old(account-stage):only-child {
+    animation: vt-fade-out 120ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-new(responsibility-stage),
+::view-transition-new(account-stage):only-child {
+    animation: vt-fade-in 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-old(account-sidebar) {
+    animation: vt-fade-out 110ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-new(account-sidebar) {
+    animation: vt-fade-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-old(app-rail),
+::view-transition-old(app-rail-mask) {
+    animation: vt-fade-out 100ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-new(app-rail),
+::view-transition-new(app-rail-mask) {
+    animation: vt-fade-in 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-old(account-stage),
+    ::view-transition-old(responsibility-stage),
+    ::view-transition-old(account-sidebar),
+    ::view-transition-old(app-rail),
+    ::view-transition-old(app-rail-mask) {
+        animation: vt-fade-out 100ms linear both;
+    }
+
+    ::view-transition-new(root),
+    ::view-transition-new(account-stage),
+    ::view-transition-new(responsibility-stage),
+    ::view-transition-new(account-sidebar),
+    ::view-transition-new(app-rail),
+    ::view-transition-new(app-rail-mask) {
+        animation: vt-fade-in 140ms linear both;
+    }
+}
+
+:root[data-input-mode="keyboard"]::view-transition-group(*),
+:root[data-input-mode="keyboard"]::view-transition-old(*),
+:root[data-input-mode="keyboard"]::view-transition-new(*) {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
 }
 
 @layer base {
@@ -453,22 +540,22 @@ html[lang="hi"] body {
        sm: on desktop both panes are always visible and must not animate. */
     @media (width < 40rem) {
         @keyframes account-pane-left {
-            from { opacity: 0; transform: translateX(-28px); }
+            from { opacity: 0; transform: translateX(-16px); }
             to   { opacity: 1; transform: translateX(0); }
         }
 
         @keyframes account-pane-right {
-            from { opacity: 0; transform: translateX(28px); }
+            from { opacity: 0; transform: translateX(16px); }
             to   { opacity: 1; transform: translateX(0); }
         }
 
         .animate-account-menu {
-            animation: account-pane-right 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: account-pane-right 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
             will-change: transform, opacity;
         }
 
         .animate-account-content {
-            animation: account-pane-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: account-pane-left 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
             will-change: transform, opacity;
         }
     }
@@ -484,21 +571,26 @@ html[lang="hi"] body {
     }
 
     .account-panel-motion {
-        animation: account-panel-in 0.18s cubic-bezier(0.23, 1, 0.32, 1) both;
+        animation: account-panel-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
         will-change: transform, opacity;
     }
 
-    ul > .account-panel-motion:nth-child(2) { animation-delay: 40ms; }
-    ul > .account-panel-motion:nth-child(3) { animation-delay: 80ms; }
-    ul > .account-panel-motion:nth-child(n + 4) { animation-delay: 120ms; }
+    ul > .account-panel-motion:nth-child(2) { animation-delay: 35ms; }
+    ul > .account-panel-motion:nth-child(3) { animation-delay: 70ms; }
+    ul > .account-panel-motion:nth-child(n + 4) { animation-delay: 105ms; }
 
     @media (prefers-reduced-motion: reduce) {
         .animate-account-menu,
         .animate-account-content,
         .account-panel-motion {
-            animation: account-panel-fade-in 0.15s linear both;
+            animation: account-panel-fade-in 140ms linear both;
             will-change: opacity;
         }
+    }
+
+    :root[data-input-mode="keyboard"] :is(.animate-account-menu, .animate-account-content, .account-panel-motion) {
+        animation-duration: 0ms;
+        animation-delay: 0ms;
     }
 
     /* Distinct from a dropdown — a soft "bloom" that scales up and settles */
@@ -653,53 +745,21 @@ html[lang="hi"] body {
         }
     }
 
-    /* The root scrollbar is hidden. Its gutter paints the canvas, not the
-       section behind it, so any track color is wrong against either the dark
-       pages or the light ones. With no gutter there is also nothing to reserve,
-       so centered fixed elements no longer shift between pages either. Inner
-       scroll containers keep the styled scrollbars below. */
-    html {
-        scrollbar-width: none;
+    /* Native scrollbars are hidden on every element and every device. The
+       site draws its own (lib/customScrollbars.js + components/ui/custom-scrollbar.css),
+       because phones and Firefox ignore scrollbar styling. !important so the
+       older per-component scrollbar-width / scrollbar-color rules cannot bring
+       the native bar back. */
+    *,
+    *::before,
+    *::after {
+        scrollbar-width: none !important;
     }
 
-    html::-webkit-scrollbar {
-        display: none;
-    }
-
-    /* Themed scrollbars: thumb derived from --foreground; transparent border
-       + padding-box clip gaps it from the container edge. */
     ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-        background: transparent;
-    }
-
-    ::-webkit-scrollbar-track,
-    ::-webkit-scrollbar-track-piece {
-        background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background-color: color-mix(in srgb, var(--foreground) 18%, transparent);
-        border-radius: 999px;
-        border: 3px solid transparent;
-        background-clip: padding-box;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background-color: color-mix(in srgb, var(--foreground) 32%, transparent);
-    }
-
-    ::-webkit-scrollbar-corner {
-        background: transparent;
-    }
-
-    /* Firefox fallback; @supports keeps Chromium on the webkit styling above. */
-    @supports not selector(::-webkit-scrollbar) {
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: color-mix(in srgb, var(--foreground) 25%, transparent) transparent;
-        }
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
     }
 
     body {
@@ -744,6 +804,84 @@ html[lang="hi"] body {
     }
 }
 
+/* Compact segmented choices: the paint is 40px high; buttons retain 44px targets. */
+@layer components {
+    .rcs-icon-button { display: inline-flex; }
+    .rcs-pill-group { position: relative; display: inline-flex; align-items: center; gap: 2px; padding-inline: 2px; isolation: isolate; }
+    .rcs-pill-group::before { content: ""; position: absolute; inset: 2px 0; z-index: -1; border-radius: 999px; background: var(--background-muted); }
+
+    /* Mobile menu dropdowns: interruptible grid collapse paired with fast item fade/lift so closing never chops items mid-fade. */
+    .app-nav-dropdown {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 180ms var(--ease-feedback);
+    }
+
+    .app-nav-dropdown[data-open="true"] {
+        grid-template-rows: 1fr;
+        transition-duration: 220ms;
+    }
+
+    .app-nav-dropdown-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .app-nav-dropdown-item {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition-property: opacity, transform;
+        transition-duration: 120ms;
+        transition-delay: 0ms;
+        transition-timing-function: var(--ease-feedback);
+    }
+
+    .app-nav-dropdown[data-open="true"] .app-nav-dropdown-item {
+        opacity: 1;
+        transform: translateY(0);
+        transition-duration: 180ms;
+        transition-delay: calc(min(var(--menu-item-index, 0), 4) * 24ms);
+    }
+
+    .app-nav-chevron {
+        transition: transform 180ms var(--ease-feedback);
+    }
+
+    .app-nav-chevron[data-open="true"] {
+        transform: rotate(180deg);
+        transition-duration: 220ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-nav-dropdown,
+        .app-nav-dropdown[data-open="true"],
+        .app-nav-chevron,
+        .app-nav-chevron[data-open="true"] {
+            transition-duration: 0ms;
+        }
+
+        .app-nav-dropdown-item,
+        .app-nav-dropdown[data-open="true"] .app-nav-dropdown-item {
+            transform: none;
+            transition-property: opacity;
+            transition-duration: 140ms;
+            transition-delay: 0ms;
+        }
+    }
+}
+
+/* Keep keyboard focus visible even on controls with local outline resets. */
+:where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Text fields use their existing focus border, without a second offset ring. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"]), select, textarea):is(:focus, :active) {
+    outline: none;
+    outline-offset: 0;
+}
+
 @layer utilities {
     /* Insets the thumb's travel from rounded corners. WebKit-only. */
     .scrollbar-inset::-webkit-scrollbar-track {
@@ -776,13 +914,6 @@ html[lang="hi"] body {
                 var(--color-negative-light) 0%,
                 var(--color-negative) 30%,
                 var(--color-negative-dark) 100%);
-    }
-
-    .bg-panel-gradient {
-        background: radial-gradient(circle at top,
-                var(--background-panel) 0%,
-                var(--background-primary) 40%,
-                var(--background) 100%);
     }
 
     .bg-gradient {

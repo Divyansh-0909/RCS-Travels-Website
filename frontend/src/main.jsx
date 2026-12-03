@@ -17,6 +17,7 @@ const ManageAccount = lazy(() => import('./pages/ManageAccount'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const SafetyPage = lazy(() => import('./pages/SafetyPage'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
+const ResponsibilityCase = lazy(() => import('./pages/ResponsibilityCase'))
 const HelpPage = lazy(() => import('./pages/HelpPage'))
 const Outstation = lazy(() => import('./pages/Outstation'))
 import RideCancelledToast from './components/ui/RideCancelledToast';
@@ -28,8 +29,12 @@ const OpenDriverApp = lazy(() => import('./pages/OpenDriverApp'))
 const CaptainAccountDeletion = lazy(() => import('./pages/CaptainAccountDeletion'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 import { legalPaths } from './constants/legal';
-import LoadingScreen from './components/LoadingScreen';
+import LoadingScreen, { LoadingOverlay } from './components/LoadingScreen';
 import './i18n';
+import { initCustomScrollbars } from './lib/customScrollbars';
+
+// One custom scrollbar for every scrolling area, on every device.
+initCustomScrollbars();
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
@@ -146,6 +151,10 @@ const router = createBrowserRouter([{
     path: "/dashboard",
     element: <ProtectedRoute requireAdmin><AdminDashboard/></ProtectedRoute>
   },
+  {
+    path: "/dashboard/responsibility",
+    element: <ProtectedRoute requireAdmin><ResponsibilityCase /></ProtectedRoute>
+  },
   // Dev-only preview routes for auth-gated UI (see DevPreview.jsx); /dev lists them all.
   ...(import.meta.env.DEV
     ? [
@@ -178,6 +187,8 @@ createRoot(document.getElementById('root')).render(
             <RefreshNotice />
           </AuthLoadingGate>
         </ErrorBoundary>
+        {/* The one branded loading screen; every <LoadingScreen /> above only holds it open. */}
+        <LoadingOverlay />
       </ThemeProvider>
     </ClerkProvider>
   </StrictMode>,
