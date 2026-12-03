@@ -83,14 +83,108 @@
     --color-pastel-sand: var(--tone-sand);
 }
 
-/* PP Mori (Pangram Pangram, free personal v1.0). 700 maps to SemiBold so
-   font-bold renders real glyphs. Metric overrides copy Poppins' ascent/descent
-   so PP Mori lays out pixel-for-pixel like the font it replaced. */
+/* RCS Allo: Allo 1.2.3 (Josh Puckett, SIL OFL 1.1) instanced to match the PP Mori
+   it replaced: roundness 0, text optical size, Regular and SemiBold cut where their
+   stems equal PP Mori's. Built by tools/fonts/build_rcs_allo.py; licence in
+   assets/fonts/RCSAllo-OFL.txt. Five real weights: Light, Regular, SemiBold, Bold,
+   Black, each with an oblique. 500 (font-medium) stays on Regular, as it rendered
+   under PP Mori. The metric overrides keep the Poppins line box PP Mori used, so
+   text sits exactly where it did. */
 @font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-Extralight.woff2") format("woff2");
-    font-weight: 200;
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-Light.woff2") format("woff2");
+    font-weight: 100 300;
     font-style: normal;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-LightItalic.woff2") format("woff2");
+    font-weight: 100 300;
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-Regular.woff2") format("woff2");
+    font-weight: 400 500;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-RegularItalic.woff2") format("woff2");
+    font-weight: 400 500;
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-SemiBoldItalic.woff2") format("woff2");
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-BoldItalic.woff2") format("woff2");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-Black.woff2") format("woff2");
+    font-weight: 800 900;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 105%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "RCS Allo";
+    src: url("./assets/fonts/RCSAllo-BlackItalic.woff2") format("woff2");
+    font-weight: 800 900;
+    font-style: italic;
     font-display: swap;
     ascent-override: 105%;
     descent-override: 35%;
@@ -119,64 +213,16 @@
     font-display: swap;
 }
 
+/* Devanagari Hindi only. Hinglish is lang="hi-Latn", which :lang(hi) also
+   matches, and it is written in Latin letters, so it stays on RCS Allo. */
 html[lang="hi"] body {
-    font-family: "Noto Sans Devanagari", "PP Mori", sans-serif;
+    font-family: "Noto Sans Devanagari", "RCS Allo", sans-serif;
     line-height: 1.55;
 }
 
 /* Native Hindi choices must render correctly before Hindi is selected. */
-:lang(hi) {
-    font-family: "Noto Sans Devanagari", "PP Mori", sans-serif;
-}
-@font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-ExtralightItalic.woff2") format("woff2");
-    font-weight: 200;
-    font-style: italic;
-    font-display: swap;
-    ascent-override: 105%;
-    descent-override: 35%;
-    line-gap-override: 0%;
-}
-@font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-    ascent-override: 105%;
-    descent-override: 35%;
-    line-gap-override: 0%;
-}
-@font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-RegularItalic.woff2") format("woff2");
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-    ascent-override: 105%;
-    descent-override: 35%;
-    line-gap-override: 0%;
-}
-@font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-SemiBold.woff2") format("woff2");
-    font-weight: 600 700;
-    font-style: normal;
-    font-display: swap;
-    ascent-override: 105%;
-    descent-override: 35%;
-    line-gap-override: 0%;
-}
-@font-face {
-    font-family: "PP Mori";
-    src: url("./assets/fonts/PPMori-SemiBoldItalic.woff2") format("woff2");
-    font-weight: 600 700;
-    font-style: italic;
-    font-display: swap;
-    ascent-override: 105%;
-    descent-override: 35%;
-    line-gap-override: 0%;
+:lang(hi):not(:lang(hi-Latn)) {
+    font-family: "Noto Sans Devanagari", "RCS Allo", sans-serif;
 }
 
 @custom-variant dark (&:is(.dark *));
