@@ -40,3 +40,44 @@ test('an event summary is not presented as a quotation from the person involved'
   assert.deepEqual(result.statements.map(item=>item.body),['The saved driver statement.']);
   assert.equal(result.timeline[0].body,'The driver accepted the booking.');
 });
+
+test('account messages keep the saved event order and distinguish system text from statements', () => {
+  const result = responsibilityStory({ evidence: {
+    driverStatement: 'Vehicle issue.',
+    timeline: [
+      { actor: 'system', value: { message: 'Ride record opened.' } },
+      { actor: 'driver', value: { reason: 'Vehicle issue.' } },
+      { actor: 'driver', summary: 'Replacement driver requested.' },
+      { actor: 'rider', statement: 'I am at the pickup point.' },
+      { actor: 'driver', value: { reason: 'Vehicle issue.' } },
+      { kind: 'ride_accepted' },
+    ],
+  } });
+  assert.deepEqual(result.accountMessages.map(({ role, body }) => [role, body]), [
+    ['System', 'Ride record opened.'],
+    ['Driver', 'Vehicle issue.'],
+    ['System', 'Replacement driver requested.'],
+    ['Rider', 'I am at the pickup point.'],
+  ]);
+  assert.equal(result.statements.length, 2);
+});
+
+test('review visuals use saved booking facts and known evidence coverage', () => {
+  const bookingId = 'fixture-booking';
+  const expectedPickupAt = '2026-11-05T04:30:00Z';
+  const reachedAt = '2026-11-05T04:36:00Z';
+  const direct = { source: `booking:${bookingId}`, basis: 'direct', availability: 'available' };
+  const booking = { ...direct, category: 'booking', value: { bookingId, pickup: 'Central Station', drop: 'City Hall' } };
+  const assignment = { ...direct, category: 'assignment', value: { expectedPickupAt, reachedAt } };
+  const completeness = { requiredCategories: ['booking', 'assignment', 'location'], missing: ['location'], unavailable: [], complete: false };
+  const result = responsibilityStory({ case: { bookingId }, evidence: { timeline: [booking, assignment], completeness } });
+  assert.deepEqual(result.route, { pickup: 'Central Station', drop: 'City Hall' });
+  assert.equal(result.pickupTiming.expectedLabel, 'Expected pickup');
+  assert.equal(result.pickupTiming.deltaMs, 6 * 60_000);
+  assert.deepEqual(result.coverage, { saved: 2, total: 3 });
+
+  const ambiguous = responsibilityStory({ case: { bookingId }, evidence: { timeline: [assignment, assignment] } });
+  assert.equal(ambiguous.pickupTiming, null);
+  assert.equal(ambiguous.coverage, null);
+  assert.equal(responsibilityStory({ case: { bookingId }, evidence: { timeline: [{ ...assignment, basis: 'derived' }] } }).pickupTiming, null);
+});

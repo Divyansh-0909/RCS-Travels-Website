@@ -2,6 +2,8 @@ import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'rea
 import {useSearchParams} from 'react-router-dom';
 import {useApi} from '../hooks/useApi';
 import {useTheme} from '../context/ThemeContext';
+import {useInputMode} from '../hooks/useInputMode';
+import {animateStageElement} from '../lib/motion';
 import {createCaseLoadController} from '../lib/responsibilityCaseLoad';
 import {useDebouncedCaseQuery,useResponsibilityCases} from '../hooks/useResponsibilityCases';
 import {useResponsibilityPageSize} from '../hooks/useResponsibilityPageSize';
@@ -27,9 +29,12 @@ export default function ResponsibilityCase() {
   const [draft,setDraft]=useState({caseId,value:caseId}),[context,setContext]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0);
   const [filters,setFilters]=useState(DEFAULT_FILTERS),[direction,setDirection]=useState('desc');
-  const [receipt,setReceipt]=useState(null),[reviewBusy,setReviewBusy]=useState(false),[inputMode,setInputMode]=useState('keyboard');
+  const [receipt,setReceipt]=useState(null),[reviewBusy,setReviewBusy]=useState(false);
+  const inputMode=useInputMode();
   const input=draft.caseId===caseId?draft.value:caseId;
-  const frame=useRef(null),footer=useRef(null);
+  const frame=useRef(null),footer=useRef(null),stageAnimations=useRef([]);
+  const lastMounted=useRef({caseId,phase:caseId?(loading?'skeleton':error?'error':context?'journey':'empty'):'list',suppressInitialOpen:Boolean(caseId)});
+  const viewPhase=!caseId?'list':loading?'skeleton':error?'error':context?'journey':'empty';
   const pageSize=useResponsibilityPageSize(frame,footer,!caseId);
   const query=useDebouncedCaseQuery(input),queryKey=JSON.stringify({q:query,...filters,direction,pageSize});
   const [pagination,setPagination]=useState({key:'',cursors:[undefined],index:0});
@@ -41,13 +46,52 @@ export default function ResponsibilityCase() {
     if('context'in patch)setContext(patch.context);if('loading'in patch)setLoading(patch.loading);if('error'in patch)setError(patch.error);
   }),[api]);
   useEffect(()=>{void controller.open(caseId);return controller.dispose;},[controller,caseId,refresh]);
-  useEffect(()=>{
-    const root=document.documentElement,previous=root.dataset.inputMode;
-    const pointer=()=>{root.dataset.inputMode='pointer';setInputMode('pointer');};
-    const keyboard=()=>{root.dataset.inputMode='keyboard';setInputMode('keyboard');};
-    root.dataset.inputMode='keyboard';document.addEventListener('pointerdown',pointer,true);document.addEventListener('keydown',keyboard,true);
-    return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('keydown',keyboard,true);if(previous)root.dataset.inputMode=previous;else delete root.dataset.inputMode;};
-  },[]);
+  useLayoutEffect(()=>{
+    const root=frame.current;
+    if(!root||viewPhase==='empty')return;
+
+    const prev=lastMounted.current;
+    const caseChanged=prev.caseId!==caseId;
+    const phaseChanged=prev.phase!==viewPhase;
+    if(!caseChanged&&!phaseChanged)return;
+
+    lastMounted.current={caseId,phase:viewPhase,suppressInitialOpen:false};
+
+    if(prev.suppressInitialOpen&&caseId&&!caseChanged)return;
+
+    const cancelAll=()=>{stageAnimations.current.forEach(item=>item?.cancel());stageAnimations.current=[];};
+    const queue=(selector,opts)=>{const anim=animateStageElement(root.querySelector(selector),opts);if(anim)stageAnimations.current.push(anim);};
+
+    if(viewPhase==='list'&&prev.caseId){
+      cancelAll();
+      queue('.case-table-frame',{y:-8,duration:210});
+      queue('.case-table-footer-content',{y:0,duration:160});
+      return;
+    }
+
+    if((viewPhase==='skeleton'||viewPhase==='journey')&&(caseChanged||prev.phase==='list')){
+      cancelAll();
+      queue('.case-record',{y:8,duration:210});
+      queue('.step-content',{y:10,duration:220});
+      queue('.chapter-actions-inner',{y:0,duration:160});
+      return;
+    }
+
+    if(viewPhase==='journey'&&prev.phase==='skeleton'){
+      cancelAll();
+      queue('.case-record',{y:0,duration:150});
+      queue('.step-content',{y:6,duration:190});
+      queue('.chapter-actions-inner',{y:0,duration:150});
+      return;
+    }
+
+    if(viewPhase==='error'){
+      cancelAll();
+      queue('.case-load-error',{y:8,duration:200});
+    }
+  },[caseId,viewPhase]);
+  useEffect(()=>{if(inputMode==='keyboard'){stageAnimations.current.forEach(item=>item?.cancel());stageAnimations.current=[];}},[inputMode]);
+  useEffect(()=>()=>{stageAnimations.current.forEach(item=>item?.cancel());stageAnimations.current=[];},[]);
   useLayoutEffect(()=>{
     const bar=footer.current,container=frame.current;if(!bar||!container)return;
     const root=document.documentElement,previous=root.style.scrollPaddingBottom;let tick;

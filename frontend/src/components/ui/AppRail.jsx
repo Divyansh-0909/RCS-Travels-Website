@@ -101,37 +101,41 @@ const fadeMotion = "motion-safe:transition-opacity motion-safe:duration-150 moti
 
 // One destination in the phone menu: the page name alone (no icon) in the section-list type (as on the account pages),
 // opening a dropdown of that page's sections in the menu's own smaller type.
-function MenuGroup({ item, sections, pathname, onNavigate }) {
+function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
   const active = item.match(pathname);
   const [open, setOpen] = useState(active);
   const label = dc(item.label);
   const head = <>
     <span className={`min-w-0 flex-1 truncate text-left text-xl font-semibold leading-snug opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{label}</span>
   </>;
-  const rowClass = `group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[active]:bg-canvas active:scale-[0.98] ${rowMotion}`;
+  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] ${rowMotion}`;
   if (!sections?.length) return <li>
-    <Link to={item.to} viewTransition onClick={onNavigate} aria-current={active ? "page" : undefined} data-active={active || undefined} className={rowClass}>{head}</Link>
+    <Link to={item.to} viewTransition onClick={onNavigate} aria-current={active ? "page" : undefined} data-active={active || undefined} className={`${baseRowClass} data-[active]:bg-surface-muted`}>{head}</Link>
   </li>;
-  const panel = `app-nav-sections-${item.to.replace(/W/g, "")}`;
+  const panel = `app-nav-sections-${item.to.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home"}`;
   return <li>
-    <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(value => !value)} data-active={active || undefined} className={rowClass}>
+    <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(value => !value)} data-active={active || undefined} className={baseRowClass}>
       {head}
-      <Icon path={mdiChevronDown} size={0.75} className={`shrink-0 text-ink-muted ${open ? "rotate-180" : ""} ${rowMotion}`} />
+      <Icon path={mdiChevronDown} size={0.75} data-open={open || undefined} className="app-nav-chevron shrink-0 text-ink-muted" />
     </button>
-    {open && <ul id={panel} className="flex flex-col gap-0.5 pb-2 pt-1">
-      {sections.map(section => {
-        const current = !section.state && pathname === section.to;
-        return <li key={section.key}>
-          <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} className={`group flex h-11 w-full items-center justify-center rounded-lg px-3 text-center text-lg font-semibold text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] ${rowMotion}`}>
-            <span className={`min-w-0 truncate ${current ? "opacity-100" : "opacity-55"} group-hover:opacity-100 group-focus-visible:opacity-100 ${fadeMotion}`}>{section.label}</span>
-          </Link>
-        </li>;
-      })}
-    </ul>}
+    <div id={panel} data-open={open || undefined} aria-hidden={!open} inert={open ? undefined : ""} className="app-nav-dropdown">
+      <div className="app-nav-dropdown-inner">
+        <ul className="flex flex-col gap-0.5 pb-2 pl-4 pt-1">
+          {sections.map((section, index) => {
+            const current = pathname === section.to && (!section.state || section.state.section === activeSection);
+            return <li key={section.key} className="app-nav-dropdown-item" style={{ "--menu-item-index": index }}>
+              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-lg px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
+                <span className={`min-w-0 truncate opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{section.label}</span>
+              </Link>
+            </li>;
+          })}
+        </ul>
+      </div>
+    </div>
   </li>;
 }
 
-// Phones: the rail's destinations as a full-screen menu in the rail's colours. Destinations with
+// Phones: the rail's destinations as a full-screen menu on the main canvas background. Destinations with
 // sections open as dropdowns. The page supplies the trigger button so it matches its own controls.
 // The landing page's hamburger motion (NavBar): the surface's own box grows from the button that
 // opened it to the full screen (top, left, width, height and corner radius) over 360ms with
@@ -140,7 +144,7 @@ function MenuGroup({ item, sections, pathname, onNavigate }) {
 // As on the landing page the surface starts as the full-width top band (down to the button's row)
 // and grows downward, so the menu never shows as a narrow column.
 const MENU_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-export function AppNavMenu({ open, onOpenChange, anchorRef }) {
+export function AppNavMenu({ open, onOpenChange, anchorRef, activeSection }) {
   useCopyLanguage();
   const { pathname } = useLocation();
   const items = useRailItems();
@@ -169,15 +173,15 @@ export function AppNavMenu({ open, onOpenChange, anchorRef }) {
   if (!items) return null;
   return <Dialog.Root open={shown} onOpenChange={value => value ? onOpenChange(true) : requestClose()}>
     <Dialog.Portal>
-      <Dialog.Popup ref={attach} className="app-nav-menu fixed left-0 top-0 z-[220] flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-muted text-ink outline-none">
+      <Dialog.Popup ref={attach} className="app-nav-menu fixed left-0 top-0 z-[220] flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-ink outline-none">
         <div ref={body} className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-14 shrink-0 items-center justify-end px-3 py-3">
           <Dialog.Title className="sr-only">{dc("Menu")}</Dialog.Title>
-          <Dialog.Close aria-label={dc("Close menu")} className="grid size-9 place-items-center rounded-lg text-ink outline-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"><Icon path={mdiClose} size={0.85} /></Dialog.Close>
+          <Dialog.Close aria-label={dc("Close menu")} className="grid size-9 place-items-center rounded-lg text-ink outline-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"><Icon path={mdiClose} size={0.85} /></Dialog.Close>
         </div>
         <nav aria-label={dc("Main navigation")} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
           <ul className="flex flex-col gap-3">
-            {items.map(item => <MenuGroup key={item.to} item={item} sections={sections[item.to]} pathname={pathname} onNavigate={requestClose} />)}
+            {items.map(item => <MenuGroup key={item.to} item={item} sections={sections[item.to]} pathname={pathname} activeSection={activeSection} onNavigate={requestClose} />)}
           </ul>
         </nav>
         </div>
@@ -188,12 +192,27 @@ export function AppNavMenu({ open, onOpenChange, anchorRef }) {
 
 export function useAppNavAvailable() { return !!useRailItems(); }
 
+// Shared left-edge squircle rounding so both AccountLayout (<aside>) and WithAppRail
+// (main panel) frame the page cleanly next to AppRail on tablet/laptop viewports.
+export const RAIL_PANEL_CORNERS =
+  "md:rounded-l-[24px] supports-[corner-shape:squircle]:md:rounded-l-[48px] supports-[corner-shape:squircle]:md:[corner-shape:squircle]";
+
 // Pages that show the rail beside their own content.
 export function WithAppRail({ children, className = "" }) {
+  const hasRail = !!useRailItems();
   return (
-    <div className={`flex min-h-[100dvh] w-full ${className}`}>
+    <div className={`flex min-h-[100dvh] w-full ${hasRail ? "bg-canvas md:bg-surface-muted" : "bg-canvas"} ${className}`}>
       <AppRail />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className={`relative min-w-0 flex-1 bg-canvas ${hasRail ? RAIL_PANEL_CORNERS : ""}`}>
+        {hasRail && (
+          <div aria-hidden="true" className="app-rail-mask pointer-events-none fixed inset-y-0 left-13 z-[41] hidden w-14 overflow-hidden md:block">
+            <div className={`h-full w-[calc(100%+3.5rem)] ${RAIL_PANEL_CORNERS} shadow-[0_0_0_64px_var(--surface-muted)]`} />
+          </div>
+        )}
+        <div className="account-vt-stage min-w-0 overflow-x-clip">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

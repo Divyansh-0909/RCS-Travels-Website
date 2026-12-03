@@ -71,6 +71,35 @@ export function CaseSearch({ cases, input, setInput, onSelect, clearCase, inputC
 
 export function CaseFilters({ value, onApply, actionClassName }) {
   const [open, setOpen] = useState(false), [draft, setDraft] = useState(value);
+  const openSelectsRef = useRef(new Set());
+  const suppressOutsideDismissRef = useRef(false);
+  const suppressEscapeDismissRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      openSelectsRef.current.clear();
+      suppressOutsideDismissRef.current = false;
+      suppressEscapeDismissRef.current = false;
+      return;
+    }
+    // Radix Select sets body { pointer-events: none } while open, so a second
+    // click / double-click on a filter input hits <html> outside Base UI's popup
+    // tree and looks like an outside press unless captured before Radix closes.
+    function onPointerDownCapture(event) {
+      suppressOutsideDismissRef.current =
+        openSelectsRef.current.size > 0 && !event.target?.closest?.('[data-slot="select-content"]');
+    }
+    function onKeyDownCapture(event) {
+      if (event.key === 'Escape') {
+        suppressEscapeDismissRef.current = openSelectsRef.current.size > 0;
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDownCapture, true);
+    window.addEventListener('keydown', onKeyDownCapture, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDownCapture, true);
+      window.removeEventListener('keydown', onKeyDownCapture, true);
+    };
+  }, [open]);
   const count = Object.values(value).filter(item => item !== 'all').length;
   const fields = [
     ['status', 'Review status', [['all', 'All open cases'], ['Needs review', 'Needs review'], ['In review', 'In review'], ['Waiting for details', 'Waiting for details']]],
@@ -78,12 +107,21 @@ export function CaseFilters({ value, onApply, actionClassName }) {
     ['period', 'Opened', [['all', 'Any time'], ['today', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']]],
   ];
   return <Popover open={open} onOpenChange={(next, details) => {
-    // Radix select portals are outside Base UI's popup tree. Escape should
-    // close the nested select before dismissing the surrounding filter.
-    if (!next && details.reason === 'escape-key' && details.event.target?.closest?.('[data-slot="select-content"]')) {
-      details.cancel();
-      return;
+    if (!next) {
+      const nestedOpen = openSelectsRef.current.size > 0 || Boolean(details.event?.target?.closest?.('[data-slot="select-content"]'));
+      if (details.reason === 'escape-key' && (suppressEscapeDismissRef.current || nestedOpen)) {
+        suppressEscapeDismissRef.current = false;
+        details.cancel();
+        return;
+      }
+      if ((details.reason === 'outside-press' || details.reason === 'focus-out') && (suppressOutsideDismissRef.current || nestedOpen)) {
+        suppressOutsideDismissRef.current = false;
+        details.cancel();
+        return;
+      }
     }
+    suppressOutsideDismissRef.current = false;
+    suppressEscapeDismissRef.current = false;
     if (next) setDraft(value);
     setOpen(next);
   }}>
@@ -92,13 +130,16 @@ export function CaseFilters({ value, onApply, actionClassName }) {
       <div className="case-filter-body flex flex-col gap-4 p-2.5 pb-5">
         <PopoverHeader><PopoverTitle>Filter cases</PopoverTitle><PopoverDescription>Choose which open cases to show.</PopoverDescription></PopoverHeader>
         {fields.map(([key, label, options]) => <div key={key} className="grid gap-2"><Label htmlFor={'case-filter-' + key}>{label}</Label>
-          <Select value={draft[key]} onValueChange={next => setDraft(previous => ({ ...previous, [key]: next }))}>
+          <Select value={draft[key]} onOpenChange={isSelectOpen => {
+            if (isSelectOpen) openSelectsRef.current.add(key);
+            else openSelectsRef.current.delete(key);
+          }} onValueChange={next => setDraft(previous => ({ ...previous, [key]: next }))}>
             <SelectTrigger id={'case-filter-' + key} size="sm" className="case-filter-select h-9 data-[size=sm]:min-h-9 px-3 py-2 text-sm *:data-[slot=select-value]:flex-1">{key === 'period' && <CalendarDays size={16} className="text-current" />}<SelectValue /></SelectTrigger>
             <SelectContent position="popper" className="responsibility-layer z-[180]">{options.map(([id, title]) => <SelectItem value={id} key={id}><span className="option-label">{key === 'status' && (id === 'all' ? <ListFilter size={16} className="text-current" /> : <CaseStatusIcon status={id} size={16} className="text-current" />)}{key === 'reporter' && (id === 'all' ? <Users size={16} className="text-current" /> : <SourceIcon by={id} monochrome className="text-current" />)}<span>{title}</span></span></SelectItem>)}</SelectContent>
           </Select>
         </div>)}
       </div>
-      <div className="case-filter-footer flex justify-between gap-3 border-t border-border bg-surface-muted p-2.5"><Button variant="outline" className={actionClassName} style={{ backgroundColor: 'transparent' }} onClick={() => { setDraft(DEFAULT_FILTERS); onApply(DEFAULT_FILTERS); setOpen(false); }}><RotateCcw />Reset</Button><Button className={'primary-action ' + actionClassName} onClick={() => { onApply(draft); setOpen(false); }}>Apply filters</Button></div>
+      <div className="case-filter-footer flex justify-between gap-3 border-t border-border bg-surface-muted p-2.5"><Button variant="outline" className={actionClassName} style={{ backgroundColor: 'transparent' }} onClick={() => { setDraft(DEFAULT_FILTERS); onApply(DEFAULT_FILTERS); setOpen(false); }}><RotateCcw />Reset</Button><Button className={'primary-action ' + actionClassName} onClick={() => { onApply(draft); setOpen(false); }}>Apply</Button></div>
     </PopoverContent>
   </Popover>;
 }

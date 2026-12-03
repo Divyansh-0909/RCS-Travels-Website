@@ -22,9 +22,9 @@ import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import RideHistorySkeleton from "../components/RideHistorySkeleton";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
-import { vehicleLabel, statusChip, splitAddress, displayPhone, formatDateTime, CopyBtn } from "../components/ui/bookingDisplay";
+import { vehicleLabel, statusChip, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
+import { RideRecordCard } from "../components/ui/RecordCard";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
-import { angledVehicleImageOf } from "../constants/vehicleImages";
 import Chips, { filterLabel, filterField } from "../components/ui/Chips";
 import { COMPLAINT_OPTIONS } from "../constants/complaints";
 import { CUSTOMER_CANCELLATION_REASONS, OTHER_CANCELLATION_REASON, cancellationChargeForChoice, cancellationReasonForApi } from "../constants/cancellation";
@@ -621,8 +621,7 @@ const ManageAccount = () => {
                                         {activeRide.driver
                                             ? <div className="mt-1 flex flex-wrap items-center gap-2 px-1">
                                                 <p className="font-semibold text-ink">{activeRide.driver.name}</p>
-                                                <span className="text-sm text-ink-muted">{displayPhone(activeRide.driver.phone)}</span>
-                                                <CopyBtn value={displayPhone(activeRide.driver.phone)} onCopy={copyRideId} />
+                                                <PhoneValue className="text-sm text-ink-muted" value={activeRide.driver.phone} onCopy={copyRideId} />
                                             </div>
                                             : <p className="mt-1 px-1 font-semibold text-ink-muted">{activeRide.status === "cancelled" ? "—" : activeRideUpcoming ? tr("Yet to be assigned") : tr("Couldn't be assigned")}</p>}
                                     </div>
@@ -1024,47 +1023,14 @@ const ManageAccount = () => {
                                 action={{ label: tr("Book a ride"), onClick: () => navigate('/') }}
                             />)
                         :
-                        <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-                        {orderedBookings.map((booking) => {
-                            const [pickupMain] = splitAddress(booking.pickupAddress)
-                            const [dropMain] = splitAddress(booking.dropAddress)
-                            const when = new Date(booking.scheduledAt ?? booking.createdAt)
-                            const day = when.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-                            const time = when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
-                            return (
-                                <button
-                                    type="button"
-                                    key={booking.id}
-                                    onClick={() => { setExpanded(null); setRideFilterExpand(false); setDetailRideId(booking.id) }}
-                                    className="w-full min-w-0 cursor-pointer rounded-2xl bg-surface-muted p-4 text-left transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                                >
-                                    <div className="flex min-h-[7.75rem] flex-col gap-3">
-                                        <div className="flex items-center gap-3">
-                                            <img
-                                                src={angledVehicleImageOf(booking.vehicleClass)}
-                                                alt={dc("{{value0}} vehicle", { value0: vehicleLabel(booking.vehicleClass) })}
-                                                className="h-16 w-24 shrink-0 object-contain sm:h-20 sm:w-28"
-                                            />
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                                    <span className={`${statusChip(booking.status)} rounded-lg px-2 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.06em]`}>{booking.status.replace("_", " ")}</span>
-                                                    <span className="text-xs text-ink-muted">{day} • {time}</span>
-                                                    {booking.sharing && <span className="text-xs text-ink-muted">• {dc("Sharing")}</span>}
-                                                </div>
-                                                <p className="mt-3 truncate text-lg font-semibold leading-tight text-ink">{dropMain}</p>
-                                                <p className="mt-1 truncate text-sm text-ink-muted">{dc("from") + " "}{pickupMain}</p>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="mt-3 flex items-baseline gap-2">
-                                                <p className="font-semibold text-ink">{`\u20B9${booking.fare.toLocaleString("en-IN")}`}</p>
-                                                <p className="text-xs text-ink-muted">{vehicleLabel(booking.vehicleClass)}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </button>
-                            )
-                        })}
+                        <div className="grid w-full min-w-0 max-w-full grid-cols-1 items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+                        {orderedBookings.map((booking) => (
+                            <RideRecordCard
+                                key={booking.id}
+                                booking={booking}
+                                onClick={() => { setExpanded(null); setRideFilterExpand(false); setDetailRideId(booking.id) }}
+                            />
+                        ))}
                         </div>
                     }
                     </div>

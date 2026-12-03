@@ -1,13 +1,9 @@
 /* Exact approved review colors are generated at the theme root, before this
    page's surface overrides. Portalled details share the same border role. */
 :root {
-  --responsibility-field-background: var(--responsibility-input-background);
-  --responsibility-disabled-field-background: var(--responsibility-disabled-background);
+  --responsibility-field-background: var(--input-background);
+  --responsibility-disabled-field-background: var(--input-disabled-background);
   --responsibility-interaction-background: var(--surface-muted);
-}
-
-:is(.responsibility-page, .responsibility-layer) {
-  --border: var(--responsibility-border);
 }
 
 .responsibility-page :is([data-slot="input"], [data-slot="textarea"], .responsibility-review-choice) {
@@ -15,20 +11,20 @@
 }
 
 .responsibility-page :is([data-slot="input"], [data-slot="textarea"], .responsibility-review-choice):not([aria-invalid="true"]) {
-  border-color: var(--responsibility-input-border);
+  border-color: var(--input-border);
 }
 
 .responsibility-page :is([data-slot="input"], [data-slot="textarea"], .responsibility-review-choice):is(:focus, :focus-visible):not([aria-invalid="true"]) {
-  border-color: var(--responsibility-focus-border);
+  border-color: var(--input-focus-border);
 }
 
 .responsibility-page :is([data-slot="input"], [data-slot="textarea"], .responsibility-review-choice):disabled {
   background-color: var(--responsibility-disabled-field-background);
-  border-color: var(--responsibility-disabled-border);
+  border-color: var(--input-disabled-border);
 }
 
 .responsibility-page #responsibility-case-id {
-  background-color: var(--responsibility-lookup-background);
+  background-color: var(--input-background);
 }
 
 /* Dim the disabled field's content rather than its preserved background. */
@@ -36,7 +32,7 @@
   :is([data-slot="input"], [data-slot="textarea"], .responsibility-review-choice):disabled {
   opacity: 1;
   color: color-mix(in srgb, var(--ink) 50%, var(--responsibility-disabled-field-background));
-  border-color: var(--responsibility-disabled-border);
+  border-color: var(--input-disabled-border);
 }
 
 :root[data-theme="dark"] .responsibility-page .responsibility-review-choice:disabled > :is(span, svg),
@@ -51,7 +47,7 @@
 }
 
 :root[data-theme="dark"] :is(.responsibility-page, .responsibility-layer)
-  :is(button:not(.responsibility-review-choice):not(.responsibility-input-action):not([role^="menuitem"]), [data-slot="badge"], [data-slot="alert"]) {
+  :is(button:not(.responsibility-review-choice):not(.responsibility-input-action):not([role^="menuitem"], .review-check-row, .review-step-quarter), [data-slot="badge"], [data-slot="alert"]) {
   background-color: var(--color-near-black);
 }
 

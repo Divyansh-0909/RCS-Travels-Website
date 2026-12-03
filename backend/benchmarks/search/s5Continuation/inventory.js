@@ -1,6 +1,8 @@
 import { posix } from 'node:path';
 import { bytes, digest, json, listFiles, git } from './artifacts.js';
 
+const HISTORICAL_ROUTING_COMMIT = '5a466906286fa47f2ca7897d5fed02ebaf26b8ba';
+
 export const LAYERS = {
   routing: ['backend/services/search/questions.ts', 'backend/services/search/provider.ts'],
   extraction: ['backend/services/search/parser.ts', 'backend/services/search/extractor.ts', 'backend/services/search/observations.ts'],
@@ -17,7 +19,8 @@ export const LAYERS = {
 };
 
 async function routingChangeProof(manifest) {
-  const file = 'backend/services/search/questions.ts', prior = git('show', 'HEAD:' + file);
+  const file = 'backend/services/search/questions.ts';
+  const prior = git('show', `${HISTORICAL_ROUTING_COMMIT}:${file}`);
   if (digest(prior) !== manifest.currentSourceManifest.find(row => row.file === file).sha256) throw new Error('HISTORICAL_ROUTING_SOURCE_UNPROVEN');
   const current = await bytes(file);
   const section = (data, start, end) => {
@@ -25,7 +28,7 @@ async function routingChangeProof(manifest) {
     if (begin < 0 || finish < 0) throw new Error('ROUTING_SOURCE_BOUNDARY_UNPROVEN');
     return text.slice(begin, finish);
   };
-  return { originalSourceHash: digest(prior), currentSourceHash: digest(current),
+  return { historicalCommit: HISTORICAL_ROUTING_COMMIT, originalSourceHash: digest(prior), currentSourceHash: digest(current),
     stateBuilderUnchanged: section(prior, 'function state(', 'export function routingRequest(') === section(current, 'function state(', 'export function routingRequest('),
     routingQuestionsChanged: section(prior, 'export function routingRequest(', 'function candidateQuestion') !== section(current, 'export function routingRequest(', 'function candidateQuestion'),
     basis: 'Exact Git blob matches historical source hash; current normalized input/query/clock identities are separately bound. Actual reported model also changes 1.13 to required 1.14.' };

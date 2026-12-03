@@ -1,10 +1,11 @@
 /* Responsibility dialogs share the approved page surfaces, controls and spacing. */
+:root { --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
 .responsibility-story-layer.review-dialog {
   background: var(--canvas);
   overflow: hidden;
   box-shadow: var(--review-dropdown-shadow);
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(0) scale(1);
   transform-origin: center;
   transition-property: opacity, transform;
   transition-duration: 0ms;
@@ -15,15 +16,32 @@
   transition: opacity 0ms var(--ease-feedback);
 }
 .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay):is([data-starting-style],[data-ending-style]) { opacity: 0; }
-.responsibility-story-layer.review-dialog:is([data-starting-style],[data-ending-style]) { transform: scale(.97); }
+.responsibility-story-layer.review-dialog[data-starting-style] { transform: translateY(6px) scale(.96); }
+.responsibility-story-layer.review-dialog[data-ending-style] { transform: translateY(4px) scale(.97); }
 .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay)[data-ending-style] { pointer-events: none; }
-html[data-input-mode=pointer] .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay) { transition-duration: var(--rr-duration-overlay); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog { transition-duration: 220ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog[data-ending-style] { transition-duration: 140ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog-overlay { transition-duration: 200ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog-overlay[data-ending-style] { transition-duration: 130ms; }
 .review-dialog [data-slot=dialog-body] { background: var(--canvas); scrollbar-gutter: stable; scroll-padding-block: 1rem; }
-.record-details-dialog .record-expand-panel { height: var(--collapsible-panel-height, auto); overflow: hidden; opacity: 1; }
-.record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style]) { height: 0; opacity: 0; }
+.record-details-dialog .record-expand-panel { height: var(--collapsible-panel-height, auto); overflow: hidden; }
+.record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style]) { height: 0; }
 .record-details-dialog .record-expand-panel[data-closed] { pointer-events: none; }
-html[data-input-mode=pointer] .record-details-dialog .record-expand-panel { transition: height var(--rr-duration-disclosure) var(--ease-feedback), opacity var(--rr-duration-disclosure) var(--ease-feedback); }
-html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron, .record-disclosure > button > svg) { transition: transform var(--duration-feedback) var(--ease-feedback); }
+.record-details-dialog .record-expand-panel > div { opacity: 1; transform: translateY(0); }
+.record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style], [data-closed]) > div { opacity: 0; transform: translateY(-6px); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel { transition: height 220ms var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] { transition-duration: 180ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel > div { transition: opacity 180ms var(--ease-feedback) 24ms, transform 180ms var(--ease-feedback) 24ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] > div { transition-duration: 120ms; transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { opacity: 1; transform: translateY(0); transition: opacity 180ms var(--ease-feedback), transform 180ms var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(2) { transition-delay: 24ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(3) { transition-delay: 48ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(4) { transition-delay: 72ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(n+5) { transition-delay: 96ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel:is([data-starting-style], [data-ending-style], [data-closed]) :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { opacity: 0; transform: translateY(-6px); transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction) { transition-duration: 120ms; transition-delay: 0ms; }
+html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron, .record-disclosure > button > svg) { transition-property: transform, rotate; transition-duration: 180ms; transition-timing-function: var(--ease-feedback); }
+html[data-input-mode=pointer] .record-details-dialog :is([aria-expanded=true] > .record-expand-chevron, .record-disclosure > button[aria-expanded=true] > svg) { transition-duration: 220ms; }
 .record-details-dialog .record-disclosure > button[aria-expanded=true] > svg { transform: rotate(180deg); }
 .review-dialog-scroll { overflow: hidden; }
 .review-dialog-scrollbar { display: flex; width: .625rem; padding: .25rem .125rem; opacity: 1; background: transparent; }
@@ -33,7 +51,7 @@ html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron,
 :root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog button.record-trace-trigger[data-slot=trace-collapsible-trigger] { align-items: center; background: transparent; padding: .5rem 0; }
 .record-details-dialog .record-trace-trigger > [data-slot=trace-icon] { color: var(--ink-muted); }
 .record-details-dialog .record-trace-branch { padding-bottom: .5rem; color: var(--ink); }
-.record-details-dialog .record-trace-card { min-width: 0; border-radius: .75rem; background: var(--responsibility-input-background); padding: 1rem; }
+.record-details-dialog .record-trace-card { min-width: 0; border-radius: .75rem; background: var(--responsibility-field-background); padding: 1rem; }
 .record-details-dialog .record-difference-groups { display: grid; gap: 1rem; }
 .record-details-dialog .record-difference-group { display: grid; gap: .5rem; }
 .record-details-dialog .record-difference-group > h3 { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
@@ -54,24 +72,29 @@ html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron,
 .record-details-dialog [data-slot=timeline-detail-box] dt { color: var(--ink-muted); }
 .record-details-dialog .record-disclosure { margin-top: 1rem; padding-top: 0; border: 0; }
 .record-details-dialog .record-disclosure > button { min-height: 2.75rem; padding: .5rem 0; color: var(--ink-muted); font-size: .875rem; }
-.record-details-dialog .record-technical { max-height: none; overflow: visible; margin-top: .5rem; background: var(--responsibility-input-background); }
-.record-details-dialog .record-inline-values [data-slot=badge] { background: transparent; border-color: var(--responsibility-input-border); font-size: .75rem; line-height: 1rem; font-weight: 400; }
+.record-details-dialog .record-technical { max-height: none; overflow: visible; margin-top: .5rem; background: var(--responsibility-field-background); }
+.record-details-dialog .record-inline-values [data-slot=badge] { background: transparent; border-color: var(--input-border); font-size: .75rem; line-height: 1rem; font-weight: 400; }
 .review-dialog .details-list > div { grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: start; gap: .75rem; }
 /* Record sheet, after the shadcn/ui Base UI Sheet (side=right): flush to the top, right and
    bottom edges, one surface in the review tray color (expanded record cards use the panel color), a left border, and a short slide with a fade.
    Size and placement come from the Tailwind classes in motion-dialog.jsx. */
-.responsibility-story-layer.review-dialog.review-sheet { --surface: var(--review-frame-tray); --canvas: var(--review-frame-tray); --surface-muted: var(--review-frame-card); --border: var(--responsibility-border); --responsibility-input-background: var(--review-frame-card);
-  max-height: none; border-radius: 0; background: var(--review-frame-tray); box-shadow: -12px 0 32px -8px rgb(0 0 0 / .16), -2px 0 6px -2px rgb(0 0 0 / .08); font-size: .875rem; line-height: 1.25rem; transform: none; }
-.responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 0; transform: translateX(2.5rem); }
-html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet { transition-duration: var(--motion-enter-duration); transition-timing-function: var(--motion-easing); }
-html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-ending-style] { transition-duration: var(--motion-exit-duration); }
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { --surface: var(--frame-tray); --canvas: var(--frame-tray); --surface-muted: var(--frame-panel); --responsibility-field-background: var(--frame-panel);
+   max-height: none; border-radius: 0; background: var(--frame-tray); box-shadow: -12px 0 32px -8px rgb(0 0 0 / .16), -2px 0 6px -2px rgb(0 0 0 / .08); font-size: .875rem; line-height: 1.25rem; opacity: 1; transform: translateX(0); }
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 1; transform: translateX(100%); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet { transition-duration: 260ms; transition-timing-function: var(--ease-drawer); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-ending-style] { transition-duration: 180ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure) { opacity: 1; transform: translateY(0); transition: opacity 180ms var(--ease-feedback), transform 180ms var(--ease-feedback); }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(2) { transition-delay: 24ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(3) { transition-delay: 48ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(n+4) { transition-delay: 72ms; }
+html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-starting-style] :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure) { opacity: 0; transform: translateY(6px); transition-delay: 0ms; }
 .review-sheet .review-dialog-header [data-slot] { color: inherit; }
 .review-sheet .review-dialog-header [id] + p, .review-sheet .review-dialog-header > div > p { color: var(--ink-muted); }
-.review-sheet [data-slot=dialog-body] { background: var(--review-frame-tray); }
+.review-sheet [data-slot=dialog-body] { --border: var(--input-border); background: var(--frame-tray); }
 /* Ghost close button: clear until hovered, never the legacy near-black fill. */
 :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost] { background-color: transparent; border-color: transparent; color: var(--ink-muted); }
 @media (hover: hover) and (pointer: fine) {
-  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost]:hover { background-color: var(--review-frame-card); color: var(--ink); }
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost]:hover { background-color: var(--frame-panel); color: var(--ink); }
 }
 :root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog .record-disclosure > button[aria-expanded] { background-color: transparent; }
 /* Recorded event headings sit on the sheet itself, without the legacy near-black button fill. */
@@ -86,7 +109,20 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 @media (max-width: 639px) { .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); gap: .125rem; } }
 @media (prefers-reduced-motion:reduce) {
   .responsibility-story-layer.review-dialog { transform: none !important; }
-  html[data-input-mode=pointer] .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay) { transition-duration: var(--duration-feedback); }
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet:is([data-starting-style],[data-ending-style]) { opacity: 0; transform: none !important; }
+  html[data-input-mode=pointer] .responsibility-story-layer:is(.review-dialog,.review-dialog-overlay),
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet,
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-ending-style] { transition-duration: var(--duration-feedback); }
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure),
+  html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(n) { transform: none; transition-property: opacity; transition-duration: 140ms; transition-delay: 0ms; }
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style],
+  html[data-input-mode=pointer] .record-details-dialog :is(.record-expand-chevron, .record-disclosure > button > svg),
+  html[data-input-mode=pointer] .record-details-dialog :is([aria-expanded=true] > .record-expand-chevron, .record-disclosure > button[aria-expanded=true] > svg) { transition-duration: 0ms; }
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel > div,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel[data-ending-style] > div,
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction),
+  html[data-input-mode=pointer] .record-details-dialog .record-expand-panel :is(.record-fields > .record-field, [data-record-timeline] > li, .record-contradictions > .record-contradiction):nth-child(n) { transform: none; transition-property: opacity; transition-duration: 140ms; transition-delay: 0ms; }
 }
 
 /* One look for every record sheet: section headings on the sheet, each section a full-width card in the
@@ -119,3 +155,18 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 .record-details-dialog .record-summary { font-size: .9375rem; line-height: 1.5rem; }
 .record-details-dialog .record-disclosure > button { font-size: .8125rem; }
 @media (max-width: 639px) { .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sheet corners follow the case table's frame: the sheet's open (left) side takes
+   the table's outer radius and the panels inside take its inner radius (outer
+   minus the table's 8px inset). Squircles where corner-shape is drawn (40px /
+   32px, like .case-table-frame), plain 16px / 8px rounding elsewhere. Phones
+   show the sheet full width, so its corners stay square there. Admin Dashboard
+   sheets mark their panels with .sheet-panel. */
+.responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 1rem; --sheet-panel-radius: .5rem; }
+@supports (corner-shape: squircle) {
+  .responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 2.5rem; --sheet-panel-radius: 2rem; }
+}
+@media (min-width: 640px) {
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { border-top-left-radius: var(--sheet-radius); border-bottom-left-radius: var(--sheet-radius); corner-shape: squircle; }
+}
+.responsibility-story-layer.review-dialog.review-sheet :is(.record-trace-card, .record-technical, .sheet-panel) { border-radius: var(--sheet-panel-radius); corner-shape: squircle; }

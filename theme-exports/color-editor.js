@@ -40,7 +40,7 @@
   });
   const toneKeys = tones.map(([label, light, dark], i) => [brandKeys[10 + i], register(`tone.${i}.dark`, `Website dark: ${label} panel`, dark)]);
   const pageLinks = {
-    '0.0': brandKeys[3], '0.1': foundationKeys[7][1], '0.3': foundationKeys[9][1], '0.5': brandKeys[9],
+    '0.0': brandKeys[3], '0.1': foundationKeys[7][1], '0.3': register('legacy.input-background', 'Legacy website: input background', '#1C1C23'), '0.5': brandKeys[9],
     '1.0': brandKeys[3], '2.0': brandKeys[3], '2.1': foundationKeys[1][0],
     '3.0': brandKeys[1], '4.2': brandKeys[1],
     '7.0': register('map.land.light', 'Shared maps: light land', '#B9B9BF'),
@@ -48,24 +48,28 @@
     '7.6': register('map.route', 'Shared maps: route', '#7A94FF'),
   };
   const pageKeys = pages.map(([title, , colors], i) => colors.map(([label, color], j) => pageLinks[`${i}.${j}`] || register(`page.${i}.${j}`, `${title}: ${label}`, color)));
-  // Keep all existing IDs and the storage key stable. New roles are additive.
-  const originalTokenKeys = [...tokens.keys()];
+  // Older exports predate the separate legacy input color.
+  const originalTokenKeys = [...tokens.keys()].filter(key => key !== 'legacy.input-background');
   const responsibilityFields = [
-    ['border', 'Card / panel border', '#D8D8DE', '#454552'],
-    ['input-border', 'Input border', '#D8D8DE', '#454552'],
-    ['input-background', 'Input background', '#E8E8EC', '#272635'],
-    ['lookup-background', 'Case-ID input background', '#E8E8EC', '#272634'],
-    ['focus-border', 'Focused input border', '#3067FD', '#243AFB'],
-    ['disabled-background', 'Disabled input background', '#E8E8EC', '#262636'],
-    ['disabled-border', 'Disabled input border', '#D8D8DE', '#363644'],
-    ['frame-tray', 'Frame tray (headings and links)', '#F3F3F5', '#161616'],
-    ['frame-panel', 'Frame panel (content)', '#FFFFFF', '#232220'],
-    ['frame-divider', 'Frame panel dividers', '#D8D8DE', '#1C1C23'],
+    ['border', 'Card / panel border', 'foundation.6', '#D8D8DE', '#2B2B2B'],
+    ['input-border', 'Input border', 'input.border', '#C8C8C8', '#454545'],
+    ['input-background', 'Input background', 'foundation.9', '#E8E8EC', '#161616'],
+    ['lookup-background', 'Case-ID input background', 'foundation.9', '#E8E8EC', '#161616'],
+    ['focus-border', 'Focused input border', 'input.focus-border', '#3067FD', '#243AFB'],
+    ['disabled-background', 'Disabled input background', 'input.disabled-background', '#E8E8EC', '#1D1D23'],
+    ['disabled-border', 'Disabled input border', 'input.disabled-border', '#CDCDD4', '#2B2B2B'],
+    ['frame-tray', 'Frame tray (headings and links)', 'foundation.2', '#F3F3F5', '#161616'],
+    ['frame-panel', 'Frame panel (content)', 'foundation.1', '#FFFFFF', '#232220'],
+    ['frame-divider', 'Frame panel dividers', 'panel.divider', '#D8D8DE', '#1C1C23'],
   ];
-  const responsibilityKeys = responsibilityFields.map(([role, label, light, dark]) => [
-    register(`responsibility-review.${role}.light`, `Responsibility review light: ${label}`, light),
-    register(`responsibility-review.${role}.dark`, `Responsibility review dark: ${label}`, dark),
-  ]);
+  const legacyReviewKeys = new Map();
+  const responsibilityKeys = responsibilityFields.map(([role, label, sharedRole, light, dark]) =>
+    ['light', 'dark'].map((mode, i) => {
+      const key = register(`${sharedRole}.${mode}`, `Shared ${mode}: ${label}`, i ? dark : light);
+      legacyReviewKeys.set(`responsibility-review.${role}.${mode}`, key);
+      return key;
+    }),
+  );
   const value = key => overrides[key] || tokens.get(key).original;
   function editor(key, context) {
     const token = tokens.get(key);
@@ -89,9 +93,13 @@
   const validated = entries => {
     if (!entries || typeof entries !== 'object' || Array.isArray(entries)) throw new Error('Expected a palette colors object.');
     const clean = Object.create(null);
-    for (const [key, color] of Object.entries(entries)) {
-      if (!tokens.has(key) || !normalize(color)) throw new Error('The file contains an unknown color role or invalid hex value.');
-      if (normalize(color) !== tokens.get(key).original) clean[key] = normalize(color);
+    for (const [savedKey, color] of Object.entries(entries)) {
+      const key = legacyReviewKeys.get(savedKey) ?? savedKey;
+      const hex = normalize(color);
+      if (!tokens.has(key) || !hex) throw new Error('The file contains an unknown color role or invalid hex value.');
+      if (savedKey !== key && Object.hasOwn(entries, key)) continue;
+      if (savedKey.startsWith('responsibility-review.input-background.') && Object.hasOwn(entries, savedKey.replace('.input-background.', '.lookup-background.'))) continue;
+      if (hex !== tokens.get(key).original) clean[key] = hex;
     }
     return clean;
   };
@@ -102,7 +110,7 @@
   render();
   const responsibilityNav = document.createElement('a');
   responsibilityNav.href = '#responsibility-fields';
-  responsibilityNav.textContent = 'Responsibility inputs';
+  responsibilityNav.textContent = 'Shared panels & inputs';
   document.querySelector('nav').append(responsibilityNav);
   document.querySelector('#responsibility-previews').innerHTML = ['Light mode', 'Dark mode'].map((title, mode) => `
     <article class="panel responsibility-palette" data-responsibility-mode="${mode}">

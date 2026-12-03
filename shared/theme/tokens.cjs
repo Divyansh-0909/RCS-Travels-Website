@@ -35,6 +35,8 @@ const colors = {
   // Readable informational accents on light and dark content panels.
   info: '#1D4ED8',
   'info-light': '#93B4FF',
+  // The circle fill in the booking confirmation's Success.json animation.
+  'booking-success': '#16A34A',
   negative: '#B91C1C',
   'negative-dark': '#7A0F0F',
   'negative-light': '#E86A6A',
@@ -56,7 +58,7 @@ const surfaces = {
   'background-panel': approvedPalette['page.0.2'],
   'background-primary': approvedPalette['foundation.7.dark'],
   background: nearBlack,
-  'input-background': approvedPalette['foundation.9.dark'],
+  'input-background': approvedPalette['legacy.input-background'],
   'input-border': 'rgba(255,255,255,0.3)',
   'input-placeholder': 'rgba(255,255,255,0.42)',
   foreground: '#ffffff',
@@ -70,13 +72,15 @@ const surfaces = {
 
 // Shared semantic roles for website CSS and native component color props.
 const schemeRoles = {
-  canvas: 0, immersive: 0, surface: 1, surfaceMuted: 2, surfaceRaised: 3,
-  ink: 4, inkMuted: 5, borderUi: 6, strong: 7, onStrong: 8, inputBackground: 9,
+  canvas: 'foundation.0', immersive: 'foundation.0', surface: 'foundation.1', surfaceMuted: 'foundation.2', surfaceRaised: 'foundation.3',
+  ink: 'foundation.4', inkMuted: 'foundation.5', borderUi: 'foundation.6', strong: 'foundation.7', onStrong: 'foundation.8',
+  inputBackground: 'foundation.9', inputBorder: 'input.border', inputFocusBorder: 'input.focus-border',
+  inputDisabledBackground: 'input.disabled-background', inputDisabledBorder: 'input.disabled-border',
 };
 const schemes = Object.fromEntries(['light', 'dark'].map(scheme => [
   scheme,
-  Object.fromEntries(Object.entries(schemeRoles).map(([name, index]) => [
-    name, approvedPalette[`foundation.${index}.${scheme}`],
+  Object.fromEntries(Object.entries(schemeRoles).map(([name, role]) => [
+    name, approvedPalette[`${role}.${scheme}`],
   ])),
 ]));
 

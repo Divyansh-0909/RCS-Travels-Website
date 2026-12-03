@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { json, bytes, digest, canonical, ROOT } from '../s5Continuation/artifacts.js';
+import { json, bytes, digest, canonical, ROOT, PACKAGE } from '../s5Continuation/artifacts.js';
 import { verifyRegistration } from '../s5Continuation/registration.js';
 import { inventory } from '../s5Continuation/inventory.js';
 import { exactReplay } from '../s5Continuation/compatibility.js';
@@ -8,10 +8,10 @@ import { prepareLuna, requireCurrentLunaParent } from '../s5Continuation/lunaPre
 import { PHASES, stop } from './accounting.js';
 import { captureWireRequest } from './transports.js';
 
-export const BASE = 'output/search-v1-s5-current-source-2026-11-03/v2/';
-export const DIRECTORY = 'output/search-v1-s5-live-executor-2026-11-03/';
-export const BASE_HASH = '6bc21e82c8bd6046cbe88359306eb343fde5168be13f02e21dc1cebcc6bce1c3';
-export const SOURCE_IDENTITY = '77a6b34321b35b42919096aaaec36aa41cfb137a2745dbc140bf0256fce9eddb';
+export const DIRECTORY = 'output/search-v1-s5-live-executor-2026-11-03/v2/';
+export const BASE_HASH = 'ea03ae2c3ab547ef020c288d89d46c67d1bb724459f883ae62a11c5c2b81064f';
+export const SOURCE_IDENTITY = 'a2662fc73607360d06c540b21ea8c2c7a55eeddb42bfa24da92ce8dd30a3d1c5';
+const AMENDMENT_VERSION = 'search-s5-live-executor-amendment-v2';
 export const FILES = ['accounting', 'adoption', 'evidence', 'registration', 'transports', 'executor']
   .map(name => `backend/benchmarks/search/s5Executor/${name}.js`).concat([
     'backend/scripts/search-s5-live-executor.mjs', 'backend/tests/helpers/searchS5ExecutorFake.js',
@@ -25,7 +25,7 @@ export function networkIdentity(provider, request) {
     timeoutMs: provider === 'jev' ? 10000 : 15000, retries: 0 });
 }
 export async function baseBundle() {
-  const registration = await json(BASE + 'registration.json');
+  const registration = await json(PACKAGE + 'registration.json');
   if (registration.registrationHash !== BASE_HASH || registration.sourceIdentity !== SOURCE_IDENTITY) stop('PARENT_REGISTRATION_IDENTITY_MISMATCH');
   await verifyRegistration(registration);
   const inputs = await json('output/search-s5-authorized-development/development-inputs.json');
@@ -52,7 +52,7 @@ export async function buildAmendment() {
   const wireA = await captureWireRequest('A', phaseA.prepared.request);
   const requests = selected.map(row => ({ ...row, wireRequest: row.provider === 'luna' ? wireA : row.request,
     globalIdentity: networkIdentity(row.provider, row.provider === 'luna' ? wireA : row.request) }));
-  const content = { version: 'search-s5-live-executor-amendment-v1', parentRegistrationHash: BASE_HASH,
+  const content = { version: AMENDMENT_VERSION, parentRegistrationHash: BASE_HASH,
     parentSourceIdentity: SOURCE_IDENTITY, datasetHash: bundle.registration.datasetHash, splitHash: bundle.registration.splitHash,
     sourceManifest: scope.sources, sourceIdentity: scope.sourceManifestHash, dependencies: scope.dependencies,
     phases: PHASES, requests, liveAuthorized: false, independentPhaseActivation: true,
@@ -65,7 +65,8 @@ export async function buildAmendment() {
 }
 export async function verifyAmendment(amendment) {
   const { amendmentHash, ...content } = amendment;
-  if (digest(content) !== amendmentHash || amendment.parentRegistrationHash !== BASE_HASH || amendment.liveAuthorized !== false
+  if (digest(content) !== amendmentHash || amendment.version !== AMENDMENT_VERSION
+    || amendment.parentRegistrationHash !== BASE_HASH || amendment.liveAuthorized !== false
     || !isDeepStrictEqual(amendment.phases, PHASES)) stop('EXECUTION_AMENDMENT_DRIFT');
   const bundle = await baseBundle();
   const current = await inventory([...bundle.registration.sourceManifest.map(row => row.file), ...FILES]);

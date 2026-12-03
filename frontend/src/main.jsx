@@ -31,6 +31,10 @@ const LegalPage = lazy(() => import('./pages/LegalPage'))
 import { legalPaths } from './constants/legal';
 import LoadingScreen, { LoadingOverlay } from './components/LoadingScreen';
 import './i18n';
+import { initCustomScrollbars } from './lib/customScrollbars';
+
+// One custom scrollbar for every scrolling area, on every device.
+initCustomScrollbars();
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 

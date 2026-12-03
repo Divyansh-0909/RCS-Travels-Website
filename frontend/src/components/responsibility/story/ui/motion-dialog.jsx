@@ -26,7 +26,7 @@ export function DialogContent({ title, description, children, restoreFocus, icon
       finalFocus={restoreFocus ? () => restoreFocus() ?? true : undefined}>
       <div className={cn("review-dialog-header flex items-start gap-4 p-4", sheet ? "pr-14" : "border-b border-border")}>
         <div className={cn("grid min-w-0 flex-1", sheet ? "gap-1.5" : "gap-1")}>
-          <DialogPrimitive.Title ref={titleRef} tabIndex={-1} className={cn("icon-heading font-medium outline-none", sheet ? "text-base leading-6" : "text-lg leading-6")}><HeadingIcon size={16} />{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Title ref={titleRef} tabIndex={-1} className={cn("inline-flex min-w-0 items-center gap-2 font-medium outline-none", sheet ? "text-base leading-5" : "text-lg leading-6")}><HeadingIcon size={18} className="shrink-0" />{title}</DialogPrimitive.Title>
           {description && <DialogPrimitive.Description className="text-sm leading-5 text-ink-muted">{description}</DialogPrimitive.Description>}
         </div>
         <DialogPrimitive.Close type="button" data-slot="button" data-variant={sheet ? 'ghost' : 'outline'} data-motion-press="true" aria-label="Close details"

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = new URL('../../../../', import.meta.url);
 export const OUTPUT = 'output/search-v1-s5-current-source-2026-11-03/';
-export const REVISION = 'v2/';
+export const REVISION = 'v3/';
 export const PACKAGE = OUTPUT + REVISION;
 export const digest = value => createHash('sha256').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
 export const canonical = value => JSON.parse(JSON.stringify(value));

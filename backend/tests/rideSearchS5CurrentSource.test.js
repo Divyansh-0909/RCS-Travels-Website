@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { json, PACKAGE, digest } from '../benchmarks/search/s5Continuation/artifacts.js';
 import { verifyRegistration } from '../benchmarks/search/s5Continuation/registration.js';
+import { inventory } from '../benchmarks/search/s5Continuation/inventory.js';
 import { compatibleJev, exactReplay } from '../benchmarks/search/s5Continuation/compatibility.js';
 import { requireCurrentLunaParent } from '../benchmarks/search/s5Continuation/lunaPreparation.js';
 import { createBudget, runSyntheticBatch, auditSyntheticReceipts } from '../benchmarks/search/s5Continuation/ledger.js';
@@ -36,6 +37,16 @@ test('source-bound registration and complete dependency identities verify withou
   assert.equal(result.inferenceCalls, 0); assert.equal(result.liveAuthorized, false);
   assert.ok(registration.sourceManifest.some(row => row.file.endsWith('complex/evidence.ts')));
   assert.ok(registration.sourceManifest.some(row => row.file.endsWith('negation.ts')));
+});
+
+test('routing proof uses the registered historical blob after HEAD has moved', async () => {
+  const saved = await json(PACKAGE + 'dependency-inventory.json');
+  const current = await inventory(registration.sourceManifest.map(row => row.file));
+  const proof = current.routingChangeProof;
+  assert.deepEqual(proof, saved.routingChangeProof);
+  assert.equal(proof.stateBuilderUnchanged, true);
+  assert.equal(proof.routingQuestionsChanged, true);
+  assert.notEqual(proof.originalSourceHash, proof.currentSourceHash);
 });
 
 test('changed source hashes and changed request/artifact registration fail closed', async () => {

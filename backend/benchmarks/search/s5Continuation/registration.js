@@ -47,7 +47,7 @@ export function makeRegistration(reconciliation, sources, artifactHashes) {
       condition: 'EXACT_CURRENT_JEV_PARENT_WITH_ELIGIBLE_FALLBACK_AND_SEPARATE_ACTIVATION' });
   }
   const summary = reconciliation.summary;
-  const content = { version: 'search-s5-current-source-continuation-v2', datasetHash: reconciliation.datasetHash,
+  const content = { version: 'search-s5-current-source-continuation-v3', datasetHash: reconciliation.datasetHash,
     splitHash: reconciliation.splitHash, original50OrderHash: reconciliation.originalQueueHash,
     historicalIdentities: { S5: 'original 222 / 172 complete / 50 Luna pending', HindiDiagnostics: '80-case historical diagnostics, no inference reuse',
       v6: '821e405be4efbe0e29fe32ff7e31c33b36eb22b95a2fc9aa33a9b7edd2ade561',

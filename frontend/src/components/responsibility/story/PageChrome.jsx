@@ -14,10 +14,10 @@ export const ORIGINAL_SAVE_ACTION = "relative min-h-9 w-fit max-w-full self-end 
 // The theme switch is a development aid; production follows the app-wide theme setting.
 const SHOW_THEME_TOGGLE = import.meta.env.DEV;
 
-// Where the reviewer is: Dashboard > Responsibility review (> the open case).
+// Where the reviewer is: Admin Dashboard > Responsibility review (> the open case).
 function ReviewBreadcrumb({ caseId }) {
   return <Breadcrumb aria-label="Breadcrumb"><BreadcrumbList>
-    <BreadcrumbItem><BreadcrumbLink render={<Link to="/dashboard" />}>Dashboard</BreadcrumbLink></BreadcrumbItem>
+    <BreadcrumbItem><BreadcrumbLink render={<Link to="/dashboard" viewTransition />}>Admin Dashboard</BreadcrumbLink></BreadcrumbItem>
     <BreadcrumbSeparator />
     <BreadcrumbItem>{caseId ? <BreadcrumbLink render={<Link to="/dashboard/responsibility" aria-label="Responsibility review" />}><span className="crumb-full">Responsibility review</span><BreadcrumbEllipsis className="crumb-short" /></BreadcrumbLink> : <BreadcrumbPage>Responsibility review</BreadcrumbPage>}</BreadcrumbItem>
     {caseId && <><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Case {caseId}</BreadcrumbPage></BreadcrumbItem></>}

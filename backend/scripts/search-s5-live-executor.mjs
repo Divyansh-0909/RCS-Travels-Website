@@ -8,11 +8,12 @@ import { createLiveTransport } from '../benchmarks/search/s5Executor/transports.
 import { runS5Phase } from '../benchmarks/search/s5Executor/executor.js';
 
 const root = fileURLToPath(workspaceRoot), directory = join(root, DIRECTORY);
-async function load() { return JSON.parse(await readFile(join(directory, 'execution-amendment-v1.json'), 'utf8')); }
+const amendmentPath = join(directory, 'execution-amendment-v2.json');
+async function load() { return JSON.parse(await readFile(amendmentPath, 'utf8')); }
 async function prepare() {
   const amendment = await buildAmendment();
   await mkdir(directory, { recursive: true });
-  await durableJson(join(directory, 'execution-amendment-v1.json'), amendment);
+  await durableJson(amendmentPath, amendment);
   for (const phase of ['A', 'B']) await durableJson(join(directory, `phase-${phase.toLowerCase()}-authorization-template.json`), authorizationTemplate(amendment, phase));
   console.log(JSON.stringify({ status: 'OFFLINE_PREPARED', amendmentHash: amendment.amendmentHash, liveAuthorized: false }));
 }

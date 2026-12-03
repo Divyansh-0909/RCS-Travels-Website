@@ -55,7 +55,7 @@ const themeVariables = (colors: ThemeColors, scheme: ThemeScheme) => ({
   '--text-foreground': colors.ink,
   '--text-muted-foreground': colors.inkMuted,
   '--input-background': colors.inputBackground,
-  '--input-border': scheme === 'dark' ? 'rgba(255,255,255,0.3)' : colors.borderUi,
+  '--input-border': colors.inputBorder,
   '--input-placeholder': scheme === 'dark' ? 'rgba(255,255,255,0.42)' : colors.inkMuted,
 });
 

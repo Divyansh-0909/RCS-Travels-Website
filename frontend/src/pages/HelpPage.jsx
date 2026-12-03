@@ -65,7 +65,7 @@ const HelpPage = () => {
 
     return (
         <AccountLayout items={items.map(tr)} selected={selected} onSelect={(i) => { setSelected(i); setOpenFaq(null) }} title={tr("Help")}>
-            <ul className="flex flex-col items-start gap-4 justify-start w-full overflow-y-auto min-h-0 pb-6">
+            <ul className="account-pane__fill flex flex-col items-start gap-4 justify-start w-full overflow-y-auto min-h-0 pb-6">
                 {selected === 0 && faqs.map(({ q, a }, i) => (
                     <li
                         key={q}

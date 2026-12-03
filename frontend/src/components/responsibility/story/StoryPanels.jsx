@@ -1,117 +1,208 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {Badge} from '../ui/badge';
+import {Button} from '../ui/button';
+import {Avatar, AvatarFallback} from '../ui/avatar';
 import {FramePanel} from './ui/frame-panel';
+import {Bubble, BubbleContent} from './ui/bubble';
 import {RecordDetails} from '../RecordViewer';
 import {Dialog,DialogContent,DialogTrigger} from './ui/motion-dialog';
-import {SourceIcon,ExternalLink,TriangleAlert,History,Bot,CalendarDays,MessageSquareText} from './ui/icons';
+import {ExternalLink,TriangleAlert,History,Bot,CalendarDays,MessageSquareText,Clock3,FileText,Globe,CarFront} from './ui/icons';
 import {Feedback} from './ui/feedback';
 import {count,listNames} from './story-format';
 import {recordLabel,recordScalar} from '../../../lib/responsibilityPresentation';
-const sourceBadges={Driver:{label:'By driver',tone:'info'},Rider:{label:'By rider',tone:'source-rider'},'Booking record':{label:'Booking record',tone:'source-booking'}};
+const eventIcons = { assignment: CarFront, location: Globe, routing: Globe, notification: MessageSquareText, cancellation: TriangleAlert };
 /* Records open in a side sheet (bottom sheet on phones) so the step stays in view. */
-export function RecordDialog({title,value,label='View details',ariaLabel,layout,summary}){return <Dialog><Badge asChild variant="outline" className="record-action"><DialogTrigger type="button" aria-label={ariaLabel || label}>{label}<ExternalLink data-icon="inline-end" aria-hidden="true"/></DialogTrigger></Badge><DialogContent variant="sheet" className="record-details-dialog" title={title} description="Saved details · India time (IST)">{summary&&<p className="record-summary">{summary}</p>}<RecordDetails title={title} value={value} layout={layout}/></DialogContent></Dialog>;}
-export function RideTimeline({ records, allRecords }) {
+export function RecordDialog({title,value,label='View details',ariaLabel,layout,summary,inRim=false}) {
+  const Action = inRim ? Button : Badge;
+  const actionProps = inRim ? {variant:'ghost',size:'xs'} : {variant:'outline'};
+  return <Dialog>
+    <Action asChild className="record-action" {...actionProps}>
+      <DialogTrigger type="button" aria-label={ariaLabel || label}>
+        {label}<ExternalLink data-icon="inline-end" aria-hidden="true"/>
+      </DialogTrigger>
+    </Action>
+    <DialogContent variant="sheet" className="record-details-dialog" title={title} description="Saved details · India time (IST)">
+      {summary&&<p className="record-summary">{summary}</p>}
+      <RecordDetails title={title} value={value} layout={layout}/>
+    </DialogContent>
+  </Dialog>;
+}
+function PickupTiming({ timing }) {
+  const { expected, reached, expectedLabel, deltaMs } = timing;
+  const minutes = Math.round(Math.abs(deltaMs) / 60_000);
+  const gap = deltaMs === 0 ? 'Same time' : `${minutes ? `${minutes} min` : '<1 min'} ${deltaMs < 0 ? 'early' : 'late'}`;
+  const points = [[expectedLabel, expected], ['Recorded arrival', reached]];
+  if (deltaMs < 0) points.reverse();
+  return (
+    <figure className="pickup-timing" aria-label="Pickup timing in India time">
+      <figcaption><Clock3 aria-hidden="true" size={16}/>Pickup timing <strong>{gap}</strong></figcaption>
+      <dl>{points.map(([label, time]) => <div key={label}>
+        <dt>{label}</dt>
+        <dd><time dateTime={time.dateTime}>{expected.date !== reached.date && `${time.date} · `}{time.time.replace(/:\d{2}(?:\.\d+)? (?=[AP]M)/, ' ').replace(/ IST$/, '')}</time></dd>
+      </div>)}</dl>
+    </figure>
+  );
+}
+
+function usePanelScroll(content) {
   const viewport = useRef(null), list = useRef(null);
   const [scrollable, setScrollable] = useState(false);
   useLayoutEffect(() => {
-    const element = viewport.current, panel = element.closest('.timeline-panel');
-    const accounts = panel.closest('.evidence-panels').querySelector('.accounts-panel');
-    const heading = panel.querySelector('.timeline-heading');
+    const element = viewport.current;
     let frame;
     function measure() {
-      const bounds = panel.getBoundingClientRect(), reference = accounts.getBoundingClientRect();
-      const beside = Math.abs(bounds.top - reference.top) < 1;
-      const value = beside ? `${reference.height}px` : '';
-      if (panel.style.getPropertyValue('--timeline-panel-window') !== value) {
-        if (value) panel.style.setProperty('--timeline-panel-window', value);
-        else panel.style.removeProperty('--timeline-panel-window');
-      }
-      panel.dataset.heightBound = beside ? 'accounts' : 'viewport';
       setScrollable(element.scrollHeight > element.clientHeight + 1);
     }
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     });
-    observer.observe(panel);
-    observer.observe(accounts);
-    observer.observe(heading);
     observer.observe(element);
     observer.observe(list.current);
     measure();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [records]);
+  }, [content]);
+  return { viewport, list, scrollable };
+}
+
+function RideTimeline({ records, allRecords }) {
+  const { viewport, list, scrollable } = usePanelScroll(records);
   return <FramePanel as="div" className="evidence-panel timeline-panel" role="region" aria-label="Ride timeline" rimClassName="timeline-heading"
-    label={<p className="frame-panel-label date-label"><CalendarDays/>{records[0]?.date ? `${records[0].date} · India time (IST)` : 'Saved ride events'}</p>}
-    aside={<span className="frame-panel-actions">{scrollable && <span id="timeline-scroll-help" className="timeline-scroll-hint">Scroll for more<span className="sr-only"> events. Focus this list and use the arrow keys to scroll.</span></span>}<RecordDialog title="All ride records" label="All ride records" value={allRecords}/></span>}>
+    label={<p className="frame-panel-label"><CalendarDays/>{records[0]?.date ? `${records[0].date} · India time (IST)` : 'Saved ride events'}</p>}
+    aside={<span className="frame-panel-actions">{scrollable && <span id="timeline-scroll-help">Scroll for more<span className="sr-only"> events. Focus this list and use the arrow keys to scroll.</span></span>}<RecordDialog inRim title="All ride records" label="All ride records" value={allRecords}/></span>}>
     <div ref={viewport} className="timeline-scroll" data-scrollable={scrollable}
       tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined}
       aria-label={scrollable ? 'Scrollable ride events' : undefined} aria-describedby={scrollable ? 'timeline-scroll-help' : undefined}>
-      {!records.length && <p className="small-note">No ride events have been saved yet.</p>}<ol ref={list} className="ride-timeline" aria-label="Saved ride events">{records.map((record, index) => <li key={`${record.id}-${index}`} className="history-event" data-by={record.by}>
-        <span className="history-mark" aria-hidden="true"><SourceIcon by={record.by} size={14} /></span>
+      {!records.length && <p className="small-note">No ride events have been saved yet.</p>}<ol ref={list} className="ride-timeline" aria-label="Saved ride events">{records.map((record, index) => {
+        const Icon = eventIcons[record.category] || FileText;
+        return <li key={`${record.id}-${index}`} className="history-event" data-by={record.by}>
+        <span className="history-mark" data-category={record.category} aria-hidden="true"><Icon size={14}/></span>
         <div className="history-body">
-          <div className="history-head"><h3>{record.title}</h3><time dateTime={record.at}>{records.some(item => item.date !== records[0]?.date) && record.date && <>{record.date} · </>}{record.time}</time></div>
-          <p>{record.body}</p>
-          <div className="history-meta"><span className="history-by">{sourceBadges[record.by]?.label || record.by}</span>
-            <RecordDialog title={record.title} value={record.raw} label="View record" ariaLabel={`View record ${index + 1}`} /></div>
+          <h3>{record.title}</h3>
+          <div className="history-meta"><span className="history-by">{record.by}</span>{record.unavailable && <span className="history-unavailable">Unavailable</span>}</div>
+          {record.body && <p>{record.body}</p>}
         </div>
-      </li>)}</ol>
+        <div className="history-action">
+          {record.at ? <time dateTime={record.at}>{record.date !== records[0]?.date && record.date && `${record.date} · `}{record.time}</time> : <span>Time not recorded</span>}
+          <RecordDialog title={record.title} value={record.raw} label="View record" ariaLabel={`View record ${index + 1}: ${record.title}`} />
+        </div>
+      </li>})}</ol>
     </div>
   </FramePanel>;
 }
 
 // Each point the saved accounts disagree on, with the two answers side by side.
-function DifferenceRows({conflicts}) {
+function DifferenceRows({conflicts, timeline}) {
+  const sources = new Map(timeline.map(record => [record.id, record.by]));
   return <div className="difference-rows"><p className="basis-title">Where they differ</p>
     <dl>{conflicts.map((conflict, index) => {
-      const values = (Array.isArray(conflict?.observations) ? conflict.observations : []).map(item => recordScalar(item && typeof item === 'object' ? item.value : item, 'value'));
+      const observations = Array.isArray(conflict?.observations) ? conflict.observations : [];
       return <div key={index}><dt>{typeof conflict?.claimKey === 'string' ? recordLabel(conflict.claimKey) : `Point ${index + 1}`}</dt>
-        <dd>{values.map((value, position) => <span key={position} className="difference-value">{value}</span>)}</dd></div>;
+        <dd>{observations.map((item, position) => {
+          const value = item && typeof item === 'object' ? item.value : item;
+          const structured = value !== null && typeof value === 'object';
+          const roles = new Set((Array.isArray(item?.evidenceIds) ? item.evidenceIds : []).map(id => sources.get(id)).filter(Boolean));
+          return <span key={position} className="difference-value">
+            {roles.size === 1 && <small>{[...roles][0]}</small>}
+            {structured ? `Saved value ${position + 1}` : recordScalar(value, 'value')}
+          </span>;
+        })}</dd></div>;
     })}</dl></div>;
 }
 
-export function EvidenceStep({story, context}) {
-  return <div className="evidence-step">
-    {story.hasGaps ? <div className="gap-notice" role="note"><TriangleAlert aria-hidden="true" size={16}/><p><strong>Some booking details are missing.</strong> {story.missing.length ? `Not saved: ${listNames(story.missing)}. ` : ''}Review what is available.</p></div>
-      : !story.completenessKnown ? <p className="small-note">The saved records do not confirm whether all booking details are available.</p> : null}
-    <div className="evidence-panels">
-    <div className="timeline-column"><RideTimeline records={story.timeline} allRecords={{evidence:context.evidence,evidenceVersions:context.evidenceVersions}}/></div>
-    <section className="accounts-panel" aria-labelledby="accounts-heading">
-      <FramePanel as="div" className="evidence-panel accounts"
-        label={<h3 id="accounts-heading" className="frame-panel-label"><MessageSquareText/>{story.conflicts.length ? 'Where the accounts differ' : 'Driver and rider accounts'}</h3>}
-        aside={story.conflicts.length > 0 && <RecordDialog title="Differences in the saved accounts" label={`View ${count(story.conflicts.length, 'difference')}`} summary={`The saved accounts give different answers on ${count(story.conflicts.length, 'point')}.`} value={story.conflicts} layout="differences"/>}>
-        {story.statements.length ? <ul className="account-columns" aria-label="Saved driver and rider statements">{story.statements.map((item,index) => <li className="account-quote" data-speaker={item.role.toLowerCase()} key={item.id}>
-          <span className="account-speaker source-label" id={`statement-speaker-${index}`}><SourceIcon by={item.role} size={14}/>{item.role}</span>
-          <blockquote aria-labelledby={`statement-speaker-${index}`}><p>{item.body}</p></blockquote>
-        </li>)}</ul> : <p className="small-note">No driver or rider statements were saved.</p>}
-        {story.conflicts.length > 0 && <DifferenceRows conflicts={story.conflicts}/>}
-      </FramePanel>
-    </section>
+function EvidenceSummary({story}) {
+  if (story.pickupTiming) return <FramePanel aria-labelledby="recorded-timing-title"
+    label={<h3 id="recorded-timing-title" className="frame-panel-label"><Clock3 aria-hidden="true"/>Scheduled and recorded pickup</h3>}>
+    <PickupTiming timing={story.pickupTiming}/>
+  </FramePanel>;
+  if (!story.timeline.length) return null;
+  const sources = new Map();
+  for (const event of story.timeline) sources.set(event.by, (sources.get(event.by) || 0) + 1);
+  return <FramePanel className="event-sources-panel" aria-labelledby="event-sources-title"
+    label={<h3 id="event-sources-title" className="frame-panel-label"><FileText aria-hidden="true"/>Ride event sources</h3>}>
+    <dl className="review-separated-rows review-stat-group review-source-stats">
+      {[...sources].map(([source, total]) => <div key={source}><dt>{source}</dt><dd>{total}</dd></div>)}
+    </dl>
+  </FramePanel>;
+}
+
+function AccountConversation({story}) {
+  const { viewport, list, scrollable } = usePanelScroll(story.accountMessages);
+  return <div ref={viewport} className="accounts-scroll" data-scrollable={scrollable}
+    tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined}
+    aria-label={scrollable ? 'Scrollable driver and rider accounts' : undefined}>
+    <div ref={list} className="accounts-content">
+      {story.accountMessages.length ? <ol className="account-messages" role="list" aria-label="Saved statements and system messages">
+        {story.accountMessages.map(({ id, role, body }) => {
+          if (role === 'System') return <li key={id} className="account-checkpoint">
+            <span><span className="sr-only">System: </span>{body}</span>
+          </li>;
+          const rider = role === 'Rider';
+          const speakerId = "account-speaker-" + id;
+          return <li key={id} className="account-message" data-speaker={role.toLowerCase()}>
+            <span id={speakerId} className="account-speaker source-label"><Avatar className="size-6" aria-hidden="true"><AvatarFallback className="text-xs">{role[0]}</AvatarFallback></Avatar>{role}</span>
+            <Bubble align={rider ? 'end' : 'start'} variant={rider ? 'default' : 'secondary'}>
+              <BubbleContent render={<blockquote aria-labelledby={speakerId}/>}>{body}</BubbleContent>
+            </Bubble>
+          </li>;
+        })}
+      </ol> : <p className="small-note">No driver or rider statements were saved.</p>}
+      {story.conflicts.length > 0 && <DifferenceRows conflicts={story.conflicts} timeline={story.timeline}/>}
     </div>
   </div>;
 }
 
+export function EvidenceStep({story, context}) {
+  return <div className="chapter-body evidence-step">
+    {story.hasGaps ? <div className="gap-notice" role="note"><TriangleAlert aria-hidden="true" size={16}/><p><strong>Missing details</strong>{story.missing.length ? ` · ${listNames(story.missing)}` : ' · Some booking details were unavailable'}</p></div>
+      : !story.completenessKnown ? <p className="small-note">The saved records do not confirm whether all booking details are available.</p> : null}
+    <div className="review-bento evidence-panels">
+      <RideTimeline records={story.timeline} allRecords={{evidence:context.evidence,evidenceVersions:context.evidenceVersions}}/>
+      <div className="review-bento-stack">
+        <FramePanel className="evidence-panel accounts" aria-labelledby="accounts-heading"
+          label={<h3 id="accounts-heading" className="frame-panel-label"><MessageSquareText/>{story.conflicts.length ? 'Where the accounts differ' : 'Driver and rider accounts'}</h3>}
+          aside={story.conflicts.length > 0 && <RecordDialog inRim title="Differences in the saved accounts" label={`View ${count(story.conflicts.length, 'difference')}`} summary={`The saved accounts give different answers on ${count(story.conflicts.length, 'point')}.`} value={story.conflicts} layout="differences"/>}>
+          <AccountConversation story={story}/>
+        </FramePanel>
+        <EvidenceSummary story={story}/>
+      </div>
+    </div>
+  </div>;
+}
+
+function ReviewEmpty({Icon, children}) {
+  return <div className="review-empty"><span aria-hidden="true"><Icon size={22}/></span><p>{children}</p></div>;
+}
+
 export function EarlierReviewsStep({story,context}) {
-  const basis=[
-    story.timeline.length>0&&[CalendarDays,count(story.timeline.length,'saved ride event')],
-    story.statements.length>0&&[MessageSquareText,'The saved driver and rider accounts'],
-    story.hasGaps&&[TriangleAlert,'A notice that booking information is incomplete'],
-  ].filter(Boolean);
-  return <div className="earlier-reviews-panels">
+  const {envelope, validation} = story.model;
+  const hasAssessment = envelope || validation || context.shadowResult || context.shadowHistory?.length || context.adjudicationWork;
+  return <div className="chapter-body review-bento earlier-reviews-panels">
     <FramePanel className="assessment-card" aria-labelledby="ai-suggestion-title"
       label={<h3 id="ai-suggestion-title" className="frame-panel-label"><Bot/>AI suggestion</h3>}
-      aside={<RecordDialog title="Full AI assessment" label="Full AI assessment" layout="assessment" summary={story.aiSummary} value={{suggestion:story.model.envelope,informationChecks:story.model.validation,serviceRules:context.shadowResult,assessmentHistory:context.shadowHistory,work:context.adjudicationWork}}/>}>
-      <div className="ai-verdict"><p className="assessment-outcome">{story.aiOutcome}</p><p className="assessment-summary">{story.aiSummary}</p></div>
-      {story.model.validation?.valid===false&&<Feedback kind="error">The AI suggestion failed its information checks. Review the saved records before deciding.</Feedback>}
-      <div className="basis"><p className="basis-title">The records behind this</p>
-        <ul className="basis-list">{basis.length ? basis.map(([Icon,text]) => <li key={text}><Icon size={16} aria-hidden="true"/><span>{text}</span></li>) : <li><span>No supporting ride records were saved.</span></li>}</ul></div>
+      aside={hasAssessment ? <RecordDialog inRim title="Full AI assessment" label="Full AI assessment" layout="assessment" summary={story.aiSummary} value={{suggestion:envelope,informationChecks:validation,serviceRules:context.shadowResult,assessmentHistory:context.shadowHistory,work:context.adjudicationWork}}/> : null}>
+      {envelope ? <div className="review-suggestion">
+        <span className="review-illustration-icon" aria-hidden="true"><Bot size={24}/></span>
+        <div><p className="assessment-outcome">{story.aiOutcome}</p><p className="assessment-summary">Advisory suggestion</p></div>
+      </div> : <ReviewEmpty Icon={Bot}>{story.aiOutcome}</ReviewEmpty>}
+      {validation?.valid===false&&<Feedback kind="error">The AI suggestion failed its information checks. Review the saved records before deciding.</Feedback>}
+      {envelope && <ul className="review-evidence-chips" aria-label="Available case records">
+        <li><CalendarDays aria-hidden="true" size={14}/>{count(story.timeline.length, 'saved event')}</li>
+        <li><MessageSquareText aria-hidden="true" size={14}/>{count(story.statements.length, 'saved account')}</li>
+        {story.hasGaps && <li data-warning="true"><TriangleAlert aria-hidden="true" size={14}/>Missing details</li>}
+      </ul>}
     </FramePanel>
     <FramePanel className="earlier-decisions-card" aria-labelledby="earlier-decisions-title"
-      label={<h3 id="earlier-decisions-title" className="frame-panel-label"><History/>Earlier human decisions</h3>}
-      aside={(context.provisionalDecision || context.appeal || context.appealWindow || context.finalDecision) && <RecordDialog title="Decision and appeal records" label="Decision and appeal records" value={{initialDecision:context.provisionalDecision,appealWindow:context.appealWindow,appeal:context.appeal,appealReview:context.appealReview,finalDecision:context.finalDecision}}/>}>
-      {story.decisions.length ? <ol className="decision-history">{story.decisions.map(item => <li key={item.title}><div className="assessment-title"><h4>{item.title}</h4><RecordDialog title={item.title} label="View decision" value={item.value}/></div>
-          <dl className="recap-list"><div><dt>Outcome</dt><dd>{item.outcome}</dd></div>{item.date && <div><dt>Decided</dt><dd><time dateTime={item.date.dateTime}>{item.date.date} · {item.date.time}</time></dd></div>}{item.reason && <div><dt>Reason</dt><dd className="preserve-text">{item.reason}</dd></div>}</dl></li>)}</ol>
-        : <p className="empty-line">No human decisions have been saved for this case.</p>}
+      label={<h3 id="earlier-decisions-title" className="frame-panel-label"><History/>Decision history</h3>}
+      aside={(context.provisionalDecision || context.appeal || context.appealWindow || context.finalDecision) && <RecordDialog inRim title="Decision and appeal records" label="Decision and appeal records" value={{initialDecision:context.provisionalDecision,appealWindow:context.appealWindow,appeal:context.appeal,appealReview:context.appealReview,finalDecision:context.finalDecision}}/>}>
+      {story.decisionHistory.length ? <ol className="decision-history review-decision-history">{story.decisionHistory.map(item => <li key={item.title}>
+        <span className="history-mark" aria-hidden="true"><FileText size={14}/></span>
+        <div className="history-body"><h4>{item.title}</h4>{item.outcome && <p>{item.outcome}</p>}</div>
+        <div className="history-action">
+          {item.date && <time dateTime={item.date.dateTime}>{item.date.date}</time>}
+          <RecordDialog title={item.title} label="View record" summary={item.reason} value={item.value}/>
+        </div>
+      </li>)}</ol> : <ReviewEmpty Icon={History}>No decisions or appeals saved</ReviewEmpty>}
     </FramePanel>
   </div>;
 }

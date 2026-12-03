@@ -1,6 +1,7 @@
 import {useRef} from 'react';
 import {cn} from '@/components/responsibility/utils';
 import {FramePanel} from './ui/frame-panel';
+import {Bubble, BubbleContent} from './ui/bubble';
 import {TableRow,TableCell} from './ui/table';
 import {useStageHeight} from './stage-height';
 
@@ -14,7 +15,7 @@ export function Bone({w,shape,className}) {
 }
 const repeat=(count,render)=>Array.from({length:count},(_,index)=>render(index));
 function PanelLabel({w}) { return <span className="frame-panel-label"><Bone shape="icon"/><Bone w={w}/></span>; }
-function RecordAction({w}) { return <Bone shape="pill" w={w} className="record-action"/>; }
+function RecordAction({w}) { return <Bone w={w} className="record-action"/>; }
 
 /* Case list: one row per expected case, with each column's own shape. */
 export function CaseRowsSkeleton({rows=5}) {
@@ -45,49 +46,75 @@ function CaseRecordSkeleton() {
 }
 
 function StepsSkeleton({step}) {
-  return <div className="step-tabs"><ol>{repeat(4,index=><li key={index}>
-    <span className="step-tab" data-current={index===step||undefined}><Bone w={['3.25rem','5.5rem','6rem','5.5rem'][index]}/></span>
-  </li>)}</ol></div>;
+  return <div className="review-step-wheel">
+    <ol>{repeat(4,index=><li key={index}><span className="review-step-arc"/></li>)}</ol>
+    <span className="review-step-number">{step+1}</span>
+  </div>;
 }
 
 function StepHeaderSkeleton({step}) {
-  return <div className="step-heading-row"><div className="step-heading"><p className="stage-title"><Bone w="14rem"/></p><p className="lead"><Bone w="20rem"/></p></div><StepsSkeleton step={step}/></div>;
+  return <div className="step-heading-row">
+    <StepsSkeleton step={step}/>
+    <div className="step-heading">
+      <p className="stage-title"><Bone w="14rem"/></p>
+      <p className="lead"><Bone w="20rem"/></p>
+    </div>
+  </div>;
 }
 
 function OverviewSkeleton() {
-  return <div className="chapter-body overview">
-    <div className="overview-grid">
-      <FramePanel as="div" className="intro-card" label={<PanelLabel w="11rem"/>}>
-        <p className="panel-lead"><Bone w="95%"/><br/><Bone w="55%"/></p>
-        <ul className="signal-list">{['16rem','14rem','15rem'].map(w=><li key={w}><Bone shape="icon"/><span><Bone w={w}/></span></li>)}</ul>
+  return <div className="chapter-body review-bento overview-grid">
+    <FramePanel as="div" className="ride-brief-panel" label={<PanelLabel w="8rem"/>}>
+      <div className="ride-brief">
+        <div className="ride-brief-trigger">
+          <div className="ride-overview-issue"><strong><Bone w="11rem"/></strong><p><Bone w="7.5rem"/></p></div>
+          <ul className="review-evidence-chips brief-signals"><li><Bone shape="pill" w="7rem"/></li><li><Bone shape="pill" w="6rem"/></li></ul>
+        </div>
+        <div className="ride-brief-route">
+          <div className="ride-route"><div className="ride-route-track"><span/><Bone shape="circle"/><span/></div><div className="ride-route-stops"><Bone w="9rem"/><Bone w="9rem"/></div></div>
+        </div>
+        <div className="ride-brief-milestones">
+          <div className="brief-milestones-head"><Bone w="7.5rem"/><Bone w="5rem"/></div>
+          <ol className="brief-milestones">{['11rem','10rem','9.5rem'].map(w=><li key={w}><Bone shape="icon"/><Bone w={w}/><Bone w="4.5rem"/></li>)}</ol>
+        </div>
+      </div>
+    </FramePanel>
+    <div className="review-bento-stack">
+      <FramePanel as="div" className="evidence-readiness-panel" label={<PanelLabel w="8.5rem"/>}>
+        <div className="review-coverage"><Bone w="8rem"/><Bone w="100%"/></div>
+        <ul className="evidence-checklist" data-compact="true">{['5rem','5.5rem','4.5rem','6rem'].map(w=><li key={w}><Bone shape="icon"/><Bone w={w}/></li>)}</ul>
       </FramePanel>
-      <FramePanel as="div" className="review-plan" label={<PanelLabel w="6rem"/>}>
-        <ol className="plan-list">{repeat(3,index=><li key={index}><Bone shape="circle" className="plan-number"/><span><strong><Bone w="7rem"/></strong><span><Bone w="11rem"/></span></span></li>)}</ol>
+      <FramePanel as="div" className="case-ledger-panel" label={<PanelLabel w="5.5rem"/>}>
+        <dl className="review-separated-rows review-stat-group review-ledger">{['6rem','5rem','7.5rem','7rem'].map(w=><div key={w}><dt><Bone shape="icon"/><Bone w={w}/></dt><dd><Bone w="1.25ch"/></dd></div>)}</dl>
       </FramePanel>
     </div>
-    <div className="stat-tiles">{['6rem','5rem','7rem','8rem'].map(w=><FramePanel key={w} as="div" className="stat-tile" label={<PanelLabel w={w}/>}><p className="stat-value"><Bone w="1.25ch"/></p><p className="stat-note"><Bone w="8rem"/></p></FramePanel>)}</div>
   </div>;
 }
 
 function EvidenceSkeleton() {
-  return <div className="chapter-body evidence-body"><div className="evidence-step"><div className="evidence-panels">
-    <div className="timeline-column"><FramePanel as="div" className="evidence-panel timeline-panel" label={<PanelLabel w="12rem"/>} aside={<RecordAction w="7rem"/>}>
-      <div className="timeline-scroll"><ol className="ride-timeline">{['9rem','11rem','8rem'].map(w=><li key={w} className="history-event"><span className="history-mark"/><div className="history-body"><div className="history-head"><h3><Bone w={w}/></h3><time><Bone w="3.5rem"/></time></div><p><Bone w="80%"/></p><div className="history-meta"><Bone w="3.5rem"/><Bone shape="pill" w="5.5rem"/></div></div></li>)}</ol></div>
+  return <div className="chapter-body evidence-step"><div className="review-bento evidence-panels">
+    <FramePanel as="div" className="evidence-panel timeline-panel" label={<PanelLabel w="12rem"/>} aside={<RecordAction w="7rem"/>}>
+      <div className="timeline-scroll"><ol className="ride-timeline">{['9rem','11rem','8rem'].map(w=><li key={w} className="history-event"><span className="history-mark"/><div className="history-body"><p><Bone w={w}/></p><div className="history-meta"><Bone w="3.5rem"/></div></div><div className="history-action"><Bone w="3.5rem"/><Bone shape="pill" w="5.5rem"/></div></li>)}</ol></div>
+    </FramePanel>
+    <div className="review-bento-stack"><FramePanel as="div" className="evidence-panel accounts" label={<PanelLabel w="11rem"/>} aside={<RecordAction w="7rem"/>}>
+      <ul className="account-messages">{['driver', 'rider'].map(speaker => <li key={speaker} className="account-message" data-speaker={speaker}>
+        <span className="account-speaker source-label"><Bone shape="circle" w="1.5rem"/><Bone w="2.5rem"/></span>
+        <Bubble align={speaker === 'rider' ? 'end' : 'start'} variant="secondary"><BubbleContent><Bone w="8rem"/></BubbleContent></Bubble>
+      </li>)}</ul>
+    </FramePanel>
+    <FramePanel as="div" className="event-sources-panel" label={<PanelLabel w="9rem"/>}>
+      <dl className="review-separated-rows review-stat-group review-source-stats">{['5rem','6rem'].map(w=><div key={w}><dt><Bone w={w}/></dt><dd><Bone w="1.25ch"/></dd></div>)}</dl>
     </FramePanel></div>
-    <div className="accounts-panel"><FramePanel as="div" className="evidence-panel accounts" label={<PanelLabel w="11rem"/>} aside={<RecordAction w="7rem"/>}>
-      <ul className="account-columns">{['85%','70%'].map(w=><li key={w} className="account-quote"><span className="account-speaker source-label"><Bone shape="icon"/><Bone w="3rem"/></span><blockquote><p><Bone w={w}/><br/><Bone w="50%"/></p></blockquote></li>)}</ul>
-    </FramePanel></div>
-  </div></div></div>;
+  </div></div>;
 }
 
 function EarlierReviewsSkeleton() {
-  return <div className="chapter-body"><div className="earlier-reviews-panels">
+  return <div className="chapter-body review-bento earlier-reviews-panels">
     <FramePanel as="div" className="assessment-card" label={<PanelLabel w="6.5rem"/>} aside={<RecordAction w="8rem"/>}>
-      <div className="ai-verdict"><p className="assessment-outcome"><Bone w="16rem"/></p><p className="assessment-summary"><Bone w="95%"/><br/><Bone w="55%"/></p></div>
-      <div className="basis"><p className="basis-title"><Bone w="10rem"/></p><ul className="basis-list">{['8rem','14rem','16rem'].map(w=><li key={w}><Bone shape="icon"/><span><Bone w={w}/></span></li>)}</ul></div>
+      <div className="review-empty"><span/><p><Bone w="10rem"/></p></div>
     </FramePanel>
-    <FramePanel as="div" className="earlier-decisions-card" label={<PanelLabel w="11rem"/>}><p className="empty-line"><Bone w="80%"/></p></FramePanel>
-  </div></div>;
+    <FramePanel as="div" className="earlier-decisions-card" label={<PanelLabel w="11rem"/>}><div className="review-empty"><span/><p><Bone w="10rem"/></p></div></FramePanel>
+  </div>;
 }
 
 function ChoiceSkeleton({legend,widths,name}) {
@@ -96,17 +123,13 @@ function ChoiceSkeleton({legend,widths,name}) {
 }
 
 function DecisionSkeleton() {
-  return <div className="chapter-body decision-layout">
-    <div className="decision-form frame-panel" data-slot="frame-panel">
-      <div className="frame-panel-rim"><PanelLabel w="6.5rem"/></div>
-      <div className="frame-panel-body decision-fields">
-        <ChoiceSkeleton legend="4rem" widths={['10rem','12rem']}/>
-        <ChoiceSkeleton legend="7rem" name="classification" widths={['8rem','6rem','7.5rem','7rem']}/>
-        <div className="form-row"><p className="skeleton-form-label"><Bone w="10rem"/></p><Bone shape="block" className="skeleton-textarea"/><p className="field-help"><Bone w="7rem"/><span><Bone w="3.5rem"/></span></p></div>
-      </div>
-    </div>
+  return <div className="chapter-body review-bento decision-layout">
+    <FramePanel as="div" className="decision-form" label={<PanelLabel w="6.5rem"/>}>
+      <div className="decision-fields"><ChoiceSkeleton legend="4rem" widths={['10rem','12rem']}/></div>
+      <div className="form-row decision-reason"><Bone w="9rem"/><Bone shape="block"/><Bone w="7rem"/></div>
+    </FramePanel>
     <FramePanel as="div" className="decision-recap" label={<PanelLabel w="7rem"/>}>
-      <dl className="recap-list">{['5.5rem','4.5rem','6rem','6rem','7rem'].map(w=><div key={w}><dt><Bone w={w}/></dt><dd><Bone w="6rem"/></dd></div>)}</dl>
+      <ul className="review-separated-rows review-checklist">{['5.5rem','6rem'].map(w=><li key={w}><span className="review-check-row"><span className="review-check-mark"/><Bone w={w}/><Bone shape="icon"/></span></li>)}</ul>
     </FramePanel>
   </div>;
 }
@@ -122,7 +145,7 @@ export function ReviewSkeleton({step=0,footerRef}) {
       <div className="review-shell" data-layout="tabs">
         <div className="review-main"><div ref={section} className="step-content" data-stage="true"><StepHeaderSkeleton step={step}/><Body/></div>
           <div ref={footerRef} className="chapter-actions"><div className="chapter-actions-frame"><div className="chapter-actions-inner">
-            <Bone shape="button" w="5.25rem"/>{step>0&&step<3&&<span className="acknowledge"><Bone shape="icon"/><Bone w="15rem"/></span>}<Bone shape="button" w="8.5rem" className="primary-action"/>
+            <Bone shape="button" w="5.25rem"/>{step>0&&step<3&&<span className="acknowledge"><Bone shape="icon"/><Bone w="8rem"/></span>}<Bone shape="button" w="8.5rem" className="primary-action"/>
           </div></div></div>
         </div>
       </div>

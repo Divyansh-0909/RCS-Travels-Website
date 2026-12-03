@@ -581,7 +581,7 @@ const EditFares = () => {
         : null
 
     return (
-        <div className="w-full flex-1 min-h-0 flex flex-col-reverse sm:flex-row gap-4 px-5 max-sm:px-0 pb-1">
+        <div className="account-pane__fill w-full flex-1 min-h-0 flex flex-col-reverse sm:flex-row gap-4 px-5 max-sm:px-0 pb-1">
             {/* ---------- sidebar ---------- */}
             <aside className="w-full sm:w-[380px] lg:w-[400px] sm:shrink-0 flex flex-col min-h-0 max-sm:h-[64%] rounded-2xl border border-border/50 bg-surface-muted overflow-hidden max-sm:overflow-y-auto max-sm:[&>div]:flex-none max-sm:[&>div]:overflow-visible">
                 <div className="px-5 pt-5 pb-4 border-b border-border/50">
@@ -745,7 +745,8 @@ const EditFares = () => {
                                 type="search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder={dc("Area dhoondhein…")}
+                                aria-label={dc("Area dhoondhein…")}
+                                placeholder={dc("Search")}
                                 autoComplete="off"
                                 className={field}
                             />
@@ -797,7 +798,7 @@ const EditFares = () => {
             </aside>
 
             {/* ---------- map ---------- */}
-            <main className="relative flex-1 min-h-0 max-sm:h-[36%] rounded-2xl overflow-hidden border border-border/50">
+            <section aria-label={dc("Map")} className="relative flex-1 min-h-0 max-sm:h-[36%] rounded-2xl overflow-hidden border border-border/50">
                 <div ref={mapNodeRef} className="absolute inset-0 bg-[#e8e8e8]" />
 
                 <ActionControl
@@ -842,7 +843,7 @@ const EditFares = () => {
                         </>
                     )}
                 </div>
-            </main>
+            </section>
 
             {/* ---------- save summary ---------- */}
             {modal && (

@@ -1,16 +1,20 @@
-import IconButton from "./IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../../i18nCopy";
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useId } from 'react';
 import { useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import Icon from '@mdi/react';
 import { mdiClose, mdiHome, mdiMenu } from '@mdi/js';
 import { useViewNavigate } from "../../hooks/useViewNavigate";
 import { useExitAnim } from "../../hooks/useExitAnim";
+import { useInputMode } from "../../hooks/useInputMode";
+import { animateStageElement } from "../../lib/motion";
 import BrandWordmark from './BrandWordmark';
-import AppRail, { AppNavMenu } from './AppRail';
+import AppRail, { AppNavMenu, RAIL_PANEL_CORNERS } from './AppRail';
 import { useAuth } from '@clerk/clerk-react';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../responsibility/story/ui/breadcrumb';
+import { Button as ReviewButton, buttonVariants } from '../responsibility/ui/button';
+import './account-pane.css';
 
 // Every panel these pages float over their content gets the same dim behind it
 // as Outstation's booking panel: the page recedes instead of competing with the
@@ -60,12 +64,49 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     const navButton = useRef(null);
     // A section picked in the app menu arrives as location state; show it.
     const location = useLocation();
+    const inputMode = useInputMode();
     const select = useRef(onSelect);
     select.current = onSelect;
     useEffect(() => {
         const section = location.state?.section;
         if (Number.isInteger(section) && section >= 0 && section < items.length) { select.current(section); setMenuOpen(false); }
     }, [location.key, location.state, items.length]);
+
+    const headingId = useId();
+    const headingRef = useRef(null);
+    const sectionBodyRef = useRef(null);
+    const headingAnimRef = useRef(null);
+    const bodyAnimRef = useRef(null);
+    const prevStageRef = useRef({ selected, pathname: location.pathname, menuOpen });
+
+    useLayoutEffect(() => {
+        const prev = prevStageRef.current;
+        prevStageRef.current = { selected, pathname: location.pathname, menuOpen };
+
+        // Route-level tab switches (e.g. Legal documents) use the router ViewTransition,
+        // and mobile menu -> content transitions already play .animate-account-content.
+        if (prev.selected === selected || prev.pathname !== location.pathname) return;
+        if (prev.menuOpen && !menuOpen) return;
+
+        headingAnimRef.current?.cancel();
+        bodyAnimRef.current?.cancel();
+
+        const dir = selected > prev.selected ? 1 : -1;
+        headingAnimRef.current = animateStageElement(headingRef.current, { y: dir * 6, duration: 180 });
+        bodyAnimRef.current = animateStageElement(sectionBodyRef.current, { y: dir * 10, duration: 210 });
+    }, [selected, location.pathname, menuOpen]);
+
+    useEffect(() => {
+        if (inputMode === "keyboard") {
+            headingAnimRef.current?.cancel();
+            bodyAnimRef.current?.cancel();
+        }
+    }, [inputMode]);
+
+    useEffect(() => () => {
+        headingAnimRef.current?.cancel();
+        bodyAnimRef.current?.cancel();
+    }, []);
 
     // The section list in two dresses. Phones show it full screen on the page
     // itself; sm+ shows it in the side panel, styled like the rail it sits against.
@@ -78,7 +119,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                         onClick={() => { onSelect(i); setMenuOpen(false); }}
                         data-active={selected === i || undefined}
                         className={inPanel
-                            ? "group flex w-full cursor-pointer select-none items-center justify-start rounded-lg px-4 py-2 text-left text-ink outline-none hover:bg-canvas data-[active]:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
+                            ? "group flex w-full cursor-pointer select-none items-center justify-start rounded-lg px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
                             : `flex w-full cursor-pointer select-none items-center justify-start rounded-md px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
                     >
                         <h4 className={`break-words font-semibold leading-snug ${inPanel
@@ -91,50 +132,53 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     );
 
     return (
-        <div className="flex h-[100dvh] w-[100vw] max-w-full overflow-hidden bg-surface dark:bg-canvas">
+        <div className={`flex h-[100dvh] w-[100vw] max-w-full overflow-hidden ${isSignedIn ? "bg-canvas md:bg-surface-muted" : "bg-canvas"}`}>
         <AppRail />
-        {/* sm+: the sections continue the rail's surface and end in squircle
-            corners on the right. Browsers without corner-shape get plain rounding. */}
-        <aside className="hidden sm:flex h-[100dvh] w-56 lg:w-64 shrink-0 flex-col overflow-y-auto rounded-r-[56px] [corner-shape:squircle] border border-border bg-surface-muted px-3 text-ink">
+        {/* sm+: section sidebar sits on canvas with left squircle corners meeting AppRail
+            on tablet/laptop (md+) and a right divider separating it from the main content. */}
+        <aside className={`account-sidebar hidden sm:flex h-[100dvh] w-57 shrink-0 flex-col overflow-y-auto border-r border-border bg-canvas px-3 text-ink ${isSignedIn ? RAIL_PANEL_CORNERS : ""}`}>
             <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-x-3 px-4">
                 {!isSignedIn && <BrandWordmark as="h3" onClick={() => navigate('/')} className="cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />}
                 {title && <>
                     {!isSignedIn && <span className="text-ink-muted/50 text-xl font-light select-none">/</span>}
-                    <h3 className="text-ink-muted text-xl">{title}</h3>
+                    <h3 className="whitespace-nowrap text-ink-muted text-xl">{title}</h3>
                 </>}
             </div>
             <div className="pt-2 pb-6">{sectionList(true)}</div>
         </aside>
-        <div className="box-border min-w-0 flex-1 h-[100dvh] flex flex-col justify-center items-center overflow-x-hidden px-3 sm:px-10 text-ink">
+        <div className="account-vt-stage account-pane">
             <PanelBackdrop open={panelOpen} onClose={onPanelClose} />
-            <div className="flex h-[58px] w-full shrink-0 justify-start items-center gap-3 sm:h-[90px]">
-                {!isSignedIn && <Icon onClick={() => navigate('/')} className="sm:hidden block cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" path={mdiHome} size={1.2} />}
-                {title && (
-                    <div className="flex items-center gap-3 sm:hidden">
-                        {!isSignedIn && <span className="text-ink-muted/50 text-xl font-light select-none">/</span>}
-                        <h3 className="text-ink-muted text-xl pl-1">{title}</h3>
+            <div className="account-pane__inner">
+                <header className="account-pane__top">
+                    {title && (
+                        <Breadcrumb aria-label={dc("Breadcrumb")}>
+                            <BreadcrumbList>
+                                <BreadcrumbItem>{title}</BreadcrumbItem>
+                                <BreadcrumbSeparator />
+                                <BreadcrumbItem><BreadcrumbPage>{items[selected]}</BreadcrumbPage></BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    )}
+                    <div className="account-pane__utilities md:hidden">
+                        {!isSignedIn && <ReviewButton type="button" variant="outline" aria-label={dc("Home")} className="account-pane__tool account-pane__icon-tool sm:hidden" onClick={() => navigate('/')}><Icon path={mdiHome} /></ReviewButton>}
+                        {isSignedIn
+                            ? <button ref={navButton} type="button" data-variant="outline" aria-label={dc("Open menu")} aria-expanded={navOpen} aria-haspopup="dialog" onClick={() => setNavOpen(true)} className={buttonVariants({ variant: "outline", className: "account-pane__tool account-pane__icon-tool" })}><Icon path={mdiMenu} /></button>
+                            : <ReviewButton type="button" variant="outline" aria-label={menuOpen ? dc("Hide sections") : dc("Show sections")} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="account-pane__tool account-pane__icon-tool sm:hidden"><Icon path={menuOpen ? mdiClose : mdiMenu} /></ReviewButton>}
                     </div>
-                )}
-                {isSignedIn && <>
-                    {/* Phones have no rail: the same links open full screen from this button, at the right of the header. */}
-                    <button ref={navButton} type="button" aria-label={dc("Open menu")} aria-expanded={navOpen} aria-haspopup="dialog" onClick={() => setNavOpen(true)} className="ml-auto grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-transparent text-ink outline-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out md:hidden"><Icon path={mdiMenu} size={0.75} /></button>
-                    <AppNavMenu open={navOpen} onOpenChange={setNavOpen} anchorRef={navButton} />
-                </>}
-                <IconButton type="button" aria-label={menuOpen ? dc("Hide sections") : dc("Show sections")} onClick={() => setMenuOpen((open) => !open)} className={`ml-auto shrink-0 sm:hidden ${isSignedIn ? "hidden" : ""}`}><Icon path={menuOpen ? mdiClose : mdiMenu} size={1.2} /></IconButton>
-            </div>
-            <div className="w-full min-w-0 flex-1 min-h-0 flex gap-5 justify-center items-center">
-                <div className={`${menuOpen ? "flex animate-account-menu" : "hidden"} w-full sm:hidden justify-start items-start h-full`}>
+                    {isSignedIn && <AppNavMenu open={navOpen} onOpenChange={setNavOpen} anchorRef={navButton} activeSection={selected} />}
+                </header>
+                <div className={menuOpen ? "account-pane__section-menu flex animate-account-menu sm:hidden" : "hidden"}>
                     {sectionList(false)}
                 </div>
-                <div className={`${menuOpen ? "hidden" : "flex animate-account-content"} w-full min-w-0 sm:flex flex-col justify-start items-start h-full min-h-0 overflow-hidden pb-5 [&>ul]:px-0 sm:[&>ul]:px-5`}>
-                    <div className="flex w-full flex-col items-stretch gap-4 pb-6 px-5 max-sm:px-1 max-sm:pt-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 items-center gap-3">
-                            <h3 className="min-w-0 flex-1 break-words text-4xl sm:text-5xl text-ink font-semibold leading-tight tracking-[-0.04em]">{items[selected]}</h3>
-                        </div>
-                        {headerActions && <div className="shrink-0 max-sm:w-full">{headerActions}</div>}
+                <main aria-labelledby={headingId} className={`account-pane__main ${menuOpen ? "hidden sm:flex" : "flex animate-account-content"}`}>
+                    <div className="account-pane__titlebar">
+                        <h1 ref={headingRef} id={headingId}>{items[selected]}</h1>
+                        {headerActions && <div className="account-pane__actions">{headerActions}</div>}
                     </div>
-                    {children}
-                </div>
+                    <div ref={sectionBodyRef} className="account-pane__body [&>ul]:px-0 sm:[&>ul]:px-5">
+                        {children}
+                    </div>
+                </main>
             </div>
         </div>
         </div>
