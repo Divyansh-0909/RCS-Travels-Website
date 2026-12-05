@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { ArrowLeftIcon, CaretLeftIcon } from 'phosphor-react-native';
+import { ArrowLeftIcon, CaretLeftIcon } from './BrandIcons';
 
 const asThemed = { className: { target: false, nativeStyleToProp: { color: true } } } as const;
 const ArrowLeft = cssInterop(ArrowLeftIcon, asThemed);

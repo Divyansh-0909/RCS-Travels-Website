@@ -7,7 +7,6 @@ import { devanagariFonts } from '../../theme/fonts';
 import { useTheme } from '../../theme/ThemeContext';
 
 const BORDER_ERROR = 'rgba(185,28,28,0.5)';
-const BORDER_ERROR_FOCUS = 'rgba(185,28,28,0.8)';
 const BG_ERROR = 'rgba(185,28,28,0.1)';
 const FIELD_TRANSITION = {
     duration: 160,
@@ -74,9 +73,7 @@ const Input = ({ prop, className = '', leading, trailing }: Props) => {
 
     // The error pair is shared. Neutral field states always come from the active
     // palette; `light` only asks for a filled field on an already-light card.
-    const borderColor = hasError
-        ? focused ? BORDER_ERROR_FOCUS : BORDER_ERROR
-        : focused ? colors.primary : colors.borderUi;
+    const borderColor = focused ? colors.inputFocusBorder : hasError ? BORDER_ERROR : colors.borderUi;
 
     const backgroundColor = hasError
         ? BG_ERROR

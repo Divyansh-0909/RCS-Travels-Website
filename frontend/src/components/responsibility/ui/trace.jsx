@@ -31,7 +31,7 @@ export function TraceCollapsibleTrigger({ className, children, ...props }) {
   return (
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
-      className={cn("group/trace flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg text-left text-sm leading-5 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", className)}
+      className={cn("group/trace flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg text-left text-sm leading-5 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", className)}
       {...props}
     >
       {children}

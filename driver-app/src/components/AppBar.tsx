@@ -137,10 +137,11 @@ import rideChrome from '../theme/rideChrome';
                                     className="relative z-10 flex-1 gap-0 items-center justify-center h-13 rounded-full"
                                 >
                                     <View className="w-[20px] h-[22px] items-center justify-center">
-                                        <item.Icon size={22} weight="regular" className="text-ink-muted" />
-                                        <View className={`absolute ${isSelected ? "opacity-100" : "opacity-0"}`}>
-                                            <item.Icon size={22} weight="fill" className="text-white" />
-                                        </View>
+                                        <item.Icon
+                                            size={22}
+                                            weight={isSelected ? "fill" : "regular"}
+                                            color={isSelected ? rideChrome.foreground : themeColors.dark.inkMuted}
+                                        />
                                     </View>
                                     <AppText className={`${isSelected ? "text-white" : "text-ink-muted" } text-xs font-semibold`}>
                                         {item.name}

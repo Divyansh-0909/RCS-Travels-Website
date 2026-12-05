@@ -12,14 +12,8 @@ import {
   type ReactNode,
 } from 'react';
 import { Modal, Pressable, View } from 'react-native';
-import {
-  BellIcon,
-  CameraIcon,
-  ImageIcon,
-  MapPinIcon,
-  XIcon,
-  type IconProps,
-} from 'phosphor-react-native';
+import { BellIcon, CameraIcon, ImageIcon, MapPinIcon, type IconProps } from 'phosphor-react-native';
+import { XIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { sheetSurfaceStyle } from './sheetSurfaceStyle';
 import { useTheme } from '../../theme/ThemeContext';

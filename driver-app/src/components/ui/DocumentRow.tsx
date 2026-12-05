@@ -12,16 +12,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import {
-  ArrowClockwiseIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  PlusIcon,
-  PlusCircleIcon,
-  ShieldCheckIcon,
-  WarningCircleIcon,
-  XCircleIcon,
-} from 'phosphor-react-native';
+import { CheckCircleIcon, PlusCircleIcon, XCircleIcon } from 'phosphor-react-native';
+import { ArrowClockwiseIcon, ClockIcon, PlusIcon, ShieldCheckIcon, WarningCircleIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';

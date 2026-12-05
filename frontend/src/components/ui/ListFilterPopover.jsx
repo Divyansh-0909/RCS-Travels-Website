@@ -37,21 +37,23 @@ function useOpensUpward() {
   return upward;
 }
 
-// shadcn "Date Picker with Range": an outline trigger showing the chosen range,
-// opening a Calendar in range mode. Values are YYYY-MM-DD strings ('' = unset).
-function DateRangeField({ id, from, to, onChange, placeholder = 'Pick a date range' }) {
+// Values are YYYY-MM-DD strings ('' = unset). A single date lets a list
+// keep either boundary optional while using the same calendar as a date range.
+function DateField({ id, from, to, onChange, range = false, placeholder = range ? 'Pick a date range' : 'Pick a date' }) {
   const upward = useOpensUpward();
-  const range = { from: toDate(from), to: toDate(to) };
-  const text = range.from
-    ? range.to ? `${format(range.from, 'd MMM yyyy')} – ${format(range.to, 'd MMM yyyy')}` : format(range.from, 'd MMM yyyy')
-    : null;
+  const start = toDate(from);
+  const end = toDate(to);
+  const startText = start && format(start, 'd MMM yyyy');
+  const text = startText && range && end ? `${startText} – ${format(end, 'd MMM yyyy')}` : startText;
   return <Popover>
     <PopoverTrigger id={id} data-slot="button" data-variant="outline" className={cn(buttonVariants({ variant: 'outline' }), 'responsibility-input-action case-filter-input list-filter-date w-full justify-start gap-2 text-left font-normal', !text && 'text-ink-muted')}>
       <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 truncate">{text ?? placeholder}</span>
     </PopoverTrigger>
     <PopoverContent side={upward ? 'top' : 'bottom'} align="start" className="list-filter-calendar w-auto gap-0 p-0">
-      <Calendar mode="range" numberOfMonths={1} defaultMonth={range.from ?? range.to} selected={range.from || range.to ? range : undefined} onSelect={next => onChange(toValue(next?.from), toValue(next?.to))} />
+      {range
+        ? <Calendar mode="range" numberOfMonths={1} defaultMonth={start ?? end} selected={start || end ? { from: start, to: end } : undefined} onSelect={next => onChange(toValue(next?.from), toValue(next?.to))} />
+        : <Calendar mode="single" defaultMonth={start} selected={start} onSelect={next => onChange(toValue(next))} />}
     </PopoverContent>
   </Popover>;
 }
@@ -61,8 +63,8 @@ function DateRangeField({ id, from, to, onChange, placeholder = 'Pick a date ran
  *
  * fields: one entry per control, in order.
  *   { key, label, type: 'select', options: [[value, label], ...] }   value ALL means "no filter"
- *   { key, label, type: 'text' | 'tel', placeholder }                 '' means "no filter"
- *   { key: [fromKey, toKey], label, type: 'date-range', placeholder }   shadcn range date picker
+ *   { key, label, type: 'text' | 'tel' | 'date', placeholder }         '' means "no filter"
+ *   { key: [fromKey, toKey], label, type: 'date-range', placeholder }   shared range picker
  * value: the applied values, keyed like `fields`. defaults: the cleared values.
  * onApply(next) runs for Apply (the draft) and Reset (the defaults).
  */
@@ -138,9 +140,12 @@ export default function ListFilterPopover({ title, description, fields, value, d
           if (field.type === 'date-range') {
             const [fromKey, toKey] = field.key;
             return <div key={id} className="grid gap-2"><Label htmlFor={id}>{field.label}</Label>
-              <DateRangeField id={id} from={draft[fromKey]} to={draft[toKey]} placeholder={field.placeholder} onChange={(from, to) => setDraft(previous => ({ ...previous, [fromKey]: from, [toKey]: to }))} />
+              <DateField id={id} from={draft[fromKey]} to={draft[toKey]} range placeholder={field.placeholder} onChange={(from, to) => setDraft(previous => ({ ...previous, [fromKey]: from, [toKey]: to }))} />
             </div>;
           }
+          if (field.type === 'date') return <div key={id} className="grid gap-2"><Label htmlFor={id}>{field.label}</Label>
+            <DateField id={id} from={draft[field.key]} placeholder={field.placeholder} onChange={next => set(field.key, next)} />
+          </div>;
           return <div key={id} className="grid gap-2"><Label htmlFor={id}>{field.label}</Label>
             <Input id={id} type={field.type} appearance="compact" inputMode={field.type === 'tel' ? 'numeric' : undefined} autoComplete="off" placeholder={field.placeholder} value={draft[field.key]} onChange={event => set(field.key, event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); onApply(draft); setOpen(false); } }} className="case-filter-input" />
           </div>;

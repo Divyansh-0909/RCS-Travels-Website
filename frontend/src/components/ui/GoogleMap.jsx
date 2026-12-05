@@ -1,7 +1,7 @@
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../../i18nCopy";
 import { useContext, useEffect, useRef, useState } from "react";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiAlertCircleOutline } from "@mdi/js";
 import googleLogo from "../../assets/google-logo.webp";
 import googleAttribution from "../../assets/google-ad.webp";

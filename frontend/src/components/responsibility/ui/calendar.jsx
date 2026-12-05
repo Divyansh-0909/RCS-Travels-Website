@@ -4,7 +4,7 @@
 // mapped to this project's palette: accent -> surface-muted, muted-foreground ->
 // ink-muted, primary-foreground -> on-primary, ring -> primary.
 import * as React from "react";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiChevronDown, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 import { DayPicker, getDefaultClassNames } from "react-day-picker";
 import { cn } from "@/components/responsibility/utils";
@@ -45,7 +45,7 @@ function Calendar({
         button_next: cn(buttonVariants({ variant: buttonVariant }), "size-(--cell-size) min-h-0 select-none p-0 aria-disabled:opacity-50", defaultClassNames.button_next),
         month_caption: cn("flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)", defaultClassNames.month_caption),
         dropdowns: cn("flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium", defaultClassNames.dropdowns),
-        dropdown_root: cn("relative rounded-md border border-border shadow-xs has-focus:border-primary", defaultClassNames.dropdown_root),
+        dropdown_root: cn("relative rounded-md border border-border shadow-xs has-focus:border-focus", defaultClassNames.dropdown_root),
         dropdown: cn("absolute inset-0 bg-surface-raised opacity-0", defaultClassNames.dropdown),
         caption_label: cn(
           "select-none font-medium",

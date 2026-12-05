@@ -2,7 +2,7 @@ import { useLanguage as useCopyLanguage } from "../../i18n";
 import { driverCopy as dc } from "../../lib/copy";
 import { Pressable, View } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { CaretRightIcon } from 'phosphor-react-native';
+import { CaretRightIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { clockParts, rupees, splitAddress, vehicleLabel } from '../../constants/booking';
 import {

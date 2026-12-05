@@ -18,7 +18,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { rupees, vehicleLabel } from '../../constants/booking';
 import {

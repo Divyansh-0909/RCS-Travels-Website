@@ -9,7 +9,7 @@ import Animated, {
     useSharedValue,
     withTiming,
 } from 'react-native-reanimated';
-import { CaretDownIcon, CheckIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CheckIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { RidesSummary } from '../../types/enums';
 import { rupees } from '../../constants/booking';

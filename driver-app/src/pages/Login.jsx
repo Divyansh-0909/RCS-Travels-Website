@@ -21,7 +21,6 @@ import { useTheme } from '../theme/ThemeContext';
 const ERROR_TEXT = "#E86A6A";   
 const BOX_BG = "#1D1D23";
 const BOX_BORDER_ERROR = "rgba(185,28,28,0.5)";
-const BOX_BORDER_ERROR_FOCUS = "rgba(185,28,28,0.8)";
 const BOX_BG_ERROR = "rgba(185,28,28,0.1)";
 const BOX_PASS = "#16A34A";
 const BOX_FAIL = "#DC2626";
@@ -381,12 +380,12 @@ const Login = () => {
     if (otpFieldError) {
       return {
         backgroundColor: BOX_BG_ERROR,
-        borderColor: focused ? BOX_BORDER_ERROR_FOCUS : BOX_BORDER_ERROR,
+        borderColor: focused ? colors.inputFocusBorder : BOX_BORDER_ERROR,
       };
     }
     return {
       backgroundColor: inputBackground,
-      borderColor: focused ? colors.primary : colors.borderUi,
+      borderColor: focused ? colors.inputFocusBorder : colors.borderUi,
     };
   };
 

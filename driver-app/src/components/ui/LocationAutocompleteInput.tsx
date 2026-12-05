@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { MapPinIcon } from 'phosphor-react-native';
+import { MapOffIcon } from './BrandIcons';
 import { useApi } from '../../hooks/useApi';
 import { driverCopy as dc } from '../../lib/copy';
 import { useTheme } from '../../theme/ThemeContext';
@@ -134,9 +135,7 @@ const LocationAutocompleteInput = ({ value, onChange, placeholder, error = false
               <ActivityIndicator size="small" color={colors.primary} />
               <AppText className="text-sm text-ink-muted">{dc("Finding locations...")}</AppText>
             </View>
-          ) : lookupError ? (
-            <AppText className="px-3.5 py-3 text-sm leading-5 text-ink-muted">{lookupError}</AppText>
-          ) : suggestions.length ? suggestions.map((suggestion, index) => (
+          ) : !lookupError && suggestions.length ? suggestions.map((suggestion, index) => (
             <Pressable
               key={suggestion.id}
               accessibilityRole="button"
@@ -165,7 +164,12 @@ const LocationAutocompleteInput = ({ value, onChange, placeholder, error = false
               </View>
             </Pressable>
           )) : (
-            <AppText className="px-3.5 py-3 text-sm text-ink-muted">{dc("No matching locations found.")}</AppText>
+            <View className="flex-row items-center gap-2.5 px-3.5 py-3">
+              <MapOffIcon size={17} color={colors.inkMuted} />
+              <AppText className="flex-1 text-sm leading-5 text-ink-muted">
+                {lookupError || dc("No matching locations found.")}
+              </AppText>
+            </View>
           )}
         </View>
       ) : null}

@@ -3,13 +3,8 @@ import { driverCopy as dc } from "../lib/copy";
 import { useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
-import {
-  ClockIcon,
-  ShieldCheckIcon,
-  UploadSimpleIcon,
-  WarningCircleIcon,
-  XCircleIcon,
-} from 'phosphor-react-native';
+import { UploadSimpleIcon, XCircleIcon } from 'phosphor-react-native';
+import { ClockIcon, ShieldCheckIcon, WarningCircleIcon } from '../components/ui/BrandIcons';
 import { useNavigate } from 'react-router-native';
 import { HomeGateSkeleton } from '../components/ui/LoadingSkeletons';
 import AppText from '../components/AppText';

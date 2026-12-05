@@ -1,3 +1,4 @@
+import { Icon } from '@/components/icons/Icon.jsx';
 import { VEHICLE_CLASSES } from '../../constants/vehicles';
 import { useWebsiteCopy } from '../../hooks/useWebsiteCopy';
 
@@ -7,16 +8,6 @@ export const bookingSteps = [
     { title: 'Confirm your booking.', description: 'Review your trip before booking. Scheduled rides need a 10% advance. Ride Now has no upfront payment.', screen: 'Review & confirm' },
     { title: 'Meet your driver and enjoy your ride.', description: 'Driver and car details appear after assignment. Track the pickup when available, share your OTP at pickup, and pay by cash or UPI where available.', screen: 'Your ride' },
 ];
-
-function LineIcon({ type }) {
-    const paths = {
-        calendar: 'M5 4V1M15 4V1M2 8H18M4 3H16Q18 3 18 5V17Q18 19 16 19H4Q2 19 2 17V5Q2 3 4 3ZM6 12H9M6 15H12',
-        arrow: 'M3 10H17M11 4L17 10L11 16',
-        call: 'M5 2L8 6L6 9Q8 13 12 15L15 13L19 16Q18 21 14 19Q3 16 1 6Q0 3 5 2Z',
-        chat: 'M4 3H16Q19 3 19 6V13Q19 16 16 16H9L4 20V16Q1 16 1 13V6Q1 3 4 3Z',
-    };
-    return <svg viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d={paths[type]} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
 
 const Obscured = ({ width = '72%' }) => <span className="booking-demo-obscured" style={{ width }} />;
 
@@ -37,12 +28,12 @@ function TripFields({ compact = false }) {
     return <div className={`booking-demo-fields ${compact ? 'is-compact' : ''}`}>
         <div><i className="pickup-dot" /><span><small>{tr('Pickup')}</small><Obscured width="80%" /></span></div>
         <div><i className="destination-dot" /><span><small>{tr('Destination')}</small><Obscured width="94%" /></span></div>
-        {!compact && <div><LineIcon type="calendar" /><span><small>{tr('When')}</small><Obscured width="86%" /></span></div>}
+        {!compact && <div><Icon name="calendar" /><span><small>{tr('When')}</small><Obscured width="86%" /></span></div>}
     </div>;
 }
 
 function Action({ children }) {
-    return <div className="booking-demo-action">{children}<LineIcon type="arrow" /></div>;
+    return <div className="booking-demo-action">{children}<Icon name="arrow-right" /></div>;
 }
 
 // Read-only illustrations of real booking states. Bars stand in for addresses,
@@ -50,9 +41,9 @@ function Action({ children }) {
 export default function BookingPhoneUI({ step = 0 }) {
     const tr = useWebsiteCopy();
     return <div className="booking-demo-ui" aria-hidden="true" data-demo-step={step + 1}>
-        <header className="booking-demo-header"><h4>{tr(bookingSteps[step].screen)}</h4><span>×</span></header>
+        <header className="booking-demo-header"><h4>{tr(bookingSteps[step].screen)}</h4><Icon name="cross" size={20} /></header>
         {step === 0 && <>
-            <div className="booking-demo-timing"><span>{tr('One way')}</span><span>{tr('Later')}⌄</span></div>
+            <div className="booking-demo-timing"><span>{tr('One way')}</span><span className="inline-flex items-center gap-1">{tr('Later')}<Icon name="down" size={12} /></span></div>
             <TripFields />
             <RouteMap />
             <Action>{tr('Continue')}</Action>
@@ -62,7 +53,7 @@ export default function BookingPhoneUI({ step = 0 }) {
             <div className="booking-demo-vehicles">{['hatchback', 'sedan', 'suv'].map(key => <div key={key} className={key === 'sedan' ? 'is-selected' : ''}>
                 <img src={VEHICLE_CLASSES[key].image} alt="" />
                 <span className="booking-demo-car-copy"><b>{VEHICLE_CLASSES[key].label}</b><small>{tr('{{value0}} seats', { value0: VEHICLE_CLASSES[key].seats })}</small></span>
-                <span className="booking-demo-car-price"><span className="booking-demo-selected" aria-hidden="true">{key === 'sedan' ? '✓' : '›'}</span><span>₹ <Obscured width="24px" /></span></span>
+                <span className="booking-demo-car-price"><span className="booking-demo-selected" aria-hidden="true"><Icon name={key === 'sedan' ? 'check' : 'right'} size={14} /></span><span>₹ <Obscured width="24px" /></span></span>
             </div>)}</div>
             <Action>{tr('Continue')}</Action>
         </>}
@@ -71,13 +62,13 @@ export default function BookingPhoneUI({ step = 0 }) {
             <TripFields compact />
             <div className="booking-demo-summary"><span>{tr('When')}</span><span>{tr('Later')}</span></div>
             <div className="booking-demo-summary"><span>{tr('Trip fare')}</span><span>₹ <Obscured width="35px" /></span></div>
-            <div className="booking-demo-note"><span className="booking-demo-info">i</span><span>{tr('Scheduled ride')}<b>{tr('10% advance')}</b></span></div>
+            <div className="booking-demo-note"><span className="booking-demo-info"><Icon name="info" size={16} /></span><span>{tr('Scheduled ride')}<b>{tr('10% advance')}</b></span></div>
             <Action>{tr('Confirm booking')}</Action>
         </>}
         {step === 3 && <>
             <RouteMap driver />
             <div className="booking-demo-driver"><div className="booking-demo-avatar" aria-hidden="true"><span /></div><span><b>{tr('Your driver')}</b><Obscured width="90%" /><Obscured width="67%" /></span></div>
-            <div className="booking-demo-contact"><span><LineIcon type="call" />{tr('Call')}</span><span><LineIcon type="chat" />{tr('Chat')}</span></div>
+            <div className="booking-demo-contact"><span><Icon name="phone" />{tr('Call')}</span><span><Icon name="chat" />{tr('Chat')}</span></div>
             <div className="booking-demo-otp"><span>{tr('Share OTP at pickup')}</span><b>• • • •</b></div>
         </>}
     </div>;

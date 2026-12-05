@@ -87,7 +87,7 @@ export default function BookingStory({ fixedProgress = null, animate = true }) {
                     <div className="booking-story-copy">
                         <h3>{tr(item.title)}</h3>
                         <p className="booking-story-description">{tr(item.description)}</p>
-                        {index === 3 && <Link className="booking-story-book bg-primary text-on-primary rounded-xl px-6 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" to="/book">{tr('Book a ride')} <span aria-hidden="true">↗</span></Link>}
+                        {index === 3 && <Link className="booking-story-book bg-primary text-on-primary rounded-xl px-6 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus" to="/book">{tr('Book a ride')} <span aria-hidden="true">↗</span></Link>}
                     </div>
                     <div className="booking-story-inline-art"><BookingStepIllustration step={index} animate={false} /></div>
                 </li>)}</ol>

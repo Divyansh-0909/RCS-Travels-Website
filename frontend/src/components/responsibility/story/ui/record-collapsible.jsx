@@ -30,7 +30,7 @@ export function TraceCollapsible({ className, ...props }) {
 export function TraceCollapsibleTrigger({ className, children, ...props }) {
   const animate = useContext(RecordDisclosureContext);
   if (!animate) return <LegacyTrace.TraceCollapsibleTrigger className={className} {...props}>{children}</LegacyTrace.TraceCollapsibleTrigger>;
-  return <Primitive.Trigger data-slot="trace-collapsible-trigger" className={cn('group/trace flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg text-left text-sm leading-5 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary', className)} {...props}>{children}<ChevronRight aria-hidden="true" className="record-expand-chevron ml-auto size-4 shrink-0 text-ink-muted group-aria-expanded/trace:rotate-90" /></Primitive.Trigger>;
+  return <Primitive.Trigger data-slot="trace-collapsible-trigger" className={cn('group/trace flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg text-left text-sm leading-5 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus', className)} {...props}>{children}<ChevronRight aria-hidden="true" className="record-expand-chevron ml-auto size-4 shrink-0 text-ink-muted group-aria-expanded/trace:rotate-90" /></Primitive.Trigger>;
 }
 export function TraceCollapsibleContent({ className, children, keepMounted = false, ...props }) {
   const animate = useContext(RecordDisclosureContext);

@@ -1,5 +1,5 @@
 import { websiteCopy as dc } from "../../i18nCopy";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiContentCopy } from "@mdi/js";
 import { labelOf } from "../../constants/vehicles";
 

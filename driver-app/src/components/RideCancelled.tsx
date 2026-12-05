@@ -2,7 +2,7 @@ import { useLanguage as useCopyLanguage } from "../i18n";
 import { driverCopy as dc } from "../lib/copy";
 import { Pressable, View } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from './ui/BrandIcons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import AppText from './AppText';
 import { useNoticeTop } from './AppBarVisibility';

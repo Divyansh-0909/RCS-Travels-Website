@@ -1,4 +1,4 @@
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiMagnify } from "@mdi/js";
 import Button from "./Button";
 import { toneOf, alignOf, SecondaryButton } from "./stateChrome";

@@ -1,7 +1,7 @@
 import { driverCopy as dc } from "../../lib/copy";
 import { Pressable, View } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { WarningIcon } from 'phosphor-react-native';
+import { WarningIcon } from './BrandIcons';
 import AppText from '../AppText';
 import Button from './Button';
 import { INK_TEXT, MUTED } from './rideUi';

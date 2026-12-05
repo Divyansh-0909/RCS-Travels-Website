@@ -83,7 +83,7 @@
     --on-strong: #000000;
     --input-background: #E8E8EC;
     --input-border: #C8C8C8;
-    --input-focus-border: #3067FD;
+    --input-focus-border: #000000;
     --input-disabled-background: #E8E8EC;
     --input-disabled-border: #CDCDD4;
     --primary: #3067FD;
@@ -116,7 +116,7 @@
     --on-strong: #FFFFFF;
     --input-background: #161616;
     --input-border: #454545;
-    --input-focus-border: #243AFB;
+    --input-focus-border: #FFFFFF;
     --input-disabled-background: #1D1D23;
     --input-disabled-border: #2B2B2B;
     --primary: #243AFB;

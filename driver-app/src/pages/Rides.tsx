@@ -10,7 +10,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 import { cssInterop } from 'nativewind';
-import { MagnifyingGlassIcon, XIcon } from 'phosphor-react-native';
+import { MagnifyingGlassIcon, XIcon } from '../components/ui/BrandIcons';
 import { useLocation, useNavigate } from 'react-router-native';
 import AppText from '../components/AppText';
 import { useHideAppBarOnScroll } from '../components/AppBarVisibility';

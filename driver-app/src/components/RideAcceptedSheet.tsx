@@ -3,7 +3,7 @@ import { driverCopy as dc } from "../lib/copy";
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { PhoneIcon, XIcon } from 'phosphor-react-native';
+import { PhoneIcon, XIcon } from './ui/BrandIcons';
 import Animated, { FadeIn, SlideInUp } from 'react-native-reanimated';
 import AppText from './AppText';
 import { useNoticeTop } from './AppBarVisibility';

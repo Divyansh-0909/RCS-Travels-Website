@@ -1,0 +1,67 @@
+/* The Admin Dashboard's chrome is shared by controls and overlays across the website. */
+:root {
+  --control-overlay-shadow: 0 16px 48px 4px rgb(0 0 0 / .52), 0 2px 6px 0 rgb(0 0 0 / .44);
+  --control-overlay-border: var(--border);
+  --control-choice-hover: var(--surface-muted);
+}
+
+:root[data-theme="light"] {
+  --control-overlay-shadow: 0 16px 48px 4px rgb(0 0 0 / .14), 0 2px 6px 0 rgb(0 0 0 / .16);
+}
+
+:root[data-theme="legacy"] {
+  --control-overlay-border: var(--input-border);
+  --control-choice-hover: color-mix(in srgb, var(--foreground) 8%, var(--background-muted));
+}
+
+@layer components {
+  .control-popover, .control-dialog-surface {
+    border: 1px solid var(--control-overlay-border);
+    background-color: var(--canvas);
+    color: var(--text);
+    box-shadow: var(--control-overlay-shadow);
+  }
+
+  .control-popover { border-radius: .5rem; }
+  .control-dialog-surface { border-radius: 1rem; }
+  .control-button-frame, .control-field { border-radius: .75rem; }
+  .control-dialog-sheet {
+    border-top: 1px solid var(--control-overlay-border);
+    background-color: var(--frame-tray, var(--background-muted));
+    box-shadow: var(--control-overlay-shadow);
+  }
+
+  .control-dialog-backdrop {
+    background-color: rgb(0 0 0 / .1);
+    backdrop-filter: blur(4px);
+  }
+
+  .control-button-input {
+    border: 1px solid var(--input-border);
+    background-color: var(--btn-bg, var(--input-background));
+  }
+
+  .control-button-input:focus-within,
+  .control-button-input:has([aria-expanded="true"]) {
+    border-color: var(--input-focus-border);
+  }
+
+  @supports (corner-shape: squircle) {
+    .control-popover { border-radius: 1.25rem; }
+    .control-dialog-surface { border-radius: 2.5rem; }
+    .control-button-frame, .control-field { border-radius: 1.125rem; }
+    :is(.control-popover, .control-dialog-surface, .control-dialog-sheet, .control-button-frame, .control-field) { corner-shape: squircle; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .control-button-input:not(:has(:disabled)):hover {
+      background-color: var(--control-choice-hover);
+    }
+  }
+}
+
+@media (1024px <= width < 1600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-input-mode="pointer"] .control-search-expand {
+    transition: inline-size var(--duration-feedback) var(--ease-feedback);
+  }
+}

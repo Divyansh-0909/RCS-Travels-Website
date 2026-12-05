@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
-import { CaretDownIcon, CheckIcon } from "phosphor-react-native";
+import { CaretDownIcon, CheckIcon } from '../components/ui/BrandIcons';
 import { useNavigate, useLocation } from "react-router-native";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
@@ -30,7 +30,6 @@ const ERROR_TEXT = "#E86A6A";
 const BOX_BG = "#1D1D23";
 const BOX_BORDER = "rgba(255,255,255,0.3)";
 const BOX_BORDER_ERROR = "rgba(185,28,28,0.5)";
-const BOX_BORDER_ERROR_FOCUS = "rgba(185,28,28,0.8)";
 const BOX_BG_ERROR = "rgba(185,28,28,0.1)";
 const BOX_PASS = "#15803D";
 const BOX_FAIL = "#DC2626";
@@ -657,12 +656,12 @@ const Signup = () => {
         if (otpFieldError) {
             return {
                 backgroundColor: BOX_BG_ERROR,
-                borderColor: focused ? BOX_BORDER_ERROR_FOCUS : BOX_BORDER_ERROR,
+                borderColor: focused ? colors.inputFocusBorder : BOX_BORDER_ERROR,
             };
         }
         return {
             backgroundColor: inputBackground,
-            borderColor: focused ? colors.primary : colors.borderUi,
+            borderColor: focused ? colors.inputFocusBorder : colors.borderUi,
         };
     };
 

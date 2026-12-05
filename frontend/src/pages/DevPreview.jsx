@@ -177,7 +177,7 @@ const LoadingPreview = () => {
                 <button
                     type="button"
                     onClick={() => setRun((n) => n + 1)}
-                    className="rounded-full bg-ink px-5 py-2 text-[var(--canvas)] transition-opacity duration-200 hover:opacity-80 active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="rounded-full bg-ink px-5 py-2 text-[var(--canvas)] transition-opacity duration-200 hover:opacity-80 active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                     Replay loading
                 </button>

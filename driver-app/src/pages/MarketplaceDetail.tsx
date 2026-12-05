@@ -1,10 +1,7 @@
 import { useLanguage as useCopyLanguage } from "../i18n";
 import { driverCopy as dc } from "../lib/copy";
 import { Alert, ScrollView, View } from 'react-native';
-import {
-    LockKeyIcon,
-    PencilSimpleIcon,
-} from 'phosphor-react-native';
+import { LockKeyIcon, PencilSimpleIcon } from '../components/ui/BrandIcons';
 import { useLocation, useNavigate, useParams } from 'react-router-native';
 import AppText from '../components/AppText';
 import {

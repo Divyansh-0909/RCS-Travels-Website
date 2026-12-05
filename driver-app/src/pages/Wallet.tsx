@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { ClockCounterClockwiseIcon, LockKeyIcon, WalletIcon } from 'phosphor-react-native';
+import { WalletIcon } from 'phosphor-react-native';
+import { ClockCounterClockwiseIcon, LockKeyIcon } from '../components/ui/BrandIcons';
 import AppText from '../components/AppText';
 import AccountDetailScreen, { ACCOUNT_MUTED, AccountSectionLabel } from '../components/ui/AccountDetailScreen';
 import Button from '../components/ui/Button';

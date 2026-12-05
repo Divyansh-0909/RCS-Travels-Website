@@ -1,5 +1,5 @@
 import { driverCopy as dc } from "../lib/copy";
-import { FileTextIcon, ShieldCheckIcon } from 'phosphor-react-native';
+import { FileTextIcon, ShieldCheckIcon } from '../components/ui/BrandIcons';
 import AccountRow from '../components/ui/AccountRow';
 import AccountDetailScreen, {
   AccountList,

@@ -1,5 +1,5 @@
 import { View, type ViewStyle } from 'react-native';
-import { WarningCircleIcon } from 'phosphor-react-native';
+import { WarningCircleIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { useTheme } from '../../theme/ThemeContext';
 

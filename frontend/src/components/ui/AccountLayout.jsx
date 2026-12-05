@@ -2,11 +2,9 @@ import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../../i18nCopy";
 import { useState, useEffect, useLayoutEffect, useRef, useId } from 'react';
 import { useLocation } from 'react-router-dom';
-import { createPortal } from 'react-dom';
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiClose, mdiHome, mdiMenu } from '@mdi/js';
 import { useViewNavigate } from "../../hooks/useViewNavigate";
-import { useExitAnim } from "../../hooks/useExitAnim";
 import { useInputMode } from "../../hooks/useInputMode";
 import { animateStageElement } from "../../lib/motion";
 import BrandWordmark from './BrandWordmark';
@@ -16,40 +14,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbS
 import { Button as ReviewButton, buttonVariants } from '../responsibility/ui/button';
 import './account-pane.css';
 
-// Every panel these pages float over their content gets the same dim behind it
-// as Outstation's booking panel: the page recedes instead of competing with the
-// panel for attention, and there is somewhere obvious to click to get out.
-// Pages own their panels, so they raise this by passing `panelOpen`.
-//
-// Portalled to <body> for the same reason Outstation's is — it can't be clipped
-// or re-anchored by whatever the page wraps its content in. z-150 sits under the
-// panels themselves (z-200) and over the page's own fixed chrome.
-const PanelBackdrop = ({ open, onClose }) => {
-    useCopyLanguage();
-    // 300ms = the length of animate-datetime-out, the exit every panel over
-    // these pages uses. The fade itself is shorter and holds at 0 for the rest,
-    // so the dim is gone before the panel it sits behind has finished leaving.
-    const { mounted, closing } = useExitAnim(open, 300);
-
-    useEffect(() => {
-        if (!open || !onClose) return;
-        const onKey = (e) => { if (e.key === "Escape") onClose(); };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [open, onClose]);
-
-    if (!mounted) return null;
-
-    return createPortal(
-        <div
-            onClick={onClose}
-            className={`fixed inset-0 z-150 cursor-pointer bg-black/60 ${closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
-        />,
-        document.body,
-    );
-};
-
-const AccountLayout = ({ items, selected, onSelect, title, children, headerActions = null, startOnContent = false, panelOpen = false, onPanelClose }) => {
+const AccountLayout = ({ items, selected, onSelect, title, children, headerActions = null, startOnContent = false }) => {
     useCopyLanguage();
     const navigate = useViewNavigate();
     // On phones the section list and the content take turns on the full screen;
@@ -119,8 +84,8 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                         onClick={() => { onSelect(i); setMenuOpen(false); }}
                         data-active={selected === i || undefined}
                         className={inPanel
-                            ? "group flex w-full cursor-pointer select-none items-center justify-start rounded-lg px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
-                            : `flex w-full cursor-pointer select-none items-center justify-start rounded-md px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
+                            ? "group flex w-full cursor-pointer select-none items-center justify-start rounded-lg px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
+                            : `flex w-full cursor-pointer select-none items-center justify-start rounded-md px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
                     >
                         <h4 className={`break-words font-semibold leading-snug ${inPanel
                             ? "text-lg opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
@@ -132,22 +97,21 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     );
 
     return (
-        <div className={`flex h-[100dvh] w-[100vw] max-w-full overflow-hidden ${isSignedIn ? "bg-canvas md:bg-surface-muted" : "bg-canvas"}`}>
+        <div className={`account-layout flex h-[100dvh] w-[100vw] max-w-full overflow-hidden ${isSignedIn ? "bg-canvas md:bg-surface-muted" : "bg-canvas"}`}>
         <AppRail />
         {/* sm+: section sidebar sits on canvas with left squircle corners meeting AppRail
             on tablet/laptop (md+) and a right divider separating it from the main content. */}
         <aside className={`account-sidebar hidden sm:flex h-[100dvh] w-57 shrink-0 flex-col overflow-y-auto border-r border-border bg-canvas px-3 text-ink ${isSignedIn ? RAIL_PANEL_CORNERS : ""}`}>
-            <div className="flex min-h-[90px] shrink-0 flex-wrap items-center gap-x-3 px-4">
+            <div className="account-sidebar__header flex shrink-0 flex-wrap items-center gap-x-3 px-4">
                 {!isSignedIn && <BrandWordmark as="h3" onClick={() => navigate('/')} className="cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />}
                 {title && <>
                     {!isSignedIn && <span className="text-ink-muted/50 text-xl font-light select-none">/</span>}
                     <h3 className="whitespace-nowrap text-ink-muted text-xl">{title}</h3>
                 </>}
             </div>
-            <div className="pt-2 pb-6">{sectionList(true)}</div>
+            <div className="pt-4 pb-6">{sectionList(true)}</div>
         </aside>
         <div className="account-vt-stage account-pane">
-            <PanelBackdrop open={panelOpen} onClose={onPanelClose} />
             <div className="account-pane__inner">
                 <header className="account-pane__top">
                     {title && (

@@ -17,7 +17,7 @@ import { useViewNavigate } from "../hooks/useViewNavigate";
 import PriceIllustration from "../components/illustrations/RadarScanIllustration";
 import SafetyIllustration from "../components/illustrations/DriverEnRouteIllustration";
 import WhatsAppIllustration from "../components/illustrations/WhatsAppIllustration";
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiKeyboardBackspace, mdiAccount } from '@mdi/js';
 import ErrorPanel from "../components/ui/ErrorPanel";
 import BackgroundPanel from "../components/ui/BackgroundPanel";
@@ -1673,6 +1673,7 @@ const VehicleSelect = () => {
                                 sm:contents drops this element on desktop, where the
                                 side panel is short enough not to need it. */}
                             <div
+                                data-page-scroll="booking-vehicles"
                                 data-sheet-scroll
                                 className="w-full min-h-0 flex-1 flex flex-col items-center overscroll-contain sm:contents"
                             >

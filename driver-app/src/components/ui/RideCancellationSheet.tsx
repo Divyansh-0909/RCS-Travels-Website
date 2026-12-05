@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from './BrandIcons';
 import { useLanguage as useCopyLanguage } from '../../i18n';
 import { useBottomSheetMotion } from '../../hooks/useBottomSheetMotion';
 import { driverCopy as dc } from '../../lib/copy';

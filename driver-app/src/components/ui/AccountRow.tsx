@@ -2,11 +2,8 @@ import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { cssInterop } from 'nativewind';
-import {
-  ArrowSquareOutIcon,
-  CaretRightIcon,
-  type Icon as PhosphorIcon,
-} from 'phosphor-react-native';
+import { type Icon as PhosphorIcon } from 'phosphor-react-native';
+import { ArrowSquareOutIcon, CaretRightIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { useTheme } from '../../theme/ThemeContext';
 

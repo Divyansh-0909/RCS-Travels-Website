@@ -47,7 +47,7 @@
 }
 
 :root[data-theme="dark"] :is(.responsibility-page, .responsibility-layer)
-  :is(button:not(.responsibility-review-choice):not(.responsibility-input-action):not([role^="menuitem"], .review-check-row, .review-step-quarter), [data-slot="badge"], [data-slot="alert"]) {
+  :is(button:not(.responsibility-review-choice):not(.responsibility-input-action):not(.control-button):not([role^="menuitem"], .review-check-row, .review-step-quarter), [data-slot="badge"], [data-slot="alert"]) {
   background-color: var(--color-near-black);
 }
 

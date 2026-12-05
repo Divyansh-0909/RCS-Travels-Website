@@ -1,8 +1,69 @@
-/* Site-wide custom scrollbar drawn by lib/customScrollbars.js.
+/* Page-scroll scrollbar drawn by lib/customScrollbars.js. Panels keep the
+   themed native scrollbar from index.css.
    Frame: primary foreground (--ink). Groove: secondary background
    (--surface-muted), drawn at 35% over the frame so the handle stays visible in
-   both themes. Handle: main background (--canvas). Squircle corners where
-   supported, round corners elsewhere. */
+   both themes; a thin strip that the wider handle rides on. Handle: main
+   background (--canvas). Frame and handle ends use the largest radius their
+   width allows. A shallow superellipse keeps the ends close to semicircles. */
+:root {
+    /* 32px frame + 10px edge inset + 6px clear of content. */
+    --rcs-scrollbar-gutter: 48px;
+}
+
+.responsibility-page > .template-page {
+    padding-right: var(--rcs-scrollbar-gutter);
+}
+
+/* App-layout page panes scroll in place of the document, so their native bar
+   is hidden too (selectors match PAGE_SCROLLERS in customScrollbars.js). A pane
+   that is not the current page scroller gets data-rcs-native and its native
+   bar back. */
+:is([data-page-scroll], .account-pane__section-menu, .account-pane__body, .account-pane__body > :is(ul, .account-pane__fill)):not([data-rcs-native]) {
+    scrollbar-width: none;
+}
+
+:is([data-page-scroll], .account-pane__section-menu, .account-pane__body, .account-pane__body > :is(ul, .account-pane__fill)):not([data-rcs-native])::-webkit-scrollbar {
+    display: none;
+}
+
+/* Reserve space inside the marketing rails so section backgrounds stay full bleed. */
+#smooth-content {
+    --marketing-rail-inset: 9vw;
+    overflow-x: clip;
+}
+
+@media (768px <= width < 1280px) {
+    #smooth-content { --marketing-rail-inset: 5vw; }
+}
+
+@media (width >= 1280px) {
+    #smooth-content { --marketing-rail-inset: 13vw; }
+}
+
+#smooth-content :is(.outstation-rail, #about > div > div, #why-us > div > div, footer > div),
+#smooth-content > [data-bar-tone="light"]:not([id]) > div > ul {
+    padding-right: max(0px, calc(var(--rcs-scrollbar-gutter) - var(--marketing-rail-inset)));
+}
+
+#smooth-content .booking-story { padding-right: var(--rcs-scrollbar-gutter); }
+
+#smooth-content .hero-copy {
+    padding-right: max(20px, calc(var(--rcs-scrollbar-gutter) - max(0px, (100vw - 620px) / 2)));
+}
+
+#smooth-content .hero-destination { max-width: 100%; }
+
+@media (width < 640px) {
+    [data-page-scroll="booking-form"] {
+        /* The booking column already ends 7vw inside the window. */
+        padding-right: max(4px, calc(var(--rcs-scrollbar-gutter) - 7vw));
+    }
+
+    [data-page-scroll="booking-vehicles"] {
+        padding-right: var(--rcs-scrollbar-gutter);
+    }
+}
+
 .rcs-scrollbar {
     position: fixed;
     top: 0;
@@ -11,40 +72,56 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 28px;
-    border-radius: 14px;
+    border-radius: 999px;
     background: var(--ink);
     touch-action: none;
+    pointer-events: auto;
     user-select: none;
     -webkit-user-select: none;
     cursor: default;
     transition: opacity 180ms ease-out;
 }
 
+/* Page chrome stays below the navbar and modal layers. */
+.rcs-scrollbar[data-viewport] { z-index: 90; }
+
 .rcs-scrollbar__track {
     position: relative;
-    width: 8px;
-    border-radius: 4px;
+    width: 4px;
+    border-radius: 999px;
     background: color-mix(in srgb, var(--surface-muted) 35%, transparent);
 }
 
 .rcs-scrollbar__thumb {
     position: absolute;
     top: 0;
-    left: 1px;
+    left: -1px;
     width: 6px;
-    border-radius: 3px;
+    border-radius: 999px;
     background: var(--canvas);
     cursor: grab;
     touch-action: none;
 }
 
+/* The marketing palette pairs a dark canvas token with dark ink. */
+html[data-theme="legacy"] .rcs-scrollbar__thumb {
+    background: var(--foreground);
+}
+
 .rcs-scrollbar[data-dragging="true"] .rcs-scrollbar__thumb { cursor: grabbing; }
 
-@supports (corner-shape: squircle) {
-    .rcs-scrollbar { border-radius: 24px; corner-shape: squircle; }
-    .rcs-scrollbar__track { border-radius: 8px; corner-shape: squircle; }
-    .rcs-scrollbar__thumb { border-radius: 6px; corner-shape: squircle; }
+@supports (corner-shape: superellipse(1.3)) {
+    .rcs-scrollbar,
+    .rcs-scrollbar__track,
+    .rcs-scrollbar__thumb { corner-shape: superellipse(1.3); }
+}
+
+html:has(> body[data-native-scrollbar]) {
+    scrollbar-width: auto;
+}
+
+html:has(> body[data-native-scrollbar])::-webkit-scrollbar {
+    display: block;
 }
 
 .rcs-scrollbar[data-hidden="true"] { display: none; }

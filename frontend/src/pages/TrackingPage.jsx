@@ -1,3 +1,4 @@
+import { Icon as BrandIcon } from '@/components/icons/Icon.jsx';
 import IconButton from "../components/ui/IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
@@ -18,9 +19,8 @@ import { useViewNavigate } from "../hooks/useViewNavigate";
 import PriceIllustration from "../components/illustrations/RadarScanIllustration";
 import SafetyIllustration from "../components/illustrations/DriverEnRouteIllustration";
 import WhatsAppIllustration from "../components/illustrations/WhatsAppIllustration";
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiAccountOutline, mdiClose, mdiKeyboardBackspace, mdiMapMarkerRadius, mdiPhone, mdiShareVariant } from '@mdi/js';
-import waLogo from '../assets/whatsapp-logo.webp';
 import { openSupportWhatsApp } from "../constants/support";
 import ErrorPanel from "../components/ui/ErrorPanel";
 import EmptyState from "../components/ui/EmptyState";
@@ -658,7 +658,7 @@ const TrackingPage = () => {
             <button
                 type="button"
                 onClick={() => openSupportWhatsApp(`Hi, the driver assigned to my booking${bookingId ? ` (ID: ${bookingId})` : ""} is asking for extra money over the fixed fare of ₹${fare}.`)}
-                className="rounded-sm underline underline-offset-2 text-[var(--text)] cursor-pointer transition-opacity duration-300 hover:opacity-70 active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="rounded-sm underline underline-offset-2 text-[var(--text)] cursor-pointer transition-opacity duration-300 hover:opacity-70 active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 {tr("Contact support")}
             </button>
@@ -1087,9 +1087,10 @@ const TrackingPage = () => {
                         type="button"
                         aria-label={dc("Dismiss driver cancellation notice")}
                         onClick={dismissDriverCancellation}
-                        className={`${driverCancellationOpen ? "opacity-100" : "opacity-0"} absolute inset-0 h-full w-full cursor-default bg-black/50 transition-opacity duration-300 motion-reduce:transition-none`}
+                        className={`${driverCancellationOpen ? "opacity-100" : "opacity-0"} control-dialog-backdrop absolute inset-0 h-full w-full cursor-default transition-opacity duration-300 motion-reduce:transition-none`}
                     />
                     <BackgroundPanel
+                        dialog
                         show={driverCancellationOpen}
                         duration={420}
                         className="z-1 gap-2 py-6 text-center flex flex-col justify-center items-center"
@@ -1123,12 +1124,13 @@ const TrackingPage = () => {
                         type="button"
                         aria-label={dc("Keep waiting")}
                         onClick={dismissDriverDelay}
-                        className={`${driverDelayOpen ? "opacity-100" : "opacity-0"} absolute inset-0 h-full w-full cursor-default bg-black/50 transition-opacity duration-300 motion-reduce:transition-none`}
+                        className={`${driverDelayOpen ? "opacity-100" : "opacity-0"} control-dialog-backdrop absolute inset-0 h-full w-full cursor-default transition-opacity duration-300 motion-reduce:transition-none`}
                     />
                     <BackgroundPanel
                         sheet
                         dismissible
                         onDismiss={dismissDriverDelay}
+                        dialog
                         show={driverDelayOpen}
                         duration={420}
                         className="z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
@@ -1159,12 +1161,13 @@ const TrackingPage = () => {
                     type="button"
                     aria-label={dc("Go back")}
                     onClick={() => !reassignmentBusy && setReassignmentConfirmOpen(false)}
-                    className={`${reassignmentConfirmOpen ? "opacity-100" : "opacity-0"} absolute inset-0 h-full w-full cursor-default bg-black/50 transition-opacity duration-300 motion-reduce:transition-none`}
+                    className={`${reassignmentConfirmOpen ? "opacity-100" : "opacity-0"} control-dialog-backdrop absolute inset-0 h-full w-full cursor-default transition-opacity duration-300 motion-reduce:transition-none`}
                 />
                 <BackgroundPanel
                     sheet
                     dismissible={!reassignmentBusy}
                     onDismiss={() => !reassignmentBusy && setReassignmentConfirmOpen(false)}
+                    dialog
                     show={reassignmentConfirmOpen}
                     duration={420}
                     className="z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
@@ -1227,7 +1230,7 @@ const TrackingPage = () => {
                                         prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)", border: false }}
                                     >
                                         <span className="flex items-center justify-center gap-2 text-base">
-                                            <img src={waLogo} alt="WhatsApp" className="w-6 h-6" />{dc("Talk to Support")}</span>
+                                            <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" className="w-6 h-6" />{dc("Talk to Support")}</span>
                                     </Button>
                                 </div>
                             </div>
@@ -1326,7 +1329,7 @@ const TrackingPage = () => {
                                     prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)", border: false }}
                                 >
                                     <span className="flex items-center justify-center gap-2 text-base">
-                                        <img src={waLogo} alt="WhatsApp" className="w-6 h-6" />{dc("Talk to Support")}</span>
+                                        <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" className="w-6 h-6" />{dc("Talk to Support")}</span>
                                 </Button>
                                 {/* Shown for the whole of `assigned` and merely
                                     disabled until the phone number lands, so the
@@ -1558,7 +1561,7 @@ const TrackingPage = () => {
                                             className="flex-1"
                                         >
                                             <span className="flex items-center justify-center gap-2 text-base">
-                                                <img src={waLogo} alt="WhatsApp" className="w-6 h-6" />{dc("Message")}</span>
+                                                <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" className="w-6 h-6" />{dc("Message")}</span>
                                         </Button>
                                         <Button
                                             onClick={callDriver}
@@ -1585,12 +1588,13 @@ const TrackingPage = () => {
                 <>
                     <div
                         onClick={() => setShareSheetOpen(false)}
-                        className={`absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] ${shareSheetClosing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
+                        className={`control-dialog-backdrop absolute inset-0 z-40 ${shareSheetClosing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
                     />
                     <BackgroundPanel
                         sheet
                         dismissible
                         onDismiss={() => setShareSheetOpen(false)}
+                        dialog
                         show={shareSheetOpen}
                         duration={420}
                         contentKey={`${!!driver}-${shareBusy}`}

@@ -601,13 +601,13 @@ const EditFares = () => {
                         type="button"
                         onClick={startDraw}
                         disabled={loading || !!loadError}
-                        className=" rounded-xl border border-border bg-surface font-semibold text-ink cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        className=" rounded-xl border border-border bg-surface font-semibold text-ink cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >{dc("Naya area")}</ActionControl>
                     <ActionControl
                         type="button"
                         onClick={openSave}
                         disabled={loading || !!loadError}
-                        className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >{dc("Changes live karein")}</ActionControl>
                 </div>
 
@@ -619,7 +619,7 @@ const EditFares = () => {
                             key={c.key}
                             type="button"
                             onClick={() => setActiveClass(c.key)}
-                            className={`min-w-0 rounded-lg border px-1.5 py-2 text-[11px] font-semibold leading-tight cursor-pointer transition-[background-color,color,border-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] ${
+                            className={`min-w-0 rounded-lg border px-1.5 py-2 text-[11px] font-semibold leading-tight cursor-pointer transition-[background-color,color,border-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.97] ${
                                 c.key === activeClass
                                     ? 'border-primary bg-primary text-on-primary'
                                     : 'border-border/70 bg-surface text-ink-muted hover:bg-surface/70'
@@ -729,12 +729,12 @@ const EditFares = () => {
                             <ActionControl
                                 type="button"
                                 onClick={() => select(null)}
-                                className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]"
+                                className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98]"
                             >{dc("Ho gaya")}</ActionControl>
                             <ActionControl
                                 type="button"
                                 onClick={deleteZone}
-                                className=" rounded-xl border border-border bg-surface font-semibold text-negative-light cursor-pointer transition-[border-color,background-color,transform] duration-150 ease-out hover:border-negative-light hover:bg-negative-light/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-negative-light active:scale-[0.98]"
+                                className=" rounded-xl border border-border bg-surface font-semibold text-negative-light cursor-pointer transition-[border-color,background-color,transform] duration-150 ease-out hover:border-negative-light hover:bg-negative-light/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98]"
                             >{dc("Hata dein")}</ActionControl>
                         </div>
                     </div>
@@ -769,7 +769,7 @@ const EditFares = () => {
                                             select(z)
                                             mapRef.current.fitBounds(z.layer.getBounds(), { maxZoom: 14 })
                                         }}
-                                        className="w-full flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary active:scale-[0.99]"
+                                        className="w-full flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus active:scale-[0.99]"
                                     >
                                         <span
                                             className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -805,7 +805,7 @@ const EditFares = () => {
                     type="button"
                     onClick={undoLastChange}
                     disabled={!undoCount || loading || saving}
-                    className="absolute left-3 bottom-3 z-[800] rounded-xl border border-border/70 bg-surface/95 text-xs font-semibold text-ink shadow-[0_8px_24px_rgba(18,18,32,0.14)] backdrop-blur-sm transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
+                    className="absolute left-3 bottom-3 z-[800] rounded-xl border border-border/70 bg-surface/95 text-xs font-semibold text-ink shadow-[0_8px_24px_rgba(18,18,32,0.14)] backdrop-blur-sm transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
                 >
                     {dc("Pichla change wapas karein")}
                 </ActionControl>
@@ -895,13 +895,13 @@ const EditFares = () => {
                                 type="button"
                                 onClick={() => setModal(null)}
                                 disabled={saving}
-                                className="rounded-xl border border-border font-semibold text-ink cursor-pointer transition-colors duration-300 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="rounded-xl border border-border font-semibold text-ink cursor-pointer transition-colors duration-300 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
                             >{dc("Aur badlein")}</ActionControl>
                             <ActionControl
                                 type="button"
                                 onClick={confirmSave}
                                 disabled={saving}
-                                className="flex-1 rounded-xl bg-primary font-semibold text-[var(--foreground)] cursor-pointer transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 rounded-xl bg-primary font-semibold text-[var(--foreground)] cursor-pointer transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {saving ? dc("Live ho raha hai…") : dc("Live karein")}
                             </ActionControl>

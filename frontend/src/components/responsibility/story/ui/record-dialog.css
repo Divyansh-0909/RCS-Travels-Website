@@ -3,7 +3,7 @@
 .responsibility-story-layer.review-dialog {
   background: var(--canvas);
   overflow: hidden;
-  box-shadow: var(--review-dropdown-shadow);
+  box-shadow: var(--control-overlay-shadow);
   opacity: 1;
   transform: translateY(0) scale(1);
   transform-origin: center;

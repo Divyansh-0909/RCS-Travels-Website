@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { cssInterop } from 'nativewind';
-import { CheckIcon, CopyIcon } from 'phosphor-react-native';
+import { CheckIcon, CopyIcon } from '../components/ui/BrandIcons';
 import { useNavigate, useParams } from 'react-router-native';
 import { RideDetailSectionsSkeleton } from '../components/ui/LoadingSkeletons';
 import RideCancellationSheet, {
@@ -47,7 +47,6 @@ import { useTheme } from '../theme/ThemeContext';
 import { callPhoneNumber } from '../lib/externalLinks';
 
 const asThemed = { className: { target: false, nativeStyleToProp: { color: true } } } as const;
-const Copy = cssInterop(CopyIcon, asThemed);
 const Check = cssInterop(CheckIcon, asThemed);
 
 // The shell pads every non-home route down by pt-10 to clear the status bar. This
@@ -351,7 +350,7 @@ const RideDetail = () => {
                                         <AppText className="text-xs font-semibold text-[#166534]">{dc("Copied")}</AppText>
                                     </>
                                 ) : (
-                                    <Copy size={15} weight="regular" className={MUTED} />
+                                    <CopyIcon size={15} color={colors.inkMuted} />
                                 )}
                             </Pressable>
                         </View>

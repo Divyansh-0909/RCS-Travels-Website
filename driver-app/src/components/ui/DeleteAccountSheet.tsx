@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { TrashIcon, XIcon } from 'phosphor-react-native';
+import { TrashIcon, XIcon } from './BrandIcons';
 import { useLanguage as useCopyLanguage } from '../../i18n';
 import { useBottomSheetMotion } from '../../hooks/useBottomSheetMotion';
 import { driverCopy as dc } from '../../lib/copy';

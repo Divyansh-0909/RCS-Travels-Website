@@ -16,6 +16,7 @@ export type ThemeColors = {
   borderUi: string;
   inputBackground: string;
   inputBorder: string;
+  inputFocusBorder: string;
   strong: string;
   onStrong: string;
   /** Primary-colored actions keep their own white foreground in both schemes. */
@@ -44,7 +45,7 @@ const invariant = {
 const { schemes } = require('../../../shared/theme/tokens.cjs') as {
   schemes: Record<ThemeScheme, Pick<ThemeColors,
     'canvas' | 'immersive' | 'surface' | 'surfaceMuted' | 'surfaceRaised' |
-    'ink' | 'inkMuted' | 'borderUi' | 'strong' | 'onStrong' | 'inputBackground' | 'inputBorder'
+    'ink' | 'inkMuted' | 'borderUi' | 'strong' | 'onStrong' | 'inputBackground' | 'inputBorder' | 'inputFocusBorder'
   >>;
 };
 

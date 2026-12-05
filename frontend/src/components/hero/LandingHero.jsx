@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiMapMarkerOutline, mdiClockTimeFourOutline } from '@mdi/js';
 import NavBar from '../ui/NavBar';
 import { useData } from '../../hooks/useData';

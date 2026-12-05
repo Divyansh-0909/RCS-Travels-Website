@@ -1,10 +1,10 @@
 import { driverCopy as dc } from "../../lib/copy";
 import type { ReactNode } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle , SharedValue } from 'react-native-reanimated';
 
 import { cssInterop } from 'nativewind';
-import { PhoneIcon } from 'phosphor-react-native';
+import { PhoneIcon, WhatsappIcon } from './BrandIcons';
 import AppText from '../AppText';
 import BackButton from './BackButton';
 import { splitAddress } from '../../constants/booking';
@@ -12,11 +12,6 @@ import { useTheme } from '../../theme/ThemeContext';
 
 const asThemed = { className: { target: false, nativeStyleToProp: { color: true } } } as const;
 export const Phone = cssInterop(PhoneIcon, asThemed);
-
-// Copied into the app's own assets rather than reached for across the package
-// boundary. Metro bundles what it watches, and this config adds no watchFolders — a
-// require() into frontend/src would resolve at type-check time and fail at bundle time.
-export const WhatsappLogo = require('../../../assets/whatsapp-logo.webp');
 
 export const HAIRLINE = 'rgba(18,18,32,0.1)';
 
@@ -285,13 +280,7 @@ export const PhoneMark = () => {
     return <Phone size={18} weight="fill" color={colors.onStrong} />;
 };
 
-export const WhatsappMark = () => (
-    // 24 against the phone glyph's 18, which is not the mismatch it looks like: the artwork
-    // has transparent margin baked in, so the circle inside this box draws to about what an
-    // 18pt icon does. Sized to what reads, not to what the numbers say.
-    <Image
-        source={WhatsappLogo}
-        style={{ width: 24, height: 24 }}
-        accessibilityIgnoresInvertColors
-    />
-);
+export const WhatsappMark = () => {
+    const { colors } = useTheme();
+    return <WhatsappIcon size={20} color={colors.onStrong} />;
+};

@@ -55,7 +55,7 @@
     ['input-border', 'Input border', 'input.border', '#C8C8C8', '#454545'],
     ['input-background', 'Input background', 'foundation.9', '#E8E8EC', '#161616'],
     ['lookup-background', 'Case-ID input background', 'foundation.9', '#E8E8EC', '#161616'],
-    ['focus-border', 'Focused input border', 'input.focus-border', '#3067FD', '#243AFB'],
+    ['focus-border', 'Focused input border', 'input.focus-border', '#000000', '#FFFFFF'],
     ['disabled-background', 'Disabled input background', 'input.disabled-background', '#E8E8EC', '#1D1D23'],
     ['disabled-border', 'Disabled input border', 'input.disabled-border', '#CDCDD4', '#2B2B2B'],
     ['frame-tray', 'Frame tray (headings and links)', 'foundation.2', '#F3F3F5', '#161616'],

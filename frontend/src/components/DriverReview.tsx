@@ -3,7 +3,7 @@ import { textareaClass } from "./ui/fieldStyles";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useEffect, useState } from "react"
-import Icon from "@mdi/react"
+import Icon from '@/components/icons/Icon.jsx'
 import { mdiOpenInNew, mdiAlertCircleOutline, mdiCheck, mdiClose } from "@mdi/js"
 import { useAuth } from "@clerk/clerk-react"
 import { getDriverDocuments, reviewDocument, setDriverSuspension, setDriverGroup } from "../api/api"

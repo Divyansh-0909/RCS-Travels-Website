@@ -9,7 +9,7 @@ import {
     type TextInputKeyPressEventData,
 } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from './ui/BrandIcons';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import AppText from './AppText';
 import { INK_TEXT, MUTED } from './ui/rideUi';
@@ -222,16 +222,8 @@ export const OtpEntry = ({
                                         height: 50,
                                         padding: 0,
                                         borderWidth: 2,
-                                        borderColor: error
-                                            ? '#DC2626'
-                                            : focused
-                                                ? '#243AFB'
-                                                : '#AEAEAE',
-                                        backgroundColor: error
-                                            ? 'rgba(220,38,38,0.06)'
-                                            : focused
-                                                ? 'rgba(36,58,251,0.05)'
-                                                : 'transparent',
+                                        borderColor: focused ? colors.inputFocusBorder : error ? '#DC2626' : '#AEAEAE',
+                                        backgroundColor: error ? 'rgba(220,38,38,0.06)' : 'transparent',
                                         textAlign: 'center',
                                         textAlignVertical: 'center',
                                         includeFontPadding: false,

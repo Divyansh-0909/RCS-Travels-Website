@@ -19,7 +19,7 @@ button.record-card {
 }
 
 button.record-card:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--input-focus-border);
     outline-offset: -2px;
 }
 

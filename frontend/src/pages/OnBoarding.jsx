@@ -7,7 +7,7 @@ import PillControl from "../components/ui/PillControl";
 import IconButton from "../components/ui/IconButton";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import {
   mdiClockTimeFourOutline,
   mdiChevronDown,
@@ -307,7 +307,7 @@ export const SuggestionDropdown = ({ anim, items, onSelect, actions = [], above 
   const animationClass = anim.closing ? "animate-dropdown-out" : "animate-dropdown";
   const panelClass = inline
     ? `${animationClass} relative z-10 w-full max-w-full bg-transparent`
-    : `${animationClass} absolute z-10 ${above ? "bottom-13 sm:bottom-15 origin-bottom sm:origin-bottom-left" : "top-13 sm:top-15 sm:origin-top-left"} max-sm:w-full sm:w-[377px] max-w-full bg-[var(--background-muted)] rounded-[16px] shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)]`;
+    : `${animationClass} control-popover absolute z-10 ${above ? "bottom-13 sm:bottom-15 origin-bottom sm:origin-bottom-left" : "top-13 sm:top-15 sm:origin-top-left"} max-sm:w-full sm:w-[377px] max-w-full`;
 
   // Opening upward: start scrolled to the bottom, where the best matches sit.
   useEffect(() => {
@@ -494,7 +494,7 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
               data-timing-dialog-control
               aria-pressed={selected}
               onClick={() => onSelect(option.value)}
-              className={`min-h-16 w-full gap-3 rounded-2xl bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--foreground)]/10 ${isMobile ? "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
+              className={`min-h-16 w-full gap-3 rounded-2xl bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--foreground)]/10 ${isMobile ? "control-focus-inset" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary focus-visible:ring-0" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--background-primary)] text-[var(--text)]">
                 <Icon path={option.icon} size={0.95} aria-hidden="true" />
@@ -517,11 +517,12 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
         type="button"
         aria-label={dc("Close timing options")}
         onClick={onClose}
-        className={`absolute inset-0 h-full w-full cursor-default bg-black/55 ${anim.closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
+        className={`control-dialog-backdrop absolute inset-0 h-full w-full cursor-default ${anim.closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
       />
       {isMobile ? (
         <BackgroundPanel
           sheet
+          dialog
           dismissible
           onDismiss={onClose}
           show={!anim.closing}
@@ -533,7 +534,7 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
           {dialogContent}
         </BackgroundPanel>
       ) : (
-        <div className={`absolute left-1/2 top-1/2 z-50 max-h-[calc(100dvh-48px)] w-[min(22.5rem,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-strong px-5 py-6 text-on-strong shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] legacy:border-[var(--foreground)]/15 legacy:bg-[var(--background-primary)] legacy:text-[var(--text)] ${anim.closing ? "animate-datetime-out pointer-events-none" : "animate-datetime"} motion-reduce:animate-none`}>
+        <div className={`control-dialog-surface absolute left-1/2 top-1/2 z-50 max-h-[calc(100dvh-48px)] w-[min(22.5rem,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain px-5 py-6 ${anim.closing ? "animate-datetime-out pointer-events-none" : "animate-datetime"} motion-reduce:animate-none`}>
           {dialogContent}
         </div>
       )}
@@ -1114,7 +1115,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
   );
 
   return (
-    <div className={`relative flex h-[100dvh] flex-col items-center sm:flex-row sm:justify-center sm:px-[9%] md:px-[5%] lg:justify-between xl:px-[13%] ${bookingStage ? "overflow-hidden sm:overflow-y-auto bg-immersive" : "sm:overflow-y-auto bg-[var(--background-primary)] sm:pt-16"}`}>
+    <div data-page-scroll className={`relative flex h-[100dvh] flex-col items-center sm:flex-row sm:justify-center sm:px-[9%] md:px-[5%] lg:justify-between xl:px-[13%] ${bookingStage ? "overflow-hidden sm:overflow-y-auto bg-immersive" : "sm:overflow-y-auto bg-[var(--background-primary)] sm:pt-16"}`}>
       <RoutePanel
         key={mapPickerTarget ? `map-${mapPickerTarget}` : timingStep ? "timing" : "details"}
         sheet={bookingStage}
@@ -1156,7 +1157,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                   <h1 className="text-left text-3xl font-bold leading-tight sm:text-4xl">{tr("Set date and time")}</h1>
                 </div>
 
-                <div data-sheet-scroll className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain px-1 pb-2 scrollbar-inset sm:flex-none sm:overflow-visible sm:px-0 sm:pb-0">
+                <div data-page-scroll="booking-form" data-sheet-scroll className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain px-1 pb-2 scrollbar-inset sm:flex-none sm:overflow-visible sm:px-0 sm:pb-0">
                   <DateTimeSelector
                     page
                     initial={scheduledTime}
@@ -1176,6 +1177,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                 {tr("Find a ride")}
               </h1>
               <form
+                data-page-scroll="booking-form"
                 id={ROUTE_FORM_ID}
                 data-sheet-scroll={bookingStage && isMobile ? "" : undefined}
                 className={`flex flex-col items-start gap-4 sm:w-[377px] sm:justify-center sm:gap-6 ${bookingStage ? "max-sm:min-h-0 max-sm:w-full max-sm:flex-1 max-sm:items-start max-sm:overflow-y-auto max-sm:overscroll-contain scrollbar-inset" : "justify-center"}`}
@@ -1436,7 +1438,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                     <section
                       role="dialog"
                       aria-label={tr("Choose date and time")}
-                      className={`block max-h-[calc(100dvh-24px)] w-[min(330px,calc(100vw-24px))] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface px-4 text-ink shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] ${calendarDropdown.closing ? "animate-datetime-out" : "animate-datetime"
+                      className={`control-popover block max-h-[calc(100dvh-24px)] w-[min(330px,calc(100vw-24px))] overflow-y-auto overscroll-contain px-4 ${calendarDropdown.closing ? "animate-datetime-out" : "animate-datetime"
                         } motion-reduce:animate-none fixed z-[105] top-1/2 -translate-y-1/2 ${calendarAnchor
                           ? "origin-left"
                           : "left-1/2 -translate-x-1/2"

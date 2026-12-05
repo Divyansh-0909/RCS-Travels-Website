@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiCheck } from "@mdi/js";
 import { useData } from "../hooks/useData";
 import { normalizeLanguage } from "../i18n";
@@ -38,7 +38,7 @@ export default function LanguageSelector({ className = "", tone = "bg-tone-prima
           onClick={() => choose(code)}
           onKeyDown={(event) => chooseWithKeyboard(event, code)}
           tone={tone}
-          className="outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           trailing={(
             <span
               aria-hidden="true"

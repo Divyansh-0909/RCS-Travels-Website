@@ -3,7 +3,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation as useCopyLanguage, useTranslation } from "react-i18next";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import {
   mdiHome, mdiHomeOutline, mdiAccountKey, mdiAccountKeyOutline, mdiAccountCircle, mdiAccountCircleOutline,
   mdiCog, mdiCogOutline, mdiShieldCheck, mdiShieldCheckOutline, mdiTextBoxCheck, mdiTextBoxCheckOutline, mdiClose, mdiChevronDown, mdiHelpCircle, mdiHelpCircleOutline,
@@ -41,12 +41,12 @@ function RailLink({ item, pathname, labelled = false, onNavigate }) {
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         data-active={active || undefined}
-        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base rounded-lg" : "grid size-9 place-items-center p-0 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
+        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base rounded-lg" : "grid size-9 place-items-center p-0 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
       >
         <Icon
           path={active ? item.activeIcon : item.icon}
-          // Icon-only rail buttons match the review page's icon actions: 16px glyph in a 36px squircle.
-          size={labelled ? 0.85 : 2 / 3}
+          // The icon-only rail uses a 20px icon in a 36px squircle.
+          size={labelled ? 0.85 : 20 / 24}
           className="shrink-0 opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
         />
         {labelled && <span className="min-w-0 truncate opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out">{label}</span>}
@@ -70,8 +70,8 @@ export default function AppRail() {
   if (!isSignedIn) return null;
   const isAdmin = user?.publicMetadata?.role === "admin";
   return (
-    <nav aria-label={dc("Main navigation")} className="app-rail sticky top-0 z-40 hidden h-[100dvh] md:flex w-13 shrink-0 flex-col items-center bg-surface-muted py-2.5">
-      <ul className="flex flex-col items-center gap-3">
+    <nav aria-label={dc("Main navigation")} className="app-rail sticky top-0 z-40 hidden h-[100dvh] md:flex w-13 shrink-0 flex-col items-center bg-surface-muted pt-[calc(var(--app-rail-first-center,1.75rem)_-_1.125rem)] pb-2.5">
+      <ul className="flex flex-col items-center gap-4">
         <RailLink item={homeItem} pathname={pathname} />
         {isAdmin && adminItems.map(item => <RailLink key={item.to} item={item} pathname={pathname} />)}
         {accountItems.map(item => <RailLink key={item.to} item={item} pathname={pathname} />)}
@@ -108,7 +108,7 @@ function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
   const head = <>
     <span className={`min-w-0 flex-1 truncate text-left text-xl font-semibold leading-snug opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{label}</span>
   </>;
-  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] ${rowMotion}`;
+  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] ${rowMotion}`;
   if (!sections?.length) return <li>
     <Link to={item.to} viewTransition onClick={onNavigate} aria-current={active ? "page" : undefined} data-active={active || undefined} className={`${baseRowClass} data-[active]:bg-surface-muted`}>{head}</Link>
   </li>;
@@ -124,7 +124,7 @@ function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
           {sections.map((section, index) => {
             const current = pathname === section.to && (!section.state || section.state.section === activeSection);
             return <li key={section.key} className="app-nav-dropdown-item" style={{ "--menu-item-index": index }}>
-              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-lg px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
+              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-lg px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
                 <span className={`min-w-0 truncate opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{section.label}</span>
               </Link>
             </li>;
@@ -177,7 +177,7 @@ export function AppNavMenu({ open, onOpenChange, anchorRef, activeSection }) {
         <div ref={body} className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-14 shrink-0 items-center justify-end px-3 py-3">
           <Dialog.Title className="sr-only">{dc("Menu")}</Dialog.Title>
-          <Dialog.Close aria-label={dc("Close menu")} className="grid size-9 place-items-center rounded-lg text-ink outline-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"><Icon path={mdiClose} size={0.85} /></Dialog.Close>
+          <Dialog.Close aria-label={dc("Close menu")} className="grid size-9 place-items-center rounded-lg text-ink outline-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"><Icon path={mdiClose} size={0.85} /></Dialog.Close>
         </div>
         <nav aria-label={dc("Main navigation")} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
           <ul className="flex flex-col gap-3">

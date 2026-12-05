@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { driverCopy as dc } from "../lib/copy";
 import { Pressable, View } from 'react-native';
-import { CheckCircleIcon, CircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon } from 'phosphor-react-native';
+import { CircleIcon } from './ui/BrandIcons';
 import Animated, { Easing, FadeIn, FadeOut, ReduceMotion, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import AppText from './AppText';
 import { useTheme } from '../theme/ThemeContext';

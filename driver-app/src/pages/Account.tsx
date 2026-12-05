@@ -5,25 +5,8 @@ import { AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, Share
 import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { cssInterop } from 'nativewind';
 import * as Notifications from 'expo-notifications';
-import {
-  BankIcon,
-  BellIcon,
-  CarIcon,
-  CaretRightIcon,
-  CheckIcon,
-  FileTextIcon,
-  DeviceMobileIcon,
-  GlobeIcon,
-  InfoIcon,
-  LinkIcon,
-  MoonIcon,
-  QuestionIcon,
-  SignOutIcon,
-  StarIcon,
-  SunIcon,
-  UserIcon,
-  UsersThreeIcon,
-} from 'phosphor-react-native';
+import { BankIcon, BellIcon, DeviceMobileIcon, LinkIcon, StarIcon } from 'phosphor-react-native';
+import { CarIcon, CaretRightIcon, CheckIcon, FileTextIcon, GlobeIcon, InfoIcon, MoonIcon, QuestionIcon, SignOutIcon, SunIcon, UserIcon, UsersThreeIcon } from '../components/ui/BrandIcons';
 import { useNavigate } from 'react-router-native';
 import Constants from 'expo-constants';
 import AppText from '../components/AppText';

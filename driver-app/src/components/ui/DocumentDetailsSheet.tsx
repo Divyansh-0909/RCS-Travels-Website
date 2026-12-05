@@ -3,7 +3,7 @@ import { driverCopy as dc } from "../../lib/copy";
 import { useEffect, useState } from 'react';
 import { Keyboard, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from './BrandIcons';
 import AppText from '../AppText';
 import Input from './Input';
 import { numberFieldFor, type DriverDocumentType } from '../../constants/documents';

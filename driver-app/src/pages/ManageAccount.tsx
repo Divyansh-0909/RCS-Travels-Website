@@ -2,12 +2,7 @@ import { useState } from 'react';
 import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useLanguage as useCopyLanguage } from "../i18n";
 import { driverCopy as dc } from "../lib/copy";
-import {
-  PencilSimpleIcon,
-  PhoneIcon,
-  TrashIcon,
-  UserIcon,
-} from 'phosphor-react-native';
+import { PencilSimpleIcon, PhoneIcon, TrashIcon, UserIcon } from '../components/ui/BrandIcons';
 import AccountRow from '../components/ui/AccountRow';
 import AccountDetailScreen, {
   AccountList,

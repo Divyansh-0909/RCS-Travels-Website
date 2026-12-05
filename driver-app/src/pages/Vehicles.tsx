@@ -21,7 +21,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { CaretDownIcon, CarIcon, PlusIcon, TrashIcon, XIcon } from 'phosphor-react-native';
+import { CaretDownIcon, CarIcon, PlusIcon, TrashIcon, XIcon } from '../components/ui/BrandIcons';
 import { useLocation, useNavigate } from 'react-router-native';
 import AppText from '../components/AppText';
 import Input from '../components/ui/Input';

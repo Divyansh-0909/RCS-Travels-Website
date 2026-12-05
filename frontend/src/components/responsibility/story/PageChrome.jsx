@@ -43,7 +43,7 @@ export function CaseHeader({ input, setInput, cases, onSelect, clearCase, refres
   // The heading and its filter, refresh and search controls share one row, in that order.
   return <div className="case-header-row" data-testid="original-case-header">
     <h1 className="text-[1.75rem] font-bold leading-9 tracking-[-0.02em] sm:text-[2rem] sm:leading-10">Responsibility review</h1>
-    <div className="case-toolbar" data-case-open={caseOpen}>
+    <div className="case-toolbar control-search-expand" data-case-open={caseOpen}>
       {!caseOpen && <CaseFilters value={filters} onApply={onFilter} actionClassName={ORIGINAL_REFRESH_ACTION} />}
       <Button type="button" variant="outline" aria-label={refreshing ? 'Refreshing cases' : 'Refresh cases'} disabled={refreshing} aria-busy={refreshing} onClick={refreshCase} title="Refresh cases" className={"case-refresh review-icon-action " + ORIGINAL_REFRESH_ACTION}>{refreshing ? <LoaderCircle className="icon-spin" /> : <RefreshCw />}</Button>
       <CaseSearch cases={cases} input={input} setInput={setInput} onSelect={onSelect} clearCase={clearCase} inputClassName={ORIGINAL_CASE_INPUT} loading={searchLoading} error={searchError} onOpenId={onOpenId} />

@@ -39,7 +39,6 @@
 .booking-demo-ui * { box-sizing: border-box; }
 .booking-demo-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; flex-shrink: 0; }
 .booking-demo-header h4 { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
-.booking-demo-header > span { font-size: 23px; line-height: 1; font-weight: 400; }
 .booking-demo-obscured { display: inline-block; height: 6px; border-radius: 3px; background: #D4D6D8; vertical-align: middle; flex-shrink: 0; }
 .booking-demo-timing { display: flex; align-items: center; gap: 8px; font-size: 11px; min-height: 26px; }
 .booking-demo-timing > span { border: 1px solid #D8D8DE; padding: 5px 10px; border-radius: 14px; }
@@ -96,7 +95,7 @@
 .booking-preview-toolbar button, .booking-preview-controls button { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 8px 12px; cursor: pointer; font-size: 14px; }
 .booking-preview-controls { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 5vw; background: var(--surface); }
 .booking-preview-controls button[aria-pressed="true"] { background: var(--strong); color: var(--on-strong); }
-.booking-preview-controls button:focus-visible, .booking-preview-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.booking-preview-controls button:focus-visible, .booking-preview-toolbar button:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 2px; }
 .booking-preview-notes { padding: 32px 5vw; font-size: 14px; line-height: 1.6; color: var(--ink-muted); background: var(--surface); }
 @media (min-width: 900px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
   .booking-story-layout { --booking-art-shift: 0px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 96px; }

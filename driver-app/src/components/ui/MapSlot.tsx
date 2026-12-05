@@ -3,7 +3,7 @@ import { driverCopy as dc } from "../../lib/copy";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, View } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
-import { CrosshairSimpleIcon } from 'phosphor-react-native';
+import { CrosshairSimpleIcon } from './BrandIcons';
 import { decodeGooglePolyline, remainingRoutePoints } from '../../lib/polyline';
 import { MapLoadingSkeleton } from './Skeleton';
 import { useTheme } from '../../theme/ThemeContext';

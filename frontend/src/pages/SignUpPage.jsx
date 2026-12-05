@@ -8,7 +8,7 @@ import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 import InlineError from "../components/ui/InlineError";
 import { useApi } from "../hooks/useApi";
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiAccount } from '@mdi/js';
 import AuthHeader from "../components/ui/AuthHeader";
 import { useData } from "../hooks/useData";
@@ -535,7 +535,7 @@ const SignUpPage = () => {
                         ${otpSettled && `animate-otp-box-in ${i === 0 && `${verdict === "fail" ? "bg-red-600!" : "bg-green-600!"}`}`}
                         ${otpFieldError
                             ? "border border-negative/50 bg-negative/10 focus:border-negative/80"
-                            : "border border-[var(--input-border)] bg-[var(--input-background)] focus:border-primary"
+                            : "border border-[var(--input-border)] bg-[var(--input-background)] focus:border-focus"
                           }
                         focus:outline-none
                         transition-all duration-200

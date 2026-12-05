@@ -4,10 +4,11 @@ import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import AccountLayout from "../components/ui/AccountLayout"
 import { Button as ReviewButton } from "../components/responsibility/ui/button";
-import { Dialog, DialogContent } from "../components/responsibility/story/ui/motion-dialog";
+import { Dialog } from "../components/responsibility/story/ui/motion-dialog";
+import DetailSheet from "../components/ui/RecordDetailSheet";
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
-import Icon from '@mdi/react';
-import { mdiMagnify, mdiSortCalendarDescending, mdiContentCopy, mdiSortCalendarAscending } from '@mdi/js';
+import Icon from '@/components/icons/Icon.jsx';
+import { mdiMagnify, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
 import { useApi } from "../hooks/useApi";
 import AdminDashboardSkeleton from "../components/AdminDashboardSkeleton";
 import DriverReview from "../components/DriverReview";
@@ -105,23 +106,6 @@ type DetailTarget = {
     kind: "booking" | "driver" | "user"
     id: string
 }
-
-const DetailSheet = ({ title, restoreFocus, copied, children }: {
-    title: string
-    restoreFocus: () => HTMLButtonElement | null
-    copied: boolean
-    children: ReactNode
-}) => (
-    <DialogContent variant="sheet" title={title} description={undefined} className="admin-detail-sheet" restoreFocus={restoreFocus}>
-        <div className="flex min-w-0 flex-col gap-4">{children}</div>
-        {copied && (
-            <div role="status" className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-lg">
-                <Icon path={mdiContentCopy} size={0.7} aria-hidden="true" />
-                {dc("Copied to clipboard")}
-            </div>
-        )}
-    </DialogContent>
-)
 
 const DetailCard = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
     <div className={`sheet-panel min-w-0 rounded-xl bg-surface-muted p-4 ${className}`}>{children}</div>
@@ -518,7 +502,7 @@ const AdminDashboard = () => {
             <form
                 role="search"
                 onSubmit={(e) => { e.preventDefault(); clearTimeout(debounceRef.current); runSearch() }}
-                className="account-pane__search-form"
+                className="account-pane__search-form account-pane__search-form--expandable control-search-expand"
             >
             <label className="account-pane__search">
                 <Icon path={mdiMagnify} size={0.85} className="shrink-0 text-ink-muted" aria-hidden="true" />

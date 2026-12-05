@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiCheck } from "@mdi/js";
 import { useTheme } from "../context/ThemeContext";
 import SettingRow from "./ui/SettingRow";
@@ -33,7 +33,7 @@ export default function ThemeToggle({ className = "", tone = "bg-tone-primary" }
             onClick={() => setTheme(option.value)}
             onKeyDown={(event) => chooseWithKeyboard(event, option.value)}
             tone={tone}
-            className="outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             trailing={(
               <span
                 aria-hidden="true"

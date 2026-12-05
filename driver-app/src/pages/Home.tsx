@@ -11,7 +11,7 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
-import { CaretRightIcon } from "phosphor-react-native";
+import { CaretRightIcon } from '../components/ui/BrandIcons';
 import AppText from "../components/AppText";
 import ScheduledRide from "../components/ui/ScheduledRide";
 import MarketPromo from "../components/ui/MarketPromo";

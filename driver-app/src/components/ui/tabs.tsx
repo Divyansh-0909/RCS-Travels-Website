@@ -1,5 +1,5 @@
-import { cssInterop } from 'nativewind';
-import { HouseIcon, ReceiptIcon, StorefrontIcon, UserIcon } from 'phosphor-react-native';
+import { ReceiptIcon, StorefrontIcon } from 'phosphor-react-native';
+import { HouseIcon, UserIcon } from './BrandIcons';
 
 /**
  * The app's destinations, and who is allowed to reach them.
@@ -12,20 +12,13 @@ import { HouseIcon, ReceiptIcon, StorefrontIcon, UserIcon } from 'phosphor-react
  * the server will refuse him.
  */
 
-const asThemed = { className: { target: false, nativeStyleToProp: { color: true } } } as const;
-
-export const HomeIcon = cssInterop(HouseIcon, asThemed);
-export const RidesIcon = cssInterop(ReceiptIcon, asThemed);
-export const MarketIcon = cssInterop(StorefrontIcon, asThemed);
-export const ProfileIcon = cssInterop(UserIcon, asThemed);
-
-export type Tab = { name: string; path: string; Icon: typeof HomeIcon };
+export type Tab = { name: string; path: string; Icon: typeof HouseIcon };
 
 export const TABS: Tab[] = [
-    { name: 'Home', path: '/', Icon: HomeIcon },
-    { name: 'Market', path: '/available', Icon: MarketIcon },
-    { name: 'Rides', path: '/rides', Icon: RidesIcon },
-    { name: 'Account', path: '/account', Icon: ProfileIcon },
+    { name: 'Home', path: '/', Icon: HouseIcon },
+    { name: 'Market', path: '/available', Icon: StorefrontIcon },
+    { name: 'Rides', path: '/rides', Icon: ReceiptIcon },
+    { name: 'Account', path: '/account', Icon: UserIcon },
 ];
 
 // The bar an unapproved captain gets. Market and Rides both 403 at the

@@ -503,7 +503,7 @@ export function RecordDetails({ title, value, layout, empty = 'No saved details 
   return <RecordDisclosureScope><div className="record-data min-w-0 text-ink" role="region" aria-label={`${title} record`}>
     {value == null ? <p className="text-sm leading-5 text-ink-muted">{empty}</p> : <>
       {layout === 'differences' ? <DifferenceTrace value={value} /> : layout === 'assessment' ? <AssessmentTrace value={value} /> : <GenericTrace value={value} />}
-      <Disclosure label="Technical record"><pre aria-label={`${title} technical record`} tabIndex={0} className="record-technical max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-muted p-3 text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{JSON.stringify(value,null,2)}</pre></Disclosure>
+      <Disclosure label="Technical record"><pre aria-label={`${title} technical record`} tabIndex={0} className="record-technical max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-muted p-3 text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{JSON.stringify(value,null,2)}</pre></Disclosure>
     </>}
   </div></RecordDisclosureScope>;
 }
@@ -578,7 +578,7 @@ export default function RecordViewer({
                 <pre
                   aria-label={`${title} technical record`}
                   tabIndex={0}
-                  className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-3 text-xs leading-6 [overflow-wrap:anywhere] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-3 text-xs leading-6 [overflow-wrap:anywhere] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   {JSON.stringify(value, null, 2)}
                 </pre>

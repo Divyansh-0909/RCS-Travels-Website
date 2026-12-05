@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { cssInterop } from 'nativewind';
 import type { SharedValue } from 'react-native-reanimated';
-import { CheckIcon, XIcon } from 'phosphor-react-native';
+import { CheckIcon, XIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { ActionButton, FactPill, INK_TEXT, MUTED, RouteLeg } from './rideUi';
 import { clockParts, dayBucket, formatDistance, rupees, vehicleLabel } from '../../constants/booking';

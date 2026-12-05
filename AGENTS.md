@@ -17,6 +17,7 @@
 ## UI work
 
 - Use the `rcs-ui` skill for any material website or captain-app visual change.
+- Use the Admin Dashboard and Responsibility Review as the website reference for buttons, fields, menus, popovers, dialogs, and sheets. Reuse their control primitives or surface styles, including focus and disabled states.
 - Treat supplied screenshots or Figma selections as visual acceptance targets, while preserving the repository's behavior and design system.
 - Reuse `shared/theme/tokens.cjs` and existing primitives. Do not hand-edit `frontend/src/theme.generated.css`; regenerate it through the package theme script after changing shared tokens.
 - A build is not visual verification. Run the affected surface, inspect it at relevant mobile and desktop sizes, capture screenshots, compare them to the target, and iterate. Use `$playwright-interactive` for browser-renderable work when available.

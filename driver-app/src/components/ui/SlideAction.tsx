@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PanResponder, View, type LayoutChangeEvent } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { ArrowRightIcon } from 'phosphor-react-native';
+import { ArrowRightIcon } from './BrandIcons';
 import Animated, {
     runOnJS,
     useAnimatedStyle,

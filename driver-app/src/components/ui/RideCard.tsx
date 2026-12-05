@@ -2,7 +2,7 @@ import { useLanguage as useCopyLanguage } from "../../i18n";
 import { driverCopy as dc } from "../../lib/copy";
 import { Pressable, View } from 'react-native';
 import { cssInterop } from 'nativewind';
-import { PhoneIcon } from 'phosphor-react-native';
+import { PhoneIcon } from './BrandIcons';
 import AppText from '../AppText';
 import { UpcomingBooking } from '../../types/enums';
 import { activeLeg, initials, splitAddress } from '../../constants/booking';

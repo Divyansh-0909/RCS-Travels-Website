@@ -1,7 +1,7 @@
 import IconButton from "../components/ui/IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiPhone, mdiWhatsapp, mdiClose, mdiArrowRight } from "@mdi/js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,7 +15,7 @@ import { callSupport, openSupportWhatsApp, supportPhoneDisplay } from "../consta
 // Same rail as the landing sections (HowItWorks / Services / WhyUs) so this
 // page sits on the site's column. The type scale is this page's own — longer
 // prose than a landing section, set a step smaller.
-const RAIL = "w-[82%] md:w-[90%] xl:w-[74%]";
+const RAIL = "outstation-rail w-[82%] md:w-[90%] xl:w-[74%]";
 const SECTION_TITLE = "font-bold text-3xl sm:text-5xl";
 // The numbered checklist rows, at regular weight: they run the full width of
 // the column with a rule under each, which separates them well enough on its
@@ -134,7 +134,7 @@ const BookPanel = ({ open, onClose }) => {
         <>
             <div
                 onClick={onClose}
-                className={`fixed inset-0 z-110 bg-black/50 backdrop-blur-[2px] ${closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
+                className={`control-dialog-backdrop fixed inset-0 z-110 ${closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
             />
             <div className="fixed inset-0 z-120 flex items-center justify-center p-6 pointer-events-none">
                 <div
@@ -143,7 +143,7 @@ const BookPanel = ({ open, onClose }) => {
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="book-panel-title"
-                    className={`pointer-events-auto w-full max-w-md outline-none rounded-3xl border border-[var(--foreground)]/15 bg-[var(--background-primary)] text-[var(--text)] p-6 sm:p-8 flex flex-col gap-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] ${closing ? "animate-datetime-out" : "animate-datetime"} motion-reduce:animate-none`}
+                    className={`control-dialog-surface pointer-events-auto flex w-full max-w-md flex-col gap-5 p-6 outline-none sm:p-8 ${closing ? "animate-datetime-out" : "animate-datetime"} motion-reduce:animate-none`}
                 >
                     <div className="flex items-start justify-between gap-4">
                         <h2 id="book-panel-title" className="text-2xl font-semibold">{dc("Book an outstation trip")}</h2>

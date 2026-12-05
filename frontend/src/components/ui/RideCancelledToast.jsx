@@ -61,10 +61,11 @@ const RideCancelledToast = ({ outcome: outcomeOverride, dismissAfterMs = DISMISS
                 type="button"
                 aria-label={dc("Dismiss cancellation summary")}
                 onClick={dismiss}
-                className={`${show ? "opacity-100" : "opacity-0"} absolute inset-0 h-full w-full cursor-default bg-black/40 transition-opacity duration-300 motion-reduce:transition-none`}
+                className={`${show ? "opacity-100" : "opacity-0"} control-dialog-backdrop absolute inset-0 h-full w-full cursor-default transition-opacity duration-300 motion-reduce:transition-none`}
             />
 
             <BackgroundPanel
+                dialog
                 show={show}
                 duration={420}
                 sheet

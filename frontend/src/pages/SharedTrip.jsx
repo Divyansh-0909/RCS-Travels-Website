@@ -1,3 +1,4 @@
+import { Icon as BrandIcon } from '@/components/icons/Icon.jsx';
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react";
@@ -16,7 +17,6 @@ import { getSharedTrip } from "../api/api";
 import { LIVE_STATUSES, minsLabel, formatPlate, placeName } from "../lib/trip";
 import { openSupportWhatsApp } from "../constants/support";
 import pfpPlaceholder from "../assets/pfp-placeholder.webp";
-import waLogo from "../assets/whatsapp-logo.webp";
 
 /* The page a share link opens. Someone who is NOT the rider and has no account
    watching a trip in progress, because the rider asked them to.
@@ -188,7 +188,7 @@ const SharedTrip = () => {
             prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)" }}
         >
             <span className="flex items-center justify-center gap-2 text-base">
-                <img src={waLogo} alt="WhatsApp" className="w-6 h-6" />{dc("Message support")}</span>
+                <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" className="w-6 h-6" />{dc("Message support")}</span>
         </Button>
     );
 

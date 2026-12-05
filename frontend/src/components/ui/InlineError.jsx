@@ -1,4 +1,4 @@
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiAlertCircleOutline } from '@mdi/js';
 
 const InlineError = ({ children, className = '' }) => {

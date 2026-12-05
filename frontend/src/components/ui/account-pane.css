@@ -1,3 +1,19 @@
+.account-layout {
+    --account-pane-top-padding: 16px;
+    --account-breadcrumb-height: 20px;
+    --account-breadcrumb-center: calc(var(--account-pane-top-padding) + var(--account-breadcrumb-height) / 2);
+    --app-rail-first-center: var(--account-breadcrumb-center);
+}
+
+.account-sidebar__header {
+    align-content: flex-start;
+    padding-block-start: calc(var(--account-breadcrumb-center) - .875rem);
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+    .account-layout:has(> .app-rail) { --account-breadcrumb-height: 36px; }
+}
+
 .account-pane {
     display: flex;
     flex: 1 1 0;
@@ -16,7 +32,11 @@
     min-width: 0;
     min-height: 0;
     margin-inline: auto;
-    padding: 16px 12px 0;
+    --account-pane-inline-padding: 12px;
+    padding: var(--account-pane-top-padding) var(--account-pane-inline-padding) 0;
+    /* The page pill sits at the viewport edge. Count any space outside the
+       centred pane towards its gutter before adding padding inside the pane. */
+    padding-right: max(var(--account-pane-inline-padding), calc(var(--rcs-scrollbar-gutter) - max(0px, (100% - 1440px) / 2)));
 }
 
 .account-pane__top {
@@ -88,6 +108,21 @@
     .account-pane__toolbar > .account-pane__review-link { order: 1; }
 }
 
+@media (1024px <= width < 1600px) and (hover: hover) and (pointer: fine) {
+    .account-pane__actions:has(.account-pane__search-form--expandable) {
+        margin-inline-start: auto;
+    }
+
+    .account-pane__search-form--expandable {
+        flex: 0 1 auto;
+        inline-size: 13rem;
+    }
+
+    .account-pane__search-form--expandable:focus-within {
+        inline-size: clamp(14.5rem, calc(25vw - 1.5rem), 19rem);
+    }
+}
+
 .account-pane__body {
     display: flex;
     flex: 1 1 auto;
@@ -114,7 +149,7 @@
 }
 
 .account-pane .account-pane__tool[data-variant="outline"] { border-color: var(--border); background: var(--strong); color: var(--ink); }
-.account-pane .account-pane__tool[data-variant="outline"]:focus-visible { border-color: var(--primary); }
+.account-pane .account-pane__tool[data-variant="outline"]:focus-visible { border-color: var(--input-focus-border); }
 .account-pane .account-pane__icon-tool { width: 36px; min-width: 36px; padding: 0; }
 .account-pane .account-pane__tool svg { width: 16px; height: 16px; }
 
@@ -145,30 +180,17 @@
     .account-pane__body { margin-top: 24px; }
 }
 
-/* A page whose body is an inset, scrolling card list (Admin Dashboard) narrows
-   its breadcrumb and title row to the list's content edges: the list's 20px
-   inset from 640px up, plus the gap kept free for the custom scrollbar pill
-   (28px wide, 6px from the edge, 10px clear of the cards) on mouse and trackpad
-   devices. Touch screens show the pill only while scrolling, over the content. */
-@media (hover: hover) and (pointer: fine) {
-    .account-pane__inner { --account-pane-list-scrollbar: 44px; }
-    .account-pane__list-scroll { padding-inline-end: 44px; }
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
-    .account-pane__inner { --account-pane-list-scrollbar: 24px; }
-}
-.account-pane__inner:has(.account-pane__list-scroll) :is(.account-pane__top, .account-pane__titlebar) {
-    padding-inline-end: var(--account-pane-list-scrollbar, 0px);
-}
-
+/* The shared pane reserves the scrollbar gutter. Align the Admin header to
+   the card list's own 20px content inset on wider screens. */
 @media (min-width: 640px) {
     .account-pane__inner:has(.account-pane__list-scroll) :is(.account-pane__top, .account-pane__titlebar) {
-        padding-inline: 20px calc(20px + var(--account-pane-list-scrollbar, 0px));
+        padding-inline: 20px;
     }
 }
 
 @media (min-width: 640px) {
-    .account-pane__inner { padding: 24px 24px 0; }
+    .account-layout { --account-pane-top-padding: 28px; }
+    .account-pane__inner { --account-pane-inline-padding: 24px; }
     .account-pane__body, .account-pane__list-scroll { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
     .account-pane__body:has(> .account-pane__fill) { padding-bottom: 0; }
     .account-pane__titlebar h1 { font-size: 2rem; line-height: 2.5rem; }
@@ -179,11 +201,12 @@
 }
 
 @media (min-width: 1024px) {
-    .account-pane__inner { padding-top: 32px; padding-inline: 32px; }
+    .account-layout { --account-pane-top-padding: 36px; }
+    .account-pane__inner { --account-pane-inline-padding: 32px; }
 }
 
 @media (min-width: 1024px) and (max-height: 820px) {
-    .account-pane__inner { padding-top: 24px; }
+    .account-layout { --account-pane-top-padding: 28px; }
     .account-pane__titlebar h1 { font-size: 1.75rem; line-height: 2.25rem; }
 }
 

@@ -68,7 +68,7 @@ export default function SavedPlaceAddressField({ value, onChange, onResolve, onR
         }} />
       <p id={id + "-hint"} className="mt-1 text-xs leading-4 text-ink-muted">{value.trim().length > PLACE_ADDRESS_LIMIT ? tr("Address must be 200 characters or fewer.") : valid ? tr("Location selected") : tr("Choose an address suggestion.")}</p>
       {open && !disabled && position && createPortal(
-        <div ref={popup} onBlur={blur} style={{ position: "fixed", ...position, zIndex: 400 }} className="overflow-y-auto rounded-xl border border-border bg-[var(--input-background)] text-[var(--text)] shadow-lg">
+        <div ref={popup} onBlur={blur} style={{ position: "fixed", ...position, zIndex: 400 }} className="control-popover overflow-y-auto">
           <div id={listId} role="listbox" aria-label={tr("Address suggestions")} aria-busy={loading}>
             {items.map((item, index) => <button type="button" key={item.id} id={listId + "-" + index} role="option" aria-selected={index === active} tabIndex={-1} onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActive(index)} onClick={() => choose(item)} className={`block min-h-12 w-full cursor-pointer px-4 py-3 text-left text-base leading-6 hover:bg-surface-muted ${index === active ? "bg-surface-muted" : ""}`}>{item.label}</button>)}
           </div>

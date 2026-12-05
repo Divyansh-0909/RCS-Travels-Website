@@ -2,18 +2,14 @@ import { useLanguage as useCopyLanguage } from "../i18n";
 import { driverCopy as dc } from "../lib/copy";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, Dimensions, Pressable, View } from 'react-native';
-import { cssInterop } from 'nativewind';
-import { ListIcon, XIcon } from 'phosphor-react-native';
+import { ListIcon, XIcon } from './ui/BrandIcons';
 import Animated, { FadeIn, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { useLocation, useNavigate } from 'react-router-native';
 import AppText from './AppText';
 import { tabsFor } from './ui/tabs';
 import { useDriver } from '../hooks/useDriver';
 import rideChrome from '../theme/rideChrome';
-
-const asThemed = { className: { target: false, nativeStyleToProp: { color: true } } } as const;
-const Burger = cssInterop(ListIcon, asThemed);
-const Cross = cssInterop(XIcon, asThemed);
+import { useTheme } from '../theme/ThemeContext';
 
 /**
  * The tab bar, folded into a drawer for the length of a ride.
@@ -69,7 +65,7 @@ export const RideMenuButton = () => {
             className="flex-row items-center gap-3 rounded-full bg-strong p-3"
         >
             <View className="w-[22px] h-[22px] items-center justify-center">
-                <Burger size={20} weight="bold" className="text-white" />
+                <ListIcon size={20} weight="bold" color={rideChrome.foreground} />
             </View>
         </Pressable>
     );
@@ -78,6 +74,7 @@ export const RideMenuButton = () => {
 export const RideMenuDrawer = () => {
     useCopyLanguage();
     const { open, setOpen } = useRideMenu();
+    const { colors } = useTheme();
     const { profile } = useDriver();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -100,6 +97,7 @@ export const RideMenuDrawer = () => {
     const canDrive = profile?.onboarding?.canDrive ?? false;
     const owesRides = (profile?.onboarding?.assignedRides ?? 0) > 0;
     const hasActiveRide = owesRides;
+    const iconColor = hasActiveRide ? colors.ink : colors.onStrong;
     const tabs = useMemo(
         () => tabsFor(canDrive, owesRides),
         [canDrive, owesRides],
@@ -145,7 +143,7 @@ export const RideMenuDrawer = () => {
                         hitSlop={10}
                         style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
                     >
-                        <Cross size={22} weight="bold" className={hasActiveRide ? 'text-ink' : 'text-on-strong'} />
+                        <XIcon size={22} weight="bold" color={iconColor} />
                     </Pressable>
                 </View>
 
@@ -171,7 +169,7 @@ export const RideMenuDrawer = () => {
                                 <tab.Icon
                                     size={22}
                                     weight={isSelected ? 'fill' : 'regular'}
-                                    className={hasActiveRide ? 'text-ink' : 'text-on-strong'}
+                                    color={iconColor}
                                 />
                             </View>
                             <AppText

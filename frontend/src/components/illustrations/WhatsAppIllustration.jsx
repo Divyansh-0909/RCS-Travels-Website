@@ -1,6 +1,6 @@
+import { Icon as BrandIcon } from '@/components/icons/Icon.jsx';
 import { websiteCopy as dc } from "../../i18nCopy";
 import chatBg from "../../assets/chat-bg.webp"
-import waLogo from "../../assets/whatsapp-logo.webp"
 import { supportPhoneDisplay } from "../../constants/support"
 
 /* Illustration 3 — Book via WhatsApp */
@@ -41,7 +41,7 @@ const WhatsAppIllustration = () => (
         {/* bottom center row — "via WhatsApp" + "30 sec to book" */}
         <div style={{ position: "absolute", bottom: "14px", left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: "15px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                <img src={waLogo} alt="WhatsApp" style={{ width: "20px", height: "20px", borderRadius: "50%" }}/>
+                <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" style={{ width: "20px", height: "20px", borderRadius: "50%" }}/>
                 <span style={{ color: "#8696A0", fontSize: "11px", fontWeight: "600", fontFamily: "Poppins, sans-serif" }}>{dc("Book via WhatsApp ·") + " "}{supportPhoneDisplay()}</span>
             </div>
             {/* <div className="flex justify-center items-center" style={{ background: "white", height: "20px", borderRadius: "20px", padding: "4px 10px" }}>

@@ -10,7 +10,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { CarIcon, CaretDownIcon } from 'phosphor-react-native';
+import { CarIcon, CaretDownIcon } from '../components/ui/BrandIcons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-native';
 import AppText from '../components/AppText';
 import BackButton from '../components/ui/BackButton';

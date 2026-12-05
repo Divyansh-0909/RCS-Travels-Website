@@ -1,13 +1,13 @@
+import { Icon as BrandIcon } from '@/components/icons/Icon.jsx';
 import IconButton from "./ui/IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { useState } from "react";
 import { mdiKeyboardBackspace } from '@mdi/js';
 import Button from "./ui/Button";
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
-import waLogo from '../assets/whatsapp-logo.webp';
 import { openSupportWhatsApp } from "../constants/support";
 import RoutePanel from "./ui/RoutePanel";
 import { SAFE_ROUTE_SURCHARGE } from "../constants/fares";
@@ -253,7 +253,7 @@ const RideDetails = ({ prop }) => {
                     prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)", border: false }}
                 >
                     <span className="flex items-center justify-center gap-2 text-base">
-                        <img src={waLogo} alt="WhatsApp" className="h-6 w-6" />{dc("Talk to support")}</span>
+                        <BrandIcon name="whatsapp" aria-hidden={false} role="img" aria-label="WhatsApp" className="h-6 w-6" />{dc("Talk to support")}</span>
                 </Button>
                 {/* Once the driver verifies the OTP the status becomes
                     `started`, and customer self-cancellation is no longer

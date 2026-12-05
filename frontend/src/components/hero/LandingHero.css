@@ -36,7 +36,7 @@
 .hero-destination-label { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; text-align: left; padding-right: 8px; font-size: 18px; line-height: 20px; cursor: pointer; border-radius: 999px 0 0 999px; }
 .hero-destination-label svg { flex-shrink: 0; }
 .hero-now { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; min-width: 78px; padding: 8px 12px; border-radius: 999px; background: var(--strong); color: var(--on-strong); font-size: 14px; font-weight: 600; cursor: pointer; }
-.hero-destination button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.hero-destination :is(button, .hero-destination-label):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .hero-scene { position: relative; width: min(max(81.7vw, 118.75svh), 1520px); aspect-ratio: 1997 / 810; flex-shrink: 0; left: 50%; transform: translateX(-50%); margin: auto 0 0; }
 .hero-copy { margin-bottom: 32px; }
 .hero-scenery { position: absolute; inset: 0 0 40px; overflow: hidden; }

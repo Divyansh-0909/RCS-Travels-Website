@@ -5,10 +5,9 @@ import PillControl from "../components/ui/PillControl";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react"
-import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
-import Icon from '@mdi/react';
-import { mdiPlus, mdiClose, mdiLock, mdiTrayArrowDown, mdiCheck, mdiContentCopy, mdiMagnify, mdiTuneVertical, mdiSortCalendarDescending, mdiSortCalendarAscending, mdiCarOutline, mdiCalendarRange, mdiChevronDown } from '@mdi/js';
+import Icon from '@/components/icons/Icon.jsx';
+import { mdiPlus, mdiClose, mdiLock, mdiTrayArrowDown, mdiCheck, mdiMagnify, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
@@ -22,10 +21,14 @@ import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import RideHistorySkeleton from "../components/RideHistorySkeleton";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
-import { vehicleLabel, statusChip, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
+import { vehicleLabel, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
 import { RideRecordCard } from "../components/ui/RecordCard";
+import RecordDetailSheet from "../components/ui/RecordDetailSheet";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
-import Chips, { filterLabel, filterField } from "../components/ui/Chips";
+import ListFilterPopover, { ALL } from "../components/ui/ListFilterPopover";
+import { Button as AdminButton } from "../components/responsibility/ui/button";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../components/responsibility/ui/select";
+import { Dialog, DialogContent } from "../components/responsibility/story/ui/motion-dialog";
 import { COMPLAINT_OPTIONS } from "../constants/complaints";
 import { CUSTOMER_CANCELLATION_REASONS, OTHER_CANCELLATION_REASON, cancellationChargeForChoice, cancellationReasonForApi } from "../constants/cancellation";
 import { useWebsiteCopy } from "../hooks/useWebsiteCopy";
@@ -37,33 +40,10 @@ const items = MANAGE_ACCOUNT_SECTIONS
 
 const rideStatuses = ["pending", "confirmed", "assigned", "en_route", "reached", "started", "completed", "cancelled"]
 const customerCancellableStatuses = new Set(["pending", "payment_pending", "confirmed", "assigned", "en_route", "reached"])
-// One filter chip per car.
-const vehicleOptions = VEHICLE_CLASS_NAMES.map(cls => ({ value: cls, label: vehicleLabel(cls) }))
-const rideFilterSections = ["Status", "Vehicle type", "Dates"]
-const rideFilterSectionIcons = { Status: mdiTuneVertical, "Vehicle type": mdiCarOutline, Dates: mdiCalendarRange }
-
-// Match the admin dashboard's booking-detail panel exactly so ride history and
-// admin bookings use the same interaction and visual hierarchy.
-const DetailModal = ({ title, onClose, children }) => createPortal(
-    <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="fixed left-1/2 top-1/2 z-200 flex h-[100dvh] w-screen max-h-none max-w-none -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-none border-0 bg-surface-muted shadow-2xl animate-datetime motion-reduce:animate-none sm:h-auto sm:max-h-[calc(100dvh-24px)] sm:w-[760px] sm:max-w-[calc(100vw-24px)] sm:rounded-2xl sm:border sm:border-border/60"
-    >
-        <div className="flex shrink-0 items-center justify-between px-4 pt-4 sm:px-5 sm:pt-5">
-            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink">{title}</h2>
-            <IconButton type="button" aria-label={dc("Close")} onClick={onClose} className="flex"><Icon path={mdiClose} size={0.9} /></IconButton>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto bg-surface-muted py-4 pl-4 pr-1 sm:flex-auto sm:px-5 sm:py-5">
-            <div className="flex w-full flex-col gap-4">{children}</div>
-        </div>
-    </section>,
-    document.body,
-)
+const defaultRideFilters = { status: ALL, vehicleClass: ALL, startDate: "", endDate: "" }
 
 const DetailCard = ({ children, className = "" }) => (
-    <div className={`w-full rounded-2xl border border-border/50 bg-surface p-4 sm:p-5 ${className}`}>{children}</div>
+    <div className={`sheet-panel w-full rounded-2xl bg-surface-muted p-4 sm:p-5 ${className}`}>{children}</div>
 )
 
 const DetailLabel = ({ children }) => (
@@ -103,25 +83,19 @@ const ManageAccount = () => {
     const [genderSelected, setGenderSelected] = useState("Not Selected")
     const [fieldValue, setFieldValue] = useState("")
     const [confirmText, setConfirmText] = useState("")
-    const [dropdownExpand, setDropdownExpand] = useState(false)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [downloading, setDownloading] = useState(false)
     const [downloadError, setDownloadError] = useState(null)
-    const genderDropdown = useExitAnim(dropdownExpand, 220)
     const [bookings, setBookings] = useState(null)
     const [rideError, setRideError] = useState(null)
     const [detailRideId, setDetailRideId] = useState(null)
+    const [detailOpen, setDetailOpen] = useState(false)
+    const detailTriggerRef = useRef(null)
     const [copied, setCopied] = useState(false)
     const [rideSearch, setRideSearch] = useState("")
-    const [rideSearchActive, setRideSearchActive] = useState(false)
     const [rideOrder, setRideOrder] = useState(true) // true = as returned (newest first)
-    const [rideStatus, setRideStatus] = useState(null)
-    const [rideVehicleClass, setRideVehicleClass] = useState(null)
-    const [rideStartDate, setRideStartDate] = useState(null)
-    const [rideEndDate, setRideEndDate] = useState(null)
-    const [rideFilterExpand, setRideFilterExpand] = useState(false)
-    const [rideFilterSection, setRideFilterSection] = useState(0)
+    const [rideFilters, setRideFilters] = useState(defaultRideFilters)
     const [rideLoading, setRideLoading] = useState(false)
     const [cancelConfirmation, setCancelConfirmation] = useState(null)
     const [complaintRide, setComplaintRide] = useState(null)
@@ -137,7 +111,6 @@ const ManageAccount = () => {
     const rideSearchInit = useRef(true)
     const rideDebounceRef = useRef(undefined)
     const rideReqRef = useRef(0)
-    const rideFilterDropdown = useExitAnim(rideFilterExpand, 300)
     const notifyRefreshFailed = useRefreshNotice(state => state.notifyRefreshFailed)
     const clearRefreshNotice = useRefreshNotice(state => state.clearRefreshNotice)
     // Guards the profile refresh (and its retry) against landing after unmount.
@@ -208,23 +181,40 @@ const ManageAccount = () => {
 
     // Backend rejects 1-char searches (min 2), so send null below that
     const rideSearchParam = rideSearch.trim().length >= 2 ? rideSearch.trim() : null
-    const rideFiltersActive = !!(rideSearchParam || rideStatus || rideVehicleClass || rideStartDate || rideEndDate)
+    const rideFilterCount = Object.keys(defaultRideFilters).filter(key => rideFilters[key] !== defaultRideFilters[key]).length
+    const rideFiltersActive = Boolean(rideSearchParam || rideFilterCount)
+    const rideFilterFields = [
+        { key: "status", label: tr("Status"), type: "select", options: [[ALL, tr("Any status")], ...rideStatuses.map(status => [status, tr(status.replaceAll("_", " "))])] },
+        { key: "vehicleClass", label: tr("Vehicle type"), type: "select", options: [[ALL, tr("Any vehicle")], ...VEHICLE_CLASS_NAMES.map(vehicle => [vehicle, vehicleLabel(vehicle)])] },
+        { key: "startDate", label: tr("Start date"), type: "date", placeholder: tr("Pick a date") },
+        { key: "endDate", label: tr("End date"), type: "date", placeholder: tr("Pick a date") },
+    ]
 
     // Clearing filters is no help when the only thing narrowing the list is the
     // search box, so the escape route matches whichever is actually set.
-    const rideEmptyEscape = (rideStatus || rideVehicleClass || rideStartDate || rideEndDate)
-        ? { get "label"() { return dc("Clear filters"); }, onClick: clearRideFilters }
+    const rideEmptyEscape = rideFilterCount
+        ? { get "label"() { return dc("Clear filters"); }, onClick: () => applyRideFilters(defaultRideFilters) }
         : rideSearchParam
             ? { get "label"() { return dc("Clear search"); }, onClick: () => setRideSearch("") }
             : undefined
 
-    async function searchRides(e, overrides = {}) {
-        e?.preventDefault()
+    async function searchRides(overrides = {}, filters = rideFilters) {
         const id = ++rideReqRef.current
         setRideError(null)
         setRideLoading(true)
         try {
-            const data = await getMyBookings({ search: rideSearchParam, status: rideStatus, vehicleClass: rideVehicleClass, startDate: rideStartDate, endDate: rideEndDate, sortOrder: rideOrder ? "desc" : "asc", page: ridePage, limit: rideLimit, ...overrides })
+            const { status, vehicleClass, startDate, endDate } = filters
+            const data = await getMyBookings({
+                search: rideSearchParam,
+                status: status === ALL ? null : status,
+                vehicleClass: vehicleClass === ALL ? null : vehicleClass,
+                startDate: startDate || null,
+                endDate: endDate || null,
+                sortOrder: rideOrder ? "desc" : "asc",
+                page: ridePage,
+                limit: rideLimit,
+                ...overrides,
+            })
             if (id !== rideReqRef.current) return // a newer request superseded this one
             if (data?.error) {
                 setRideError(data.error)
@@ -274,14 +264,14 @@ const ManageAccount = () => {
     function toggleRideSortOrder() {
         const nextOrder = !rideOrder
         setRideOrder(nextOrder)
-        setDetailRideId(null)
+        closeRideDetails()
 
         if (ridePage !== 1) {
             setRidePage(1)
             return
         }
 
-        searchRides(null, { sortOrder: nextOrder ? "desc" : "asc" })
+        searchRides({ sortOrder: nextOrder ? "desc" : "asc" })
     }
 
     // Debounced search: fire 400ms after typing stops; 1-char input is skipped.
@@ -296,13 +286,13 @@ const ManageAccount = () => {
         return () => clearTimeout(rideDebounceRef.current)
     }, [rideSearch])
 
-    function applyRideFilters() {
-        setRideFilterExpand(false)
+    function applyRideFilters(filters) {
+        setRideFilters(filters)
         if (ridePage !== 1) {
             setRidePage(1)
             return
         }
-        searchRides()
+        searchRides({}, filters)
     }
 
     const copyRideId = (id) => {
@@ -372,16 +362,6 @@ const ManageAccount = () => {
     // Sort still flips the current page client-side, same as the admin dashboard.
     const orderedBookings = bookings ?? []
 
-    function clearRideFilters() {
-        setRideStatus(null); setRideVehicleClass(null); setRideStartDate(null); setRideEndDate(null)
-        setRideFilterExpand(false)
-        if (ridePage !== 1) {
-            setRidePage(1)
-            return
-        }
-        searchRides(null, { status: null, vehicleClass: null, startDate: null, endDate: null })
-    }
-
     const lockedFields = ["Name", "Phone number"]
     // Locked rows carry [label, value, popup heading, popup description].
     const AccountInfo_items = [
@@ -392,16 +372,15 @@ const ManageAccount = () => {
         ["DOB", dob]
     ]
 
-    // The panel outlives `expanded` by the length of its exit animation — it has
-    // to, or it would vanish the instant it started leaving and strand the dim
-    // behind it. So what it renders comes from the last row opened, not from the
-    // live state.
+    // Keep the previous editor content in place through the dialog's exit.
     const fieldPanel = useExitAnim(!!expanded, 300)
     const lastExpanded = useRef(null)
     if (expanded) lastExpanded.current = expanded
     const panel = expanded ?? lastExpanded.current
     const field = panel && panel[0]
     const isLocked = lockedFields.includes(field)
+    const editorTitle = isLocked ? panel[2] : panel === "deactivate" ? dc("Before you deactivate") : panel === "drivers" ? dc("What your driver sees") : field ? dc(field) : ""
+    const editorDescription = isLocked ? panel[3] : panel === "deactivate" ? dc("This can't be undone.") : panel === "drivers" ? dc("The details shared with a driver when they accept your ride.") : fieldDescriptions[field] ? dc(fieldDescriptions[field]) : undefined
 
     // Keyed on `expanded` rather than `field`, since `field` now survives the
     // close: this has to run on every open, so reopening the same row clears
@@ -549,7 +528,11 @@ const ManageAccount = () => {
         : null
     const activeRideUpcoming = activeRide ? new Date(activeRide.scheduledAt) > new Date() : false
     const closeRideDetails = () => {
+        setDetailOpen(false)
+    }
+    const finishClosingRideDetails = () => {
         setDetailRideId(null)
+        setCopied(false)
         setCancelConfirmation(null)
         setComplaintRide(null)
         setComplaintError(null)
@@ -562,14 +545,13 @@ const ManageAccount = () => {
             onSelect={(i) => { setSelected(i); setRideScrolled(false); closeRideDetails() }}
             title={tr("Manage Account")}
             startOnContent={items.includes(requestedTab)}
-            panelOpen={!!expanded || rideFilterExpand || !!activeRide}
-            onPanelClose={() => { setExpanded(null); setRideFilterExpand(false); closeRideDetails() }}
         >
+                    <Dialog open={detailOpen && Boolean(activeRide)} onOpenChange={setDetailOpen} onOpenChangeComplete={open => { if (!open) finishClosingRideDetails() }}>
                     {activeRide && (
-                    <DetailModal title={tr("Ride details")} onClose={closeRideDetails}>
-                        <div className="w-full overflow-hidden rounded-2xl border border-border/50 bg-surface">
-                            <div className={`${statusChip(activeRide.status)} w-full py-2 text-center text-xs font-semibold uppercase tracking-[0.12em]`}>
-                                {activeRide.status.replace(/_/g, " ")}
+                    <RecordDetailSheet title={tr("Ride details")} copied={copied} restoreFocus={() => detailTriggerRef.current?.isConnected ? detailTriggerRef.current : null}>
+                        <div className="sheet-panel w-full overflow-hidden rounded-2xl bg-surface-muted">
+                            <div className="border-b border-border/50 px-4 py-2 text-center">
+                                <span className="record-card__status" data-status={activeRide.status}>{activeRide.status.replaceAll("_", " ")}</span>
                             </div>
                             <div className="p-4 sm:p-5">
                                 <div className="min-w-0">
@@ -743,7 +725,7 @@ const ManageAccount = () => {
                                             type="button"
                                             disabled={!complaintReasons.length || complaintBusy}
                                             onClick={() => saveComplaint(activeRide.id)}
-                                            className="rounded-full bg-primary font-semibold text-on-primary transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="rounded-full bg-primary font-semibold text-on-primary transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {complaintBusy ? tr("Saving…") : tr("Submit complaint")}
                                         </ActionControl>
@@ -754,26 +736,17 @@ const ManageAccount = () => {
                                 </div>
                             )}
                         </DetailCard>
-                    </DetailModal>
+                    </RecordDetailSheet>
                     )}
+                    </Dialog>
 
-                    {/* Keep the editor above AccountLayout's body-level dim. */}
-                    {fieldPanel.mounted && createPortal(
-                    <section
-                        role="dialog" aria-modal="true" aria-labelledby="account-edit-title"
-                        className={`${fieldPanel.closing ? "animate-datetime-out pointer-events-none" : "animate-datetime"} z-200 flex w-[min(310px,calc(100vw-24px))] max-h-[calc(100dvh-96px)] flex-col items-center justify-start overflow-y-auto rounded-2xl border border-border bg-strong px-4 py-6 text-base font-medium text-on-strong shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] fixed left-1/2 top-1/2 -translate-x-1/2 mt-10 -translate-y-1/2`}
-                    >
-                        <IconButton onClick={() => setExpanded(null)} aria-label={dc("Close")} icon={mdiClose} className="right-4 top-4 absolute" />
-
+                    <Dialog open={Boolean(expanded)} onOpenChange={open => { if (!open) setExpanded(null) }}>
+                    {fieldPanel.mounted && <DialogContent title={editorTitle} description={editorDescription} icon={null} className="max-w-sm">
                         {isLocked
                             ? <div className="flex flex-col justify-center px-3 w-full items-center text-center">
                                 <ErrorMark className="mb-2" size={140} />
-                                <h2 id="account-edit-title" className="px-8 text-2xl">{panel[2]}</h2>
-                                <p className="mt-1 text-sm text-[var(--foreground-muted)]/70">{panel[3]}</p>
                             </div>
                             : <div className="flex flex-col gap-3 w-full justify-center px-3 pt-3 items-center text-center">
-                                <h2 id="account-edit-title" className="px-8 text-2xl">{panel === "deactivate" ? dc("Before you deactivate") : panel === "drivers" ? dc("What your driver sees") : dc(field)}</h2>
-                                <p className="-mt-2 mb-5 text-sm text-[var(--foreground-muted)]/70">{panel === "deactivate" ? dc("This can't be undone.") : panel === "drivers" ? dc("The details shared with a driver when they accept your ride.") : dc(fieldDescriptions[field])}</p>
 
                                 {panel === "drivers" && (
                                     <div className="w-full flex flex-col gap-4 mb-1 text-left">
@@ -813,42 +786,16 @@ const ManageAccount = () => {
                                     </div>
                                 )}
 
-                                {/* Gender — dropdown selector */}
-                                <div onClick={() => setDropdownExpand(!dropdownExpand)} className={`${field === "Gender" ? "block" : "hidden"} relative w-full cursor-pointer flex items-center rounded-xl py-2 justify-between px-3 border border-[var(--foreground)]/30`}>
-                                    <h4 className={`${genderSelected === "Not Selected" && "text-[var(--foreground-muted)]/50"} text-lg`}>{dc(genderSelected)}</h4>
-                                    <Icon path={mdiChevronDown} style={{
-                                        transform: dropdownExpand
-                                            ? "rotate(180deg)"
-                                            : "rotate(0deg)",
-                                    }} size={1} />
-                                    {/* gender dropdown */}
-                                    {genderDropdown.mounted && (
-                                        <Button
-                                            prop={{
-                                                variant: "dropdown",
-                                                width: "220px",
-                                            }}
-                                            className={` ${genderDropdown.closing ? "animate-dropdown-out" : "animate-dropdown"
-                                                } absolute z-10 scale-[1] sm:scale-[1.1] top-12 active:opacity-[1] hover:opacity-[1]`}
-                                        >
-                                            <div className="flex flex-col items-start">
-                                                {genderOptions.map((option) => (
-                                                    <div
-                                                        key={dc(option)}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setGenderSelected(option);
-                                                            setDropdownExpand(false);
-                                                        }}
-                                                        className="w-full cursor-pointer flex items-center gap-2 py-3 text-on-strong"
-                                                    >
-                                                        {option}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </Button>
-                                    )}
-                                </div>
+                                {field === "Gender" && (
+                                    <Select value={genderSelected === "Not Selected" ? "" : genderSelected} onValueChange={setGenderSelected}>
+                                        <SelectTrigger aria-label={tr("Gender")} className={fieldClass}>
+                                            <SelectValue placeholder={tr("Not Selected")} />
+                                        </SelectTrigger>
+                                        <SelectContent position="popper" className="z-[210]!">
+                                            {genderOptions.map(option => <SelectItem key={option} value={option}>{tr(option)}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                )}
 
                                 {(field === "Emergency Contact" || field === "DOB") && (
                                     <input
@@ -895,100 +842,44 @@ const ManageAccount = () => {
                                     {loading ? dc("Deactivating…") : dc("Deactivate")}
                                 </Button>
                             </div>}
-                    </section>,
-                    document.body,
-                    )}
-            {/* "Copied to clipboard" pill for the ride history tab */}
-            <div
-                className={`${copied ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"} flex justify-center items-center w-[230px] fixed z-100 left-1/2 -translate-x-1/2 bottom-8 sm:bottom-10 bg-primary text-on-primary text-sm font-semibold px-5 py-3 rounded-full shadow-lg gap-2 transition-[opacity,transform] duration-300`}
-            >
-                <Icon path={mdiContentCopy} size={0.7} />{dc("Copied to clipboard")}</div>
+                    </DialogContent>}
+                    </Dialog>
             {items[selected] === RIDE_TAB
                 ? <>
-                    {/* Sectioned filter panel — same shell as the admin dashboard's; Apply refetches page 1 */}
-                    {rideFilterDropdown.mounted && createPortal(
-                        <section
-                            role="dialog"
-                            aria-modal="true"
-                            aria-label={tr("Filters")}
-                            className={`${rideFilterDropdown.closing ? "animate-datetime-out" : "animate-datetime"} fixed z-200 flex overflow-hidden bg-surface-muted text-ink shadow-2xl motion-reduce:animate-none max-sm:inset-0 max-sm:h-dvh max-sm:w-screen max-sm:rounded-none sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[680px] sm:max-w-[calc(100vw-48px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border/60`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <div className="flex h-full min-h-0 w-full flex-col text-left sm:h-auto">
-                                <div className="flex min-h-0 flex-1 items-stretch gap-3 p-3 sm:min-h-[360px] sm:max-h-[70vh] sm:p-4">
-                                    {/* Section list */}
-                                    <nav className="w-[43%] shrink-0 overflow-y-auto border-r border-border/50 pr-2 sm:w-[210px] sm:pr-3" aria-label={tr("Filter sections")}>
-                                        <div className="flex flex-col gap-1">
-                                        {rideFilterSections.map((s, i) => (
-                                            <button
-                                                type="button"
-                                                key={s}
-                                                onClick={() => setRideFilterSection(i)}
-                                                aria-current={i === rideFilterSection ? "page" : undefined}
-                                                className={`flex w-full cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${i === rideFilterSection
-                                                    ? "bg-surface font-semibold text-ink"
-                                                    : "text-ink-muted hover:bg-surface/70 hover:text-ink"}`}
-                                            >
-                                                <Icon path={rideFilterSectionIcons[s]} size={0.82} className="shrink-0" />
-                                                <span className="min-w-0 truncate">{tr(s)}</span>
-                                            </button>
-                                        ))}
-                                        </div>
-                                    </nav>
-                                    {/* Active section's options */}
-                                    <div className="min-w-0 flex-1 overflow-y-auto rounded-2xl border border-border/50 bg-surface p-4 sm:p-5">
-                                        <div className="flex min-h-full flex-col gap-3">
-                                        <h4 className="text-base font-semibold text-ink">{tr(rideFilterSections[rideFilterSection])}</h4>
-                                        {rideFilterSection === 0 && <Chips options={rideStatuses.map(s => ({ value: s, label: s.replace("_", " ") }))} value={rideStatus} onChange={setRideStatus} />}
-                                        {rideFilterSection === 1 && <Chips options={vehicleOptions} value={rideVehicleClass} onChange={setRideVehicleClass} />}
-                                        {rideFilterSection === 2 && (
-                                            <>
-                                                <label className={filterLabel}>{tr("Start date")}</label>
-                                                <input type="text" value={rideStartDate ?? ""} onChange={(e) => setRideStartDate(e.target.value || null)} placeholder={dc("YYYY-MM-DD")} className={filterField} />
-                                                <label className={filterLabel}>{tr("End date")}</label>
-                                                <input type="text" value={rideEndDate ?? ""} onChange={(e) => setRideEndDate(e.target.value || null)} placeholder={dc("YYYY-MM-DD")} className={filterField} />
-                                            </>
-                                        )}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex w-full shrink-0 gap-2 border-t border-border/50 px-3 py-3 sm:px-4 sm:py-4">
-                                    <ActionControl type="button" onClick={clearRideFilters} className="flex flex-1 cursor-pointer items-center justify-center rounded-xl border border-border/60 bg-surface font-medium text-ink transition-[background-color,transform] duration-150 ease-out hover:bg-surface/70 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{tr("Clear")}</ActionControl>
-                                    <ActionControl type="button" onClick={applyRideFilters} className="flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-primary font-semibold text-on-primary transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{tr("Apply")}</ActionControl>
-                                </div>
-                            </div>
-                        </section>,
-                        document.body,
-                    )}
-                    {/* Toolbar: sort order, filter panel toggle, debounced search, pagination */}
-                    <form onSubmit={(e) => { e.preventDefault(); clearTimeout(rideDebounceRef.current); runRideSearch() }} className="flex w-full flex-wrap justify-between px-4 max-sm:px-0 gap-2 gap-y-3 items-center">
-                        <div className="flex w-fit max-sm:w-full max-sm:flex-wrap justify-start gap-2 items-center">
-                        <div className={`${fieldGeometry} ${fieldSurface} flex items-center gap-2 w-[min(320px,28vw)]! max-sm:w-full! ${rideSearchActive ? "border-primary" : "border-[var(--input-border)]"}`}>
-                            <Icon path={mdiMagnify} size={0.9} className="cursor-pointer text-sm sm:text-lg hover:text-[var(--text-foreground)] transition-color duration-300 text-[var(--text-foreground)]/40" />
-                            <input
-                                onFocus={() => setRideSearchActive(true)}
-                                onBlur={() => setRideSearchActive(false)}
-                                type="text"
-                                name="ride-search"
-                                id="ride-search"
-                                value={rideSearch}
-                                onChange={(e) => setRideSearch(e.target.value)}
-                                placeholder={dc("Location, driver, ID")}
-                                className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-[var(--text)] outline-none"
-                            />
-                        </div>
-                        <PillControl type="button" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} faceClassName="bg-[var(--input-background)] text-[var(--text)] hover:opacity-90">
-                            <Icon path={rideOrder ? mdiSortCalendarDescending : mdiSortCalendarAscending} size={2 / 3} />
-                            <span>{tr("Sort")}</span>
-                        </PillControl>
-                        <PillControl type="button" onClick={() => setRideFilterExpand(!rideFilterExpand)} faceClassName="bg-[var(--input-background)] text-[var(--text)] hover:opacity-90">
-                            <Icon path={mdiTuneVertical} size={2 / 3} className="rotate-[90deg]" />
-                            <span>{tr("Filter")}</span>
-                        </PillControl>
-                        </div>
-                        {ridePagination && <div className="max-sm:hidden">{ridePagination}</div>}
-                    </form>
-                    <div onScroll={(e) => setRideScrolled(e.currentTarget.scrollTop > 4)} className="w-full min-w-0 max-w-full flex-1 min-h-0 overflow-x-hidden overflow-y-auto mt-4 px-4 max-sm:px-0">
+                     <div className="account-pane__toolbar px-4 max-sm:px-0">
+                         <form role="search" onSubmit={(event) => { event.preventDefault(); clearTimeout(rideDebounceRef.current); runRideSearch() }} className="account-pane__search-form lg:max-w-xs">
+                             <label className="account-pane__search">
+                                 <Icon path={mdiMagnify} size={0.85} className="shrink-0 text-ink-muted" aria-hidden="true" />
+                                 <input
+                                     aria-label={tr("Search")}
+                                     type="text"
+                                     name="ride-search"
+                                     value={rideSearch}
+                                     onChange={(event) => setRideSearch(event.target.value)}
+                                     placeholder={tr("Search")}
+                                     className="w-full min-w-0 border-0 bg-transparent text-ink outline-none"
+                                 />
+                             </label>
+                         </form>
+                         <AdminButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
+                             <Icon path={rideOrder ? mdiSortCalendarDescending : mdiSortCalendarAscending} aria-hidden="true" />
+                         </AdminButton>
+                         <ListFilterPopover
+                             idPrefix="ride-history-filter"
+                             triggerLabel={tr("Filter")}
+                             triggerClassName="account-pane__tool"
+                             title={tr("Filter rides")}
+                             fields={rideFilterFields}
+                             value={rideFilters}
+                             defaults={defaultRideFilters}
+                             count={rideFilterCount}
+                             resetLabel={tr("Reset")}
+                             applyLabel={tr("Apply")}
+                             onApply={applyRideFilters}
+                         />
+                         {ridePagination && <div className="ml-auto max-sm:hidden">{ridePagination}</div>}
+                     </div>
+                    <div data-page-scroll onScroll={(e) => setRideScrolled(e.currentTarget.scrollTop > 4)} className="w-full min-w-0 max-w-full flex-1 min-h-0 overflow-x-hidden overflow-y-auto mt-4 px-4 max-sm:px-0">
                     {/* Top fade — sticky so it hugs the scroll edge; hidden until the list is actually scrolled. */}
                     <div aria-hidden="true" className={`${rideScrolled ? "opacity-100" : "opacity-0"} pointer-events-none sticky top-0 z-10 h-14 -mb-14 w-full bg-gradient-to-b from-[var(--foreground)] to-transparent transition-opacity duration-300`} />
                     {rideError
@@ -1028,7 +919,11 @@ const ManageAccount = () => {
                             <RideRecordCard
                                 key={booking.id}
                                 booking={booking}
-                                onClick={() => { setExpanded(null); setRideFilterExpand(false); setDetailRideId(booking.id) }}
+                                onClick={event => {
+                                    detailTriggerRef.current = event.currentTarget
+                                    setDetailRideId(booking.id)
+                                    setDetailOpen(true)
+                                }}
                             />
                         ))}
                         </div>

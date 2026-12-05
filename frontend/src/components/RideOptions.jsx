@@ -1,7 +1,7 @@
 import IconButton from "./ui/IconButton";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiChevronRight, mdiClose } from "@mdi/js";
 import BackgroundPanel from "./ui/BackgroundPanel";
 import { ActionControl } from "./ui/Button";
@@ -61,7 +61,7 @@ const OptionsBody = ({ options, onClose, titleId, showClose = true }) => {
             sheet is a child of that page — inherited, the title and its line
             underneath each centre on their own width and stop agreeing with
             each other or with the rows below. */}
-        <div className={`sticky top-0 z-10 flex items-start justify-between gap-4 text-left ${showClose ? "bg-[var(--background-primary)]" : "bg-immersive"}`}>
+        <div className={`sticky top-0 z-10 flex items-start justify-between gap-4 text-left ${showClose ? "bg-canvas" : "bg-[var(--frame-tray,var(--background-muted))]"}`}>
             <h3 id={titleId} className="min-w-0 flex-1 [overflow-wrap:anywhere] text-xl sm:text-2xl font-medium leading-tight text-[var(--text)]">{tr("Ride options")}</h3>
             {showClose && (
                 <IconButton type="button" onClick={onClose} aria-label={tr("Close ride options")} className="shrink-0"><Icon path={mdiClose} size={0.9} aria-hidden="true" /></IconButton>
@@ -199,7 +199,7 @@ export const RideOptionsPopover = ({ options, open, onClose, anchorRef }) => {
             // so the panel separates from what it covers instead of dissolving
             // into it. Deeper shadow than a dropdown's — this one floats over
             // four cards rather than sitting on the page.
-            className={`fixed z-[120] flex flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl bg-[var(--background-primary)] px-5 py-4 outline-none shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${closing ? "animate-datetime-out" : "animate-datetime"} motion-reduce:animate-none`}
+            className={`control-popover fixed z-[120] flex flex-col gap-3 overflow-y-auto overscroll-contain px-5 py-4 outline-none ${closing ? "animate-datetime-out" : "animate-datetime"} motion-reduce:animate-none`}
         >
             <OptionsBody options={options} onClose={onClose} titleId="ride-options-title" />
         </div>,
@@ -225,9 +225,10 @@ export const RideOptionsSheet = ({ options, open, onClose }) => {
                 press. */}
             <div
                 onClick={onClose}
-                className={`absolute inset-0 z-5 bg-black/50 ${closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
+                className={`control-dialog-backdrop absolute inset-0 z-5 ${closing ? "animate-panel-fade-out" : "animate-backdrop"} motion-reduce:animate-none`}
             />
             <BackgroundPanel
+                dialog
                 sheet
                 dismissible
                 onDismiss={onClose}

@@ -1,6 +1,5 @@
 :root { --rr-duration-menu: calc(var(--duration-feedback) * 1.5); --rr-duration-overlay: calc(var(--duration-feedback) * 2); --rr-duration-disclosure: 200ms; }
-:root[data-theme=light] { --review-dropdown-shadow: 0 16px 48px 4px rgb(0 0 0 / .14), 0 2px 6px 0 rgb(0 0 0 / .16); }
-:root[data-theme=dark] { --review-dropdown-shadow: 0 16px 48px 4px rgb(0 0 0 / .52), 0 2px 6px 0 rgb(0 0 0 / .44); }
+:root { --review-dropdown-shadow: var(--control-overlay-shadow); }
 :root[data-theme] :where(.responsibility-story, .responsibility-story-layer) :is(.case-suggestions, .case-filter-popover, .responsibility-dropdown-menu, .responsibility-select-content) { box-shadow: var(--review-dropdown-shadow); }
 .responsibility-story { min-height: 100dvh; background: var(--canvas); color: var(--ink); font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 /* Resolve the supplied palette at the theme root before legacy page overrides. */
@@ -56,7 +55,7 @@
 :where(.responsibility-story, .responsibility-story-layer) .review-dashboard-link { position: relative; display: inline-flex; align-items: center; gap: .375rem; min-height: 1.75rem; white-space: nowrap; border-radius: .375rem; }
 :where(.responsibility-story, .responsibility-story-layer) .review-dashboard-link svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 :where(.responsibility-story, .responsibility-story-layer) .review-dashboard-link::before { content: ''; position: absolute; inset: -.5rem -.25rem; }
-:where(.responsibility-story, .responsibility-story-layer) .review-dashboard-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:where(.responsibility-story, .responsibility-story-layer) .review-dashboard-link:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 2px; }
 :where(.responsibility-story, .responsibility-story-layer) .review-topbar .review-theme-toggle { position: relative; width: 1.75rem; height: 1.75rem; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border-radius: .375rem; color: var(--ink-muted); }
 :where(.responsibility-story, .responsibility-story-layer) .review-theme-toggle::before { content: ''; position: absolute; inset: -.5rem; }
 :where(.responsibility-story, .responsibility-story-layer) .app-header { height: 4rem; padding: 0 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -111,7 +110,7 @@
 :where(.responsibility-story, .responsibility-story-layer) .timeline-panel time { color: color-mix(in srgb, var(--ink-muted) 90%, var(--ink)); }
 :where(.responsibility-story, .responsibility-story-layer) .timeline-scroll { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; padding: .75rem .75rem .75rem .25rem; margin: -.75rem -.75rem -.75rem -.25rem; overflow-y: auto; overflow-x: hidden; scroll-padding-block: .75rem; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 15%, transparent) transparent; }
 :where(.responsibility-story, .responsibility-story-layer) .timeline-scroll[data-scrollable=true] { overscroll-behavior-y: contain; }
-:where(.responsibility-story, .responsibility-story-layer) .timeline-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: .5rem; }
+:where(.responsibility-story, .responsibility-story-layer) .timeline-scroll:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 4px; border-radius: .5rem; }
 :where(.responsibility-story, .responsibility-story-layer) .ride-timeline { margin: 0; padding: 0; list-style: none; }
 :where(.responsibility-story, .responsibility-story-layer) .ride-timeline > li { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr); padding: 0 0 1rem 1rem; gap: .75rem; }
 :where(.responsibility-story, .responsibility-story-layer) .ride-timeline > li::before { content: ''; position: absolute; left: calc(.25rem - .5px); top: .75rem; bottom: -.75rem; border-left: 1px solid var(--border); }
@@ -415,11 +414,11 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 :where(.responsibility-story, .responsibility-story-layer) .case-filter-popover [data-slot=popover-title] { font-size: 1rem; line-height: 1.5rem; }
 :root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-select[data-slot=select-trigger]:not(:disabled) { background: var(--input-background); border-color: var(--input-border); }
 :root[data-theme][data-input-mode=keyboard] .responsibility-story-layer .case-filter-popover .case-filter-select[data-slot=select-trigger]:focus-visible:not(:disabled),
-:root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-select[data-slot=select-trigger][aria-expanded=true]:not(:disabled) { border-color: var(--input-focus-border); }
+:root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-select[data-slot=select-trigger]:is(:focus-visible, [aria-expanded=true]):not(:disabled) { border-color: var(--input-focus-border); }
 /* A choice field is active while its own menu is expanded, not after a pointer close. */
 :root[data-theme] .responsibility-story .responsibility-review-choice:not(:disabled):not([aria-invalid=true]) { border-color: var(--input-border); }
 :root[data-theme][data-input-mode=keyboard] .responsibility-story .responsibility-review-choice:focus-visible:not(:disabled):not([aria-invalid=true]),
-:root[data-theme] .responsibility-story .responsibility-review-choice[aria-expanded=true]:not(:disabled):not([aria-invalid=true]) { border-color: var(--input-focus-border); }
+:root[data-theme] .responsibility-story .responsibility-review-choice:is(:focus-visible, [aria-expanded=true]):not(:disabled):not([aria-invalid=true]) { border-color: var(--input-focus-border); }
 :where(.responsibility-story, .responsibility-story-layer) .open-cases { min-width: 0; }
 :where(.responsibility-story, .responsibility-story-layer) .case-list-heading { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin: .5rem 0 1rem; }
 :where(.responsibility-story, .responsibility-story-layer) .case-table-frame { min-width: 0; overflow: hidden; }
@@ -434,7 +433,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 :where(.responsibility-story, .responsibility-story-layer) .case-id-copy { width: 1.5rem; height: 1.5rem; padding: 0; color: var(--ink-muted); }
 :where(.responsibility-story, .responsibility-story-layer) .case-id-cell .case-id-link { min-width: 0; }
 :where(.responsibility-story, .responsibility-story-layer) .case-id-link { font-size: .875rem; line-height: 1.25rem; font-weight: 500; text-align: left; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; white-space: nowrap; }
-:where(.responsibility-story, .responsibility-story-layer) .case-id-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 2px; }
+:where(.responsibility-story, .responsibility-story-layer) .case-id-link:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 4px; border-radius: 2px; }
 :root[data-theme] .responsibility-story.responsibility-page .case-table-frame [data-slot=table-row] .case-id-link { background: transparent; }
 :where(.responsibility-story, .responsibility-story-layer) .case-opened-time { display: block; margin-top: .125rem; color: var(--ink-muted); font-size: .75rem; }
 :where(.responsibility-story, .responsibility-story-layer) .table-sort-button { min-height: 2rem; padding: 0; }
@@ -450,6 +449,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 .responsibility-story [data-slot=checkbox-indicator] { opacity: 0; }
 .responsibility-story [data-slot=checkbox-indicator][data-checked] { opacity: 1; }
 :root[data-theme] .responsibility-story.responsibility-page .template-page [data-slot=checkbox][data-checked] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+:root[data-theme] .responsibility-story.responsibility-page .template-page [data-slot=checkbox][data-checked]:focus-visible { border-color: var(--input-focus-border); }
 @media (hover: hover) and (pointer: fine) {
   :where(.responsibility-story, .responsibility-story-layer) .case-id-link:hover { text-decoration-color: currentColor; }
   :where(.responsibility-story, .responsibility-story-layer) .case-table-frame tbody .case-row:hover { background: color-mix(in srgb, var(--surface-muted) 50%, transparent); }
@@ -524,7 +524,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
   .responsibility-story .case-table-frame :is(th, td):not([data-column=id]) { white-space: nowrap; }
 }
 
-.responsibility-story .account-messages:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: .5rem; }
+.responsibility-story .account-messages:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 4px; border-radius: .5rem; }
 
 /* Framed surfaces: a palette tray holds a filled panel. The tray carries titles,
    column headings and record links; the panel carries the content.
@@ -639,7 +639,7 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
   scrollbar-color: var(--border) transparent;
 }
 .responsibility-story .accounts-scroll[data-scrollable=true] { overscroll-behavior-y: contain; }
-.responsibility-story .accounts-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: .5rem; }
+.responsibility-story .accounts-scroll:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 3px; border-radius: .5rem; }
 .responsibility-story .accounts-content { display: grid; gap: 1rem; min-width: 0; }
 .responsibility-story .accounts-content > .small-note { margin: 0; font: inherit; }
 .responsibility-story .account-messages { display: grid; gap: .75rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
@@ -676,12 +676,12 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 .responsibility-story .choice-card[data-checked] .choice-radio { border-color: var(--primary); background: var(--primary); }
 .responsibility-story .choice-card[data-checked] .choice-radio::after { opacity: 1; transform: none; }
 .responsibility-story .choice-card[data-checked] .choice-icon { color: var(--ink); }
-.responsibility-story .choice-card:has(.choice-input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.responsibility-story .choice-card:has(.choice-input:focus-visible) { border-color: var(--input-focus-border); box-shadow: none; }
 .responsibility-story .choice-cards:disabled .choice-card { cursor: not-allowed; opacity: .55; }
 html[data-input-mode=pointer] .responsibility-story .choice-card { transition: transform var(--motion-press-duration) var(--motion-easing); }
 html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled) .choice-card:active { transform: scale(var(--motion-press-scale)); }
 @media (hover: hover) and (pointer: fine) {
-  .responsibility-story .choice-cards:not(:disabled) .choice-card:not([data-checked]):hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--input-border)); }
+  .responsibility-story .choice-cards:not(:disabled) .choice-card:not([data-checked], :has(.choice-input:focus-visible)):hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--input-border)); }
 }
 .responsibility-story .recap-list { display: grid; margin: 0; }
 .responsibility-story .recap-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .75rem; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.375rem; }
@@ -777,13 +777,14 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 }
 @media (max-width: 760px) { .responsibility-story .review-nav .step-name .skeleton-bone { max-width: 3.75rem; } }
 /* The app rail sits on the left; fixed action bars start after it. */
-.responsibility-rail-page { --app-rail-width: 3.25rem; }
+.responsibility-rail-page { --app-rail-width: 3.25rem; --app-rail-first-center: 1.625rem; }
+.responsibility-rail-page:has(.review-theme-toggle) { --app-rail-first-center: 1.875rem; }
 .responsibility-rail-page :is(.chapter-actions, .case-table-footer) { inset-inline-start: var(--app-rail-width); }
 @media (min-width: 768px) {
   .responsibility-rail-page .responsibility-story { border-top-left-radius: inherit; border-bottom-left-radius: inherit; corner-shape: inherit; }
 }
 .responsibility-story .review-topbar [data-slot=breadcrumb-link] { border-radius: .25rem; color: var(--ink-muted); }
-.responsibility-story .review-topbar [data-slot=breadcrumb-link]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.responsibility-story .review-topbar [data-slot=breadcrumb-link]:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .responsibility-story .review-topbar [data-slot=breadcrumb-link]:hover { color: var(--ink); } }
 /* A compact breadcrumb row, tight above the page heading. */
 .responsibility-story .review-topbar [data-slot=breadcrumb-list] { min-height: 1.25rem; font-size: .75rem; line-height: 1rem; }
@@ -795,6 +796,17 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 .responsibility-story .case-header-row .case-toolbar > :not(button, [data-slot=button]) { flex: 1 1 auto; min-width: 0; }
 .responsibility-story .case-header-row .case-toolbar > :is(button, [data-slot=button]):not(.review-count-action) { flex: 0 0 auto; padding-inline: 0; width: 2.25rem; justify-content: center; }
 @media (max-width: 639px) { .responsibility-story .case-header-row .case-toolbar { flex-basis: 100%; } }
+@media (1024px <= width < 1600px) and (hover: hover) and (pointer: fine) {
+  .responsibility-story .case-header-row .case-toolbar {
+    flex-basis: auto;
+    inline-size: 30rem;
+    margin-inline-start: auto;
+  }
+
+  .responsibility-story .case-header-row .case-toolbar:has(> .case-search:focus-within) {
+    inline-size: clamp(32rem, calc(20vw + 16rem), 36rem);
+  }
+}
 
 /* Step tabs: the four review steps as a row of tabs above the step heading, replacing the side rail. */
 .responsibility-story .review-shell[data-layout=tabs] { display: block; }
@@ -830,7 +842,7 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 }
 :root[data-theme] .responsibility-story.responsibility-page .choice-legend button.choice-info[type=button]:is(:hover, [data-popup-open]) { background-color: var(--surface-muted); color: var(--ink); }
 :root[data-theme] .responsibility-story.responsibility-page .choice-legend button.choice-info[type=button]:active { transform: scale(var(--motion-press-scale)); }
-.responsibility-story .choice-legend .choice-info:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.responsibility-story .choice-legend .choice-info:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 2px; }
 .responsibility-story-layer .choice-info-popup .level-info { display: grid; gap: .625rem; margin: 0; }
 .responsibility-story-layer .choice-info-popup .level-info dt { font-size: .8125rem; line-height: 1.25rem; font-weight: 500; color: var(--ink); }
 .responsibility-story-layer .choice-info-popup .level-info dd { margin: 0; font-size: .8125rem; line-height: 1.25rem; color: var(--ink-muted); }
@@ -855,7 +867,7 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 .responsibility-story-layer .choice-info-popup .level-info-policy { margin: 0; padding-top: .75rem; border-top: 1px solid var(--input-border); font-size: .75rem; line-height: 1.125rem; color: var(--ink-muted); }
 .responsibility-story-layer .choice-info-popup .level-info-link { justify-self: start; font-size: .75rem; line-height: 1rem; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; border-radius: .25rem; }
 .responsibility-story-layer .choice-info-popup .level-info-link:hover { color: var(--primary); }
-.responsibility-story-layer .choice-info-popup .level-info-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.responsibility-story-layer .choice-info-popup .level-info-link:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 2px; }
 .responsibility-story-layer .choice-info-popup .level-info-link:active { opacity: .7; }
 
 /* Card contents, after dashboardblocks Activity Feed (Record History), Comparison (Before and After)
@@ -1103,7 +1115,7 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 .responsibility-story .review-step-quarter[data-available] { color: var(--ink-muted); }
 .responsibility-story .review-step-quarter[data-reviewed] { color: var(--color-booking-success); }
 .responsibility-story .review-step-quarter[aria-current=step] { color: var(--ink); }
-.responsibility-story .review-step-quarter:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.responsibility-story .review-step-quarter:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: -2px; }
 .responsibility-story .review-step-arc { position: absolute; inset: var(--arc-inset); pointer-events: none; transform-origin: var(--arc-origin); }
 .responsibility-story .review-step-arc::before {
   content: ''; position: absolute; inset: 0; border: solid currentColor; border-width: var(--review-step-arc-width) var(--review-step-arc-width) 0 0;
@@ -1130,7 +1142,7 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 }
 .responsibility-story .review-checklist button { cursor: pointer; }
 .responsibility-story .review-checklist button:disabled { cursor: default; }
-.responsibility-story .review-checklist button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.responsibility-story .review-checklist button:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: -2px; }
 .responsibility-story .review-checklist button > span:nth-child(2) { display: grid; gap: .125rem; }
 .responsibility-story .review-checklist strong { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .responsibility-story .review-checklist small { color: var(--ink-muted); font-size: .75rem; line-height: 1rem; }

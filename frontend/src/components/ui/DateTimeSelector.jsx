@@ -2,10 +2,11 @@ import IconButton from "./IconButton";
 "use client"
 
 import * as React from "react"
-import Icon from "@mdi/react"
+import Icon from '@/components/icons/Icon.jsx'
 import { mdiClose } from "@mdi/js"
 import { useTranslation } from "react-i18next"
 import { ActionControl } from "./Button"
+import { buttonColors } from "../responsibility/ui/button"
 
 function cn(...classes) { return classes.filter(Boolean).join(" ") }
 
@@ -86,7 +87,7 @@ function WheelColumn({ items, selectedIndex, onSelect, ariaLabel, className, cyc
       onScroll={handleScroll}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative z-10 h-44 snap-y snap-mandatory overflow-y-auto overscroll-contain py-[66px] text-center outline-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--foreground)]",
+        "relative z-10 h-44 snap-y snap-mandatory overflow-y-auto overscroll-contain py-[66px] text-center outline-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden control-focus-inset",
         className,
       )}
     >
@@ -308,8 +309,10 @@ export function DateTimeSelector({ onClick, onChange, onConfirm, initial, page =
             onClick={(event) => { event.stopPropagation(); handleConfirm() }}
             disabled={!combined || isTooSoon}
             className={cn(
-              "w-full justify-center rounded-xl font-semibold transition-colors",
-              combined && !isTooSoon ? "bg-ink text-surface hover:opacity-90 cursor-pointer" : "bg-surface-muted text-ink-muted/50 cursor-not-allowed"
+              "control-button-frame w-full justify-center font-medium transition-colors",
+              combined && !isTooSoon
+                ? `${buttonColors.default} cursor-pointer`
+                : "bg-[var(--input-disabled-background,var(--input-background))] text-[var(--input-placeholder)]"
             )}
           >
             {t("dateTime.confirm")}

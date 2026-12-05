@@ -3,16 +3,20 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/components/responsibility/utils";
 import { Slot } from "radix-ui";
 
+export const buttonColors = {
+  default: "bg-primary text-on-primary hover:bg-primary/90",
+  negative: "bg-negative text-white hover:bg-negative/90 dark:bg-negative/60",
+};
+
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-base font-medium whitespace-normal break-words transition-colors motion-reduce:transition-none outline-none focus-visible:border-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-negative aria-invalid:ring-negative/20 dark:aria-invalid:ring-negative/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-base font-medium whitespace-normal break-words transition-colors motion-reduce:transition-none outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-negative aria-invalid:ring-negative/20 dark:aria-invalid:ring-negative/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-on-primary hover:bg-primary/90",
-        negative:
-          "bg-negative text-white hover:bg-negative/90 focus-visible:ring-negative/20 dark:bg-negative/60 dark:focus-visible:ring-negative/40",
+        ...buttonColors,
+        negative: buttonColors.negative,
         outline:
-          "border border-border bg-surface shadow-xs hover:bg-surface-muted hover:text-ink dark:border-border dark:bg-surface-muted/30 dark:hover:bg-surface-muted/50",
+          "control-focus-border border border-border bg-surface shadow-xs hover:bg-surface-muted hover:text-ink dark:border-border dark:bg-surface-muted/30 dark:hover:bg-surface-muted/50",
         secondary: "bg-surface-muted text-ink hover:bg-surface-muted/80",
         ghost:
           "hover:bg-surface-muted hover:text-ink dark:hover:bg-surface-muted/50",

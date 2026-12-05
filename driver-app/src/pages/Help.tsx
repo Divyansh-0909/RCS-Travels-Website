@@ -1,5 +1,5 @@
 import { driverCopy as dc } from "../lib/copy";
-import { ChatCircleIcon, EnvelopeIcon, PhoneIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { ChatCircleIcon, EnvelopeIcon, PhoneIcon, WarningCircleIcon } from '../components/ui/BrandIcons';
 import AccountRow from '../components/ui/AccountRow';
 import AccountDetailScreen, {
   AccountList,

@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { Icon, getReplacement } from '@/components/icons/Icon.jsx';
 import {
   mdiArrowLeft, mdiArrowRight, mdiArrowDown, mdiSwapVertical, mdiChevronDown,
   mdiChevronUp, mdiChevronRight, mdiContentCopy, mdiFilterVariant, mdiMagnify,
@@ -10,17 +11,20 @@ import {
   mdiInboxOutline, mdiMagnifyClose, mdiLoading, mdiCircleOutline, mdiInformationOutline, mdiMenu,
 } from '@mdi/js';
 
-// Official Pictogrammers MDI 7.4.47 paths. The compatibility exports also replace
-// icons inside the shared shadcn primitives on the Responsibility review page.
+// These exports also provide icons for the shared shadcn primitives.
 /**
  * @param {string} name
  * @param {string} path
  * @returns {import('react').ForwardRefExoticComponent<import('react').SVGProps<SVGSVGElement> & {size?: number | string, absoluteStrokeWidth?: boolean} & import('react').RefAttributes<SVGSVGElement>>}
  */
 function icon(name, path) {
+  const replacement = getReplacement(path);
   // Consume legacy outline-width props so they never reach a filled MDI SVG.
   // eslint-disable-next-line no-unused-vars
   const Component = forwardRef(function MdiIcon({ size = 24, color = 'currentColor', strokeWidth, absoluteStrokeWidth, className = '', children, ...props }, ref) {
+    if (replacement) {
+      return <Icon ref={ref} name={replacement} size={size} color={color} className={`mdi-icon ${className}`} {...props}>{children}</Icon>;
+    }
     return <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill={color} stroke="none" aria-hidden="true" focusable="false" className={`mdi-icon ${className}`} data-icon-source="mdi" data-mdi={name} {...props}><path d={path} />{children}</svg>;
   });
   Component.displayName = `MDI(${name})`;

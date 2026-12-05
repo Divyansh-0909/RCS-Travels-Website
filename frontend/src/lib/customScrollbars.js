@@ -1,72 +1,61 @@
-// Site-wide custom scrollbar.
+// Custom scrollbar for the page scroll only.
 //
-// Native scrollbars are hidden everywhere (index.css). This module finds every
-// element that scrolls vertically (plus the document itself) and draws one
-// floating "pill" beside it: a frame in the primary foreground colour, a groove
-// in the secondary background, and a handle in the main background. It works the
-// same on every device, because nothing here depends on the browser's own
-// scrollbar styling (phones and Firefox ignore that).
+// Each screen has one page scroller: the document, or on app layouts that pin the
+// viewport, the main pane that scrolls instead (PAGE_SCROLLERS). Its native
+// scrollbar is hidden (index.css, custom-scrollbar.css) and this module draws one
+// floating "pill" in its place, always at the window's right edge, vertically
+// centred. The frame uses the primary foreground, the groove the secondary
+// background, and the handle the main background.
 //
-// Desktop (fine pointer): the pill is always shown while the area can scroll.
+// Every other scroll area (panels, lists inside cards, sheets, dialogs, menus)
+// keeps the normal themed native scrollbar from index.css.
+//
+// Desktop (fine pointer): the pill is always shown while the page can scroll.
 // Touch: it appears while scrolling or dragging and fades after IDLE_MS.
 //
-// Opt out with `data-native-scrollbar` on a scroll area or any ancestor. Areas
-// that already draw their own scrollbar (a sibling whose class contains
-// "scrollbar", e.g. Base UI ScrollArea) are skipped automatically.
+// Opt out with `data-native-scrollbar` on a scroll area or any ancestor.
 import '../components/ui/custom-scrollbar.css';
 
-const FRAME_WIDTH = 28;
-const FRAME_MAX_HEIGHT = 200;
-const FRAME_EDGE_GAP = 6;     // from the scroll area's right edge
-const FRAME_PADDING = 12;     // groove inset at top and bottom
-const MIN_AREA_HEIGHT = 96;   // smaller areas get no pill
-const MIN_THUMB = 20;
+const FRAME_WIDTH = 32;
+const FRAME_MAX_HEIGHT = 120;
+const FRAME_EDGE_GAP = 10;    // from the window's right edge
+const FRAME_PADDING = 10;     // groove inset at top and bottom
+const MIN_AREA_HEIGHT = 96;   // shorter pages get no pill
+const MIN_THUMB = 16;
 const IDLE_MS = 1200;
 
-const bars = new Map();
+// Keep in step with the matching selector list in custom-scrollbar.css.
+const PAGE_SCROLLERS = '[data-page-scroll], .account-pane__section-menu, .account-pane__body, .account-pane__body > :is(ul, .account-pane__fill)';
+const FLOATING_SURFACES = 'dialog, [role="dialog"], [role="menu"], [role="listbox"], [data-slot="dialog-overlay"], .control-dialog-surface, .control-popover';
+const CONTROLS = 'a[href], button, input, select, textarea, [role="button"], [role="option"], [contenteditable="true"]';
+
+let bar = null;
 let started = false;
 let scanTimer = 0;
 let frame = 0;
 const touch = window.matchMedia('(hover: none), (pointer: coarse)');
 
 const isDocument = el => el === document.scrollingElement;
-const maxScroll = el => (isDocument(el) ? el.scrollHeight - window.innerHeight : el.scrollHeight - el.clientHeight);
-const viewHeight = el => (isDocument(el) ? window.innerHeight : el.clientHeight);
+const viewHeight = el => (isDocument(el) ? document.documentElement.clientHeight : el.clientHeight);
+const maxScroll = el => el.scrollHeight - viewHeight(el);
 
-function areaRect(el) {
-  if (isDocument(el)) return { top: 0, left: 0, right: window.innerWidth, bottom: window.innerHeight };
-  const r = el.getBoundingClientRect();
-  // Only the part of the area that is inside the viewport.
-  return { top: Math.max(r.top, 0), left: Math.max(r.left, 0), right: Math.min(r.right, window.innerWidth), bottom: Math.min(r.bottom, window.innerHeight) };
-}
-
-function optedOut(el) {
-  if (el.closest('[data-native-scrollbar], .rcs-scrollbar')) return true;
-  // Base UI ScrollArea viewports draw their own scrollbar, which can mount a
-  // frame after the viewport does.
-  if (el.matches('[data-id^="base-ui-"][data-id$="-viewport"]')) return true;
-  const parent = el.parentElement;
-  if (!parent) return false;
-  for (const sibling of parent.children) {
-    if (sibling !== el && typeof sibling.className === 'string' && sibling.className.includes('scrollbar')) return true;
-  }
-  return false;
-}
-
-function scrollsVertically(el) {
+function scrolls(el) {
+  if (el.closest?.('[data-native-scrollbar]')) return false;
   if (isDocument(el)) {
+    if (document.body?.hasAttribute('data-native-scrollbar')) return false;
     const html = getComputedStyle(document.documentElement).overflowY;
     const body = document.body ? getComputedStyle(document.body).overflowY : 'visible';
-    return html !== 'hidden' && body !== 'hidden' && el.scrollHeight > window.innerHeight + 1;
+    return html !== 'hidden' && body !== 'hidden' && maxScroll(el) > 1;
   }
   if (el.scrollHeight <= el.clientHeight + 1 || el.clientHeight < MIN_AREA_HEIGHT) return false;
   const overflow = getComputedStyle(el).overflowY;
-  return (overflow === 'auto' || overflow === 'scroll' || overflow === 'overlay') && !optedOut(el);
+  return overflow === 'auto' || overflow === 'scroll' || overflow === 'overlay';
 }
 
 function createBar(el) {
   const root = document.createElement('div');
   root.className = 'rcs-scrollbar';
+  root.style.width = `${FRAME_WIDTH}px`;
   root.setAttribute('aria-hidden', 'true');
   root.dataset.idle = 'true';
   const track = document.createElement('div');
@@ -77,26 +66,27 @@ function createBar(el) {
   root.appendChild(track);
   document.body.appendChild(root);
 
-  const bar = { el, root, track, thumb, idleTimer: 0, dragging: false, thumbHeight: 0, travel: 0 };
+  const created = { el, root, track, thumb, idleTimer: 0, dragging: false, travel: 0 };
 
   thumb.addEventListener('pointerdown', event => {
     event.preventDefault();
     event.stopPropagation();
     thumb.setPointerCapture(event.pointerId);
-    bar.dragging = true;
+    created.dragging = true;
     root.dataset.dragging = 'true';
-    const startY = event.clientY, startScroll = el.scrollTop;
+    const target = created.el;
+    const startY = event.clientY, startScroll = target.scrollTop;
     const onMove = move => {
-      if (bar.travel <= 0) return;
-      el.scrollTop = startScroll + (move.clientY - startY) * (maxScroll(el) / bar.travel);
+      if (created.travel <= 0) return;
+      target.scrollTop = startScroll + (move.clientY - startY) * (maxScroll(target) / created.travel);
     };
     const onUp = () => {
-      bar.dragging = false;
+      created.dragging = false;
       delete root.dataset.dragging;
       thumb.removeEventListener('pointermove', onMove);
       thumb.removeEventListener('pointerup', onUp);
       thumb.removeEventListener('pointercancel', onUp);
-      reveal(bar);
+      reveal();
     };
     thumb.addEventListener('pointermove', onMove);
     thumb.addEventListener('pointerup', onUp);
@@ -109,59 +99,65 @@ function createBar(el) {
     event.preventDefault();
     const thumbBox = thumb.getBoundingClientRect();
     const direction = event.clientY < thumbBox.top ? -1 : event.clientY > thumbBox.bottom ? 1 : 0;
-    if (direction) el.scrollBy({ top: direction * viewHeight(el) * 0.9, behavior: 'smooth' });
-    reveal(bar);
+    if (direction) created.el.scrollBy({ top: direction * viewHeight(created.el) * 0.9, behavior: 'smooth' });
+    reveal();
   });
 
-  bars.set(el, bar);
-  return bar;
+  return created;
 }
 
-function removeBar(el) {
-  const bar = bars.get(el);
-  if (!bar) return;
-  clearTimeout(bar.idleTimer);
-  bar.root.remove();
-  bars.delete(el);
+function setScroller(el) {
+  if (bar?.el === el) return;
+  if (bar && bar.el !== document.scrollingElement) bar.el.removeAttribute('data-rcs-page-scroll');
+  if (!el) {
+    if (bar) { clearTimeout(bar.idleTimer); bar.root.remove(); bar = null; }
+    return;
+  }
+  if (!bar) bar = createBar(el);
+  bar.el = el;
+  if (!isDocument(el)) el.setAttribute('data-rcs-page-scroll', '');
 }
 
 // On touch devices, show the pill for a moment after any scroll.
-function reveal(bar) {
-  if (!touch.matches) return;
+function reveal() {
+  if (!bar || !touch.matches) return;
   bar.root.dataset.idle = 'false';
   clearTimeout(bar.idleTimer);
-  bar.idleTimer = setTimeout(() => { if (!bar.dragging) bar.root.dataset.idle = 'true'; }, IDLE_MS);
+  bar.idleTimer = setTimeout(() => { if (bar && !bar.dragging) bar.root.dataset.idle = 'true'; }, IDLE_MS);
 }
 
-// True when something else (a dialog, popover or sheet) covers the pill's spot.
-function covered(bar, x, y) {
-  const stack = document.elementsFromPoint(x, y);
-  for (const hit of stack) {
-    if (bar.root.contains(hit)) continue;
-    if (isDocument(bar.el)) return false;
-    return !(hit === bar.el || bar.el.contains(hit));
+// Hide the pill where a dialog, menu or control sits on top of its spot.
+function covered(left, top, height) {
+  for (const y of [top + 12, top + height / 2, top + height - 12]) {
+    for (const x of [left + 2, left + FRAME_WIDTH / 2, left + FRAME_WIDTH - 2]) {
+      const hit = document.elementsFromPoint(x, y).find(el => !el.closest('.rcs-scrollbar'));
+      if (!hit) continue;
+      const surface = hit.closest(FLOATING_SURFACES);
+      if (surface && !surface.contains(bar.el)) return true;
+      if (hit.closest(CONTROLS)) return true;
+    }
   }
   return false;
 }
 
-function place(bar) {
+function place() {
+  frame = 0;
+  if (!bar) return;
   const { el, root, track, thumb } = bar;
-  const rect = areaRect(el);
-  const height = rect.bottom - rect.top;
-  const visible = el.isConnected && height >= MIN_AREA_HEIGHT && rect.right - rect.left > FRAME_WIDTH * 2
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  const visible = el.isConnected && height >= MIN_AREA_HEIGHT && width > FRAME_WIDTH * 2
     && (isDocument(el) || el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false);
   if (!visible) { root.dataset.hidden = 'true'; return; }
 
   const frameHeight = Math.min(FRAME_MAX_HEIGHT, height - 16);
-  const left = rect.right - FRAME_EDGE_GAP - FRAME_WIDTH;
-  const top = rect.top + (height - frameHeight) / 2;
-  if (covered(bar, left + FRAME_WIDTH / 2, top + frameHeight / 2)) { root.dataset.hidden = 'true'; return; }
+  const left = width - FRAME_EDGE_GAP - FRAME_WIDTH;
+  const top = (height - frameHeight) / 2;
+  if (covered(left, top, frameHeight)) { root.dataset.hidden = 'true'; return; }
   delete root.dataset.hidden;
 
   const groove = frameHeight - FRAME_PADDING * 2;
   const scrollable = Math.max(maxScroll(el), 1);
   const thumbHeight = Math.max(MIN_THUMB, Math.round(groove * (viewHeight(el) / (viewHeight(el) + scrollable))));
-  bar.thumbHeight = thumbHeight;
   bar.travel = groove - thumbHeight;
   const offset = bar.travel * Math.min(Math.max(el.scrollTop / scrollable, 0), 1);
 
@@ -172,26 +168,31 @@ function place(bar) {
   thumb.style.transform = `translateY(${Math.round(offset)}px)`;
 }
 
-function placeAll() {
-  frame = 0;
-  for (const bar of bars.values()) place(bar);
-}
-
 function schedulePlace() {
-  if (!frame) frame = requestAnimationFrame(placeAll);
+  if (!frame) frame = requestAnimationFrame(place);
 }
 
+// Pick the page scroller: the document when it scrolls, otherwise the page pane
+// that scrolls (keeping the current one while it still scrolls, since account
+// layouts can have a scrolling body around a more specific list). Any other page
+// pane that also scrolls is handed back its native scrollbar.
 function scan() {
   scanTimer = 0;
-  const found = new Set();
   const doc = document.scrollingElement;
-  if (doc && scrollsVertically(doc)) found.add(doc);
-  for (const el of document.body.querySelectorAll('*')) {
-    if (el.scrollHeight > el.clientHeight + 1 && el.clientHeight >= MIN_AREA_HEIGHT && scrollsVertically(el)) found.add(el);
+  const panes = [...document.querySelectorAll(PAGE_SCROLLERS)].filter(scrolls);
+  let chosen = null;
+  if (doc && scrolls(doc)) chosen = doc;
+  else if (bar && panes.includes(bar.el)) chosen = bar.el;
+  else chosen = panes.at(-1) ?? null;
+
+  for (const el of document.querySelectorAll('[data-rcs-native]')) {
+    if (el === chosen || !panes.includes(el)) el.removeAttribute('data-rcs-native');
   }
-  for (const el of [...bars.keys()]) if (!found.has(el)) removeBar(el);
-  for (const el of found) if (!bars.has(el)) createBar(el);
-  placeAll();
+  for (const el of panes) if (el !== chosen) el.setAttribute('data-rcs-native', '');
+
+  setScroller(chosen);
+  if (chosen) chosen.removeAttribute?.('data-rcs-native');
+  schedulePlace();
 }
 
 function scheduleScan(delay = 150) {
@@ -209,20 +210,22 @@ export function initCustomScrollbars() {
 
   document.addEventListener('scroll', event => {
     const target = event.target === document ? document.scrollingElement : event.target;
-    const bar = bars.get(target);
-    if (bar) reveal(bar);
-    else if (target instanceof Element) scheduleScan(50);
-    schedulePlace();
+    if (bar && target === bar.el) {
+      reveal();
+      schedulePlace();
+    } else if (target instanceof Element && target.matches(PAGE_SCROLLERS)) {
+      scheduleScan(50);
+    }
   }, { capture: true, passive: true });
 
   window.addEventListener('resize', () => { schedulePlace(); scheduleScan(); }, { passive: true });
 
   new MutationObserver(records => {
-    // Ignore the pills' own style updates, or every frame would trigger another.
+    // Ignore the pill's own style updates, or every frame would trigger another.
     if (records.every(record => record.target instanceof Element && record.target.closest('.rcs-scrollbar'))) return;
     schedulePlace();
     scheduleScan();
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'data-state'] });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'data-state', 'data-native-scrollbar', 'data-page-scroll'] });
 
   // Content that grows without a DOM change (images, fonts) still resizes something.
   new ResizeObserver(() => { schedulePlace(); scheduleScan(250); }).observe(document.body);

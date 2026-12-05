@@ -99,7 +99,7 @@ const LegalPage = () => {
                                     key={label}
                                     type="button"
                                     onClick={onClick}
-                                    className="cursor-pointer rounded-2xl bg-surface px-4 py-3 text-left transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    className="cursor-pointer rounded-2xl bg-surface px-4 py-3 text-left transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                 >
                                     <span className="block text-base font-medium text-ink">{label}</span>
                                     <span className="block break-all pt-0.5 text-sm text-ink-muted">{value}</span>

@@ -3,7 +3,7 @@ import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiKeyboardBackspace } from "@mdi/js";
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import OnBoarding from "./OnBoarding";

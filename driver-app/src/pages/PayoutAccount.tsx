@@ -10,7 +10,8 @@ import {
   View,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { BankIcon, CheckCircleIcon, LinkIcon, ShieldCheckIcon, XIcon } from 'phosphor-react-native';
+import { BankIcon, CheckCircleIcon, LinkIcon } from 'phosphor-react-native';
+import { ShieldCheckIcon, XIcon } from '../components/ui/BrandIcons';
 import AppText from '../components/AppText';
 import AccountDetailScreen, { ACCOUNT_MUTED } from '../components/ui/AccountDetailScreen';
 import Button from '../components/ui/Button';

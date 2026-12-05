@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import PillControl from "./PillControl";
+import { buttonColors } from "../responsibility/ui/button";
 
 // One native control keeps primary actions, selectors and switch rows on the
 // same type/spacing/focus contract. Callers retain their own colour and shape.
@@ -12,7 +13,7 @@ export const ActionControl = forwardRef(function ActionControl({ icon = false, l
       disabled={disabled || loading}
       aria-busy={loading || props["aria-busy"] || undefined}
       data-size="action"
-      className={`inline-flex min-h-12 min-w-12 items-center gap-2 whitespace-normal break-words py-3 ${icon ? "px-3" : "px-6"} text-base leading-6 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none ${className}`}
+      className={`control-button inline-flex min-h-12 min-w-12 items-center gap-2 whitespace-normal break-words py-3 ${icon ? "px-3" : "px-6"} text-base leading-6 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed motion-reduce:transition-none ${className}`}
     />
   );
 });
@@ -84,23 +85,24 @@ const Button = ({ prop = {}, className = "", children, onClick, containerRef, st
         ${mobileWidth}
         ${width && !isDropdown ? "sm:w-[var(--btn-w)]" : ""}
         flex items-center justify-center
-        ${isSolid ? "font-semibold" : "font-medium"} text-default ${isSolid ? "text-on-primary" : isDropdown ? "text-on-strong" : "text-ink"} legacy:text-[var(--text)] my-1
-        ${isDisabled ? "opacity-40 cursor-not-allowed" : isDropdown ? "" : "cursor-pointer"}
+        ${isDropdown ? "" : "control-button-frame"}
+        font-medium text-default ${isSolid ? "" : "text-[var(--text)]"} my-1
+        ${isDisabled ? "opacity-50 cursor-not-allowed" : isDropdown ? "" : "cursor-pointer"}
         ${
           isSolid
-            ? `${isNegative ? "bg-negative" : "bg-primary"} transition-opacity duration-300 ${isDisabled ? "" : "hover:opacity-[0.9] active:opacity-[0.8]"}`
+            ? `${isNegative ? buttonColors.negative : buttonColors.default} transition-colors motion-reduce:transition-none`
             : isDropdown
-            ? "border border-border bg-strong shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)] px-4 legacy:border-[var(--foreground)]/15 legacy:bg-[var(--background-primary)]"
+            ? "control-popover px-4"
             : hasError
             ? "border border-negative/50 bg-negative/10 transition-colors duration-300"
-            : `border ${prop.border === false ? "border-transparent" : "border-border legacy:border-[var(--foreground)]/30"} bg-[var(--btn-bg,transparent)] transition-colors duration-300 ${isDisabled ? "" : "hover:bg-surface-muted active:bg-surface-raised legacy:hover:bg-[var(--foreground)]/10 legacy:active:bg-[var(--foreground)]/15"}`
+            : `control-button-input ${prop.border === false ? "border-transparent" : ""} transition-colors motion-reduce:transition-none`
         }
       `}
       style={{
         "--btn-bg": prop.bg,
         "--btn-w": !isDropdown ? width : undefined,
         width: isDropdown ? width : undefined,
-        borderRadius: prop.rounded ?? (isDropdown ? "16px" : "12px"),
+        borderRadius: prop.rounded,
         paddingLeft: prop.paddingX,
         paddingRight: prop.paddingX,
         ...style,
@@ -121,11 +123,11 @@ const Button = ({ prop = {}, className = "", children, onClick, containerRef, st
         data-size={isAction ? "action" : undefined}
         onClick={onClick}
         disabled={isDisabled}
-        className={` ${prop.innerClassName}
-          flex items-center whitespace-normal break-words ${isAction ? "w-full" : "min-h-10 py-2.5 w-[97%]"} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+        className={`${isAction ? "" : "control-button"} ${prop.innerClassName ?? ""}
+          flex w-full items-center whitespace-normal break-words ${isAction ? "" : "min-h-10 py-2.5"} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
           ${prop.innerClassName ? "" : (isDropdown ? "justify-start" : "justify-center")}
           rounded-[inherit] outline-none
-          focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary legacy:focus-visible:outline-[var(--foreground)]/70
+          focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
         `}
       >
         {children}

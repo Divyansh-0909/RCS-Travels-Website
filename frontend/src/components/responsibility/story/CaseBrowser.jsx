@@ -56,7 +56,7 @@ export function CaseSearch({ cases, input, setInput, onSelect, clearCase, inputC
     onInputValueChange={setInput} onValueChange={item => { setSelected(item); if (item) { onSelect(item); setOpen(false); } }}
     itemToStringLabel={item => item.id} autoHighlight open={open && !!input.trim()} onOpenChange={setOpen}
     filter={null}>
-    <div className="relative min-w-0">
+    <div className="case-search relative min-w-0">
       <Label htmlFor="responsibility-case-id" className="sr-only">Search cases</Label>
       <ComboboxInput id="responsibility-case-id" aria-label="Search cases" placeholder={isMobile ? "Case or booking ID" : "Search case or booking ID"} autoComplete="off" maxLength={200} onKeyDown={event => { if (event.key === "Enter" && !cases.length && !loading && !error && input.trim()) { event.preventDefault(); onOpenId?.(input.trim()); setOpen(false); } }} className={cn(inputClassName, 'review-squircle-field')} />
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />

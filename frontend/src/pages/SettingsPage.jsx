@@ -2,7 +2,7 @@ import { useTranslation as useCopyLanguage } from "react-i18next";
 import { SETTINGS_SECTION_KEYS } from "../constants/accountSections";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect } from "react"
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiCheck, mdiPlus, mdiPencil, mdiClose, mdiTrashCanOutline } from '@mdi/js';
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
@@ -248,7 +248,7 @@ const SettingsPage = () => {
                         ))}
                         {placeError && <li id="saved-place-error" role="alert" className="text-sm text-negative px-2">{placeError}</li>}
                         <li className="account-panel-motion w-full">
-                            <button type="button" disabled={savingPlace} onClick={addPlace} className="font-medium text-lg w-full cursor-pointer select-none py-5 px-6 rounded-3xl flex justify-center items-center gap-2 bg-surface-muted text-ink transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60">
+                            <button type="button" disabled={savingPlace} onClick={addPlace} className="font-medium text-lg w-full cursor-pointer select-none py-5 px-6 rounded-3xl flex justify-center items-center gap-2 bg-surface-muted text-ink transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60">
                                 <Icon path={mdiPlus} size={0.9} /> {t("settings.addPlace")}
                             </button>
                         </li>

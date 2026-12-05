@@ -14,7 +14,7 @@ const Toggle = ({ on, onClick, disabled = false, "aria-label": ariaLabel, "aria-
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         role="switch"
-        className={`relative inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+        className={`relative inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
     >
         <SwitchVisual on={on} />
     </button>

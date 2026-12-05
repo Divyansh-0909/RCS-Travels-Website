@@ -1,4 +1,4 @@
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiChevronRight } from "@mdi/js";
 import { FramePanel } from "../responsibility/story/ui/frame-panel";
 import { angledVehicleImageOf } from "../../constants/vehicleImages";

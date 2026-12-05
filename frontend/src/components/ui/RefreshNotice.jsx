@@ -3,7 +3,7 @@ import IconButton from "./IconButton";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../../i18nCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Icon from "@mdi/react";
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiAlertCircleOutline, mdiRefresh, mdiClose } from "@mdi/js";
 import { useRefreshNotice } from "../../hooks/useRefreshNotice";
 

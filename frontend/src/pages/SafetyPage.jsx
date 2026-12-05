@@ -2,7 +2,7 @@ import { useTranslation as useCopyLanguage } from "react-i18next";
 import { SAFETY_SECTIONS } from "../constants/accountSections";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react"
-import Icon from '@mdi/react';
+import Icon from '@/components/icons/Icon.jsx';
 import { mdiCheck, mdiClose, mdiPencil, mdiPlus, mdiPhone } from '@mdi/js';
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
