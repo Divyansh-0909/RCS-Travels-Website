@@ -118,7 +118,7 @@ export default function ResponsibilityCase() {
     });
   }
   return <WithAppRail className="responsibility-rail-page"><main className="responsibility-page responsibility-story" data-testid="responsibility-page" data-motion-input={inputMode} onFocusCapture={revealFocusedControl}>
-    <div ref={frame} className="template-page mx-auto max-w-[1440px] space-y-6 px-3 pt-3 pb-6 sm:px-6 sm:pt-4 sm:pb-8 lg:px-8">
+    <div ref={frame} className="template-page mx-auto max-w-[1440px] px-3 pb-6 sm:px-6 sm:pb-8 lg:px-8">
       <ReviewTopBar theme={resolvedTheme} setTheme={setTheme} caseId={caseId}/>
       <fieldset disabled={reviewBusy} className="review-header-fields"><CaseHeader input={input} setInput={value=>{if(!value&&caseId)browseCases();else setDraft({caseId,value});}} cases={suggestions.items} onSelect={openCase} onOpenId={openCase}
         clearCase={()=>{browseCases();requestAnimationFrame(()=>document.getElementById('responsibility-case-id')?.focus());}}

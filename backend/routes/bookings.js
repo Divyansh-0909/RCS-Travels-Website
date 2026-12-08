@@ -26,7 +26,7 @@ import { nearbyDriverAvailability, nearbyDriverEta } from '../services/nearbyDri
 import { driverLocationVisibleToRider } from '../services/riderDriverLocation.js'
 import { assignmentWindowStartedAt } from '../services/driverCancellations.js'
 import { paymentWriteLimiter } from '../middleware/rateLimit.js'
-import { recentBookingHistoryWhere } from '../lib/bookingHistory.js'
+import { findBookingsOrderedByRideTime, recentBookingHistoryWhere } from '../lib/bookingHistory.js'
 import {
   CANCELLATION_CHARGE_PCT,
   customerCancellationChargePaise,
@@ -772,16 +772,13 @@ bookingsRouter.get('/my-bookings', protect, async (req, res) => {
         where.scheduledAt = scheduledAt
     }
 
-    const [bookings, total] = await Promise.all([
-        prisma.booking.findMany({
-            where,
-            orderBy: { createdAt: sortOrder },
-            include: { driver: { include: { location: true } }, complaint: true },
-            skip: (page - 1) * limit,
-            take: limit,
-        }),
-        prisma.booking.count({ where }),
-    ])
+    const { bookings, total } = await findBookingsOrderedByRideTime(prisma.booking, {
+        where,
+        sortOrder,
+        page,
+        limit,
+        include: { driver: { include: { location: true } }, complaint: true },
+    })
 
     // The code belongs to the user, not the ride; flattened onto each row because
     // that's the shape the client reads.

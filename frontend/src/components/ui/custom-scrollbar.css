@@ -6,12 +6,26 @@
    background (--canvas). Frame and handle ends use the largest radius their
    width allows. A shallow superellipse keeps the ends close to semicircles. */
 :root {
-    /* 32px frame + 10px edge inset + 6px clear of content. */
-    --rcs-scrollbar-gutter: 48px;
+    /* Mobile and tablet let the transient scrollbar overlap content with no
+       reserved gutter; desktop reserves space below. */
+    --rcs-scrollbar-edge-gap: 10px;
+    --rcs-scrollbar-gutter: 0px;
 }
 
-.responsibility-page > .template-page {
-    padding-right: var(--rcs-scrollbar-gutter);
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    :root {
+        /* 24px edge inset + 32px pill + 24px inner list spacing keeps the pill centered in the 80px AccountLayout gutter. */
+        --rcs-scrollbar-edge-gap: 24px;
+        --rcs-scrollbar-gutter: 60px;
+    }
+
+    .responsibility-page > .template-page {
+        padding-right: calc(var(--rcs-scrollbar-gutter) + 4px);
+    }
+
+    #smooth-content .booking-story {
+        padding-right: calc(var(--rcs-scrollbar-gutter) + 4px);
+    }
 }
 
 /* App-layout page panes scroll in place of the document, so their native bar
@@ -26,7 +40,7 @@
     display: none;
 }
 
-/* Reserve space inside the marketing rails so section backgrounds stay full bleed. */
+/* Reserve space inside the marketing rails on desktop so section backgrounds stay full bleed. */
 #smooth-content {
     --marketing-rail-inset: 9vw;
     overflow-x: clip;
@@ -45,45 +59,38 @@
     padding-right: max(0px, calc(var(--rcs-scrollbar-gutter) - var(--marketing-rail-inset)));
 }
 
-#smooth-content .booking-story { padding-right: var(--rcs-scrollbar-gutter); }
-
 #smooth-content .hero-copy {
     padding-right: max(20px, calc(var(--rcs-scrollbar-gutter) - max(0px, (100vw - 620px) / 2)));
 }
 
 #smooth-content .hero-destination { max-width: 100%; }
 
-@media (width < 640px) {
-    [data-page-scroll="booking-form"] {
-        /* The booking column already ends 7vw inside the window. */
-        padding-right: max(4px, calc(var(--rcs-scrollbar-gutter) - 7vw));
-    }
-
-    [data-page-scroll="booking-vehicles"] {
-        padding-right: var(--rcs-scrollbar-gutter);
-    }
-}
-
+/* Stay above page sections/rails (<=41) and below navbars (100), modal layers, and the loading overlay (1000). */
 .rcs-scrollbar {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 2147483000;
+    z-index: 90;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.rcs-scrollbar__pill {
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
+    height: 100%;
     border-radius: 999px;
     background: var(--ink);
     touch-action: none;
     pointer-events: auto;
-    user-select: none;
-    -webkit-user-select: none;
     cursor: default;
-    transition: opacity 180ms ease-out;
+    transform: translateX(0);
+    will-change: transform;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-
-/* Page chrome stays below the navbar and modal layers. */
-.rcs-scrollbar[data-viewport] { z-index: 90; }
 
 .rcs-scrollbar__track {
     position: relative;
@@ -111,7 +118,7 @@ html[data-theme="legacy"] .rcs-scrollbar__thumb {
 .rcs-scrollbar[data-dragging="true"] .rcs-scrollbar__thumb { cursor: grabbing; }
 
 @supports (corner-shape: superellipse(1.3)) {
-    .rcs-scrollbar,
+    .rcs-scrollbar__pill,
     .rcs-scrollbar__track,
     .rcs-scrollbar__thumb { corner-shape: superellipse(1.3); }
 }
@@ -126,9 +133,26 @@ html:has(> body[data-native-scrollbar])::-webkit-scrollbar {
 
 .rcs-scrollbar[data-hidden="true"] { display: none; }
 
-/* Touch screens: shown while scrolling or dragging, then fades away. */
-html[data-custom-scrollbars="touch"] .rcs-scrollbar[data-idle="true"] { opacity: 0; pointer-events: none; }
+/* Mobile, tablet, and touch: slide in from the right while scrolling, then slide
+   back off the right edge when idle so overlapping content stays clear. */
+html[data-custom-scrollbars="overlay"] .rcs-scrollbar[data-idle="true"]:not([data-dragging="true"]) .rcs-scrollbar__pill,
+.rcs-scrollbar[data-covered="true"]:not([data-dragging="true"]) .rcs-scrollbar__pill {
+    transform: translateX(calc(100% + var(--rcs-scrollbar-edge-gap) + 2px));
+    pointer-events: none;
+    transition-duration: 160ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .rcs-scrollbar { transition: none; }
+    .rcs-scrollbar__pill {
+        transform: none;
+        will-change: opacity;
+        transition: opacity 150ms ease;
+    }
+
+    html[data-custom-scrollbars="overlay"] .rcs-scrollbar[data-idle="true"]:not([data-dragging="true"]) .rcs-scrollbar__pill,
+    .rcs-scrollbar[data-covered="true"]:not([data-dragging="true"]) .rcs-scrollbar__pill {
+        transform: none;
+        opacity: 0;
+        pointer-events: none;
+    }
 }

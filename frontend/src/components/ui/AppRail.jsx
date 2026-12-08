@@ -11,6 +11,7 @@ import {
 import { websiteCopy as dc } from "../../i18nCopy";
 import { legalPaths, legalDocs } from "../../constants/legal";
 import { ADMIN_SECTIONS, MANAGE_ACCOUNT_SECTIONS, SETTINGS_SECTION_KEYS, SAFETY_SECTIONS, HELP_SECTIONS } from "../../constants/accountSections";
+import "./account-pane.css";
 
 // The signed-in app's main navigation: one icon per destination, filled when it is
 // the current page and outlined otherwise. The admin dashboard only appears for the
@@ -41,7 +42,7 @@ function RailLink({ item, pathname, labelled = false, onNavigate }) {
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         data-active={active || undefined}
-        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base rounded-lg" : "grid size-9 place-items-center p-0 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
+        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]" : "grid size-9 place-items-center p-0 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
       >
         <Icon
           path={active ? item.activeIcon : item.icon}
@@ -108,7 +109,7 @@ function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
   const head = <>
     <span className={`min-w-0 flex-1 truncate text-left text-xl font-semibold leading-snug opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{label}</span>
   </>;
-  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] ${rowMotion}`;
+  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] ${rowMotion}`;
   if (!sections?.length) return <li>
     <Link to={item.to} viewTransition onClick={onNavigate} aria-current={active ? "page" : undefined} data-active={active || undefined} className={`${baseRowClass} data-[active]:bg-surface-muted`}>{head}</Link>
   </li>;
@@ -124,7 +125,7 @@ function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
           {sections.map((section, index) => {
             const current = pathname === section.to && (!section.state || section.state.section === activeSection);
             return <li key={section.key} className="app-nav-dropdown-item" style={{ "--menu-item-index": index }}>
-              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-lg px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
+              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
                 <span className={`min-w-0 truncate opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{section.label}</span>
               </Link>
             </li>;

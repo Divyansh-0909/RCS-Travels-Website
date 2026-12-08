@@ -1,4 +1,4 @@
-.account-layout {
+:is(.account-layout, .responsibility-rail-page) {
     --account-pane-top-padding: 16px;
     --account-breadcrumb-height: 20px;
     --account-breadcrumb-center: calc(var(--account-pane-top-padding) + var(--account-breadcrumb-height) / 2);
@@ -11,7 +11,7 @@
 }
 
 @media (min-width: 640px) and (max-width: 767px) {
-    .account-layout:has(> .app-rail) { --account-breadcrumb-height: 36px; }
+    :is(.account-layout, .responsibility-rail-page):has(> .app-rail) { --account-breadcrumb-height: 36px; }
 }
 
 .account-pane {
@@ -189,7 +189,7 @@
 }
 
 @media (min-width: 640px) {
-    .account-layout { --account-pane-top-padding: 28px; }
+    :is(.account-layout, .responsibility-rail-page) { --account-pane-top-padding: 32px; }
     .account-pane__inner { --account-pane-inline-padding: 24px; }
     .account-pane__body, .account-pane__list-scroll { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
     .account-pane__body:has(> .account-pane__fill) { padding-bottom: 0; }
@@ -201,12 +201,12 @@
 }
 
 @media (min-width: 1024px) {
-    .account-layout { --account-pane-top-padding: 36px; }
+    :is(.account-layout, .responsibility-rail-page) { --account-pane-top-padding: 36px; }
     .account-pane__inner { --account-pane-inline-padding: 32px; }
 }
 
 @media (min-width: 1024px) and (max-height: 820px) {
-    .account-layout { --account-pane-top-padding: 28px; }
+    :is(.account-layout, .responsibility-rail-page) { --account-pane-top-padding: 32px; }
     .account-pane__titlebar h1 { font-size: 1.75rem; line-height: 2.25rem; }
 }
 

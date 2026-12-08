@@ -8,6 +8,7 @@ import { prisma } from '../db/prisma.js'
 import { getFareZones, saveFareZones } from '../services/fareZones.js'
 import { bookingListQuerySchema, driverListQuerySchema, userListQuerySchema, fareZoneCollectionSchema, rideParamsSchema, reviewDocumentSchema, suspendDriverSchema, driverGroupSchema } from '../types.ts'
 import { normalizeReference } from '../lib/bookingReference.js'
+import { findBookingsOrderedByRideTime } from '../lib/bookingHistory.js'
 // Already annotated as BookingStatus[] at its definition, which is what lets it be
 // used in a `status: { in: … }` filter from a .ts file — see the comment there.
 import { ACTIVE_STATUSES } from './bookings.js'
@@ -161,19 +162,16 @@ adminRouter.get('/booking', protect, protectAdmin, async (req, res) => {
         driver: { select: { name: true, phone: true } },
     } satisfies Prisma.BookingSelect
 
-    const [bookings, total] = await Promise.all([
-        prisma.booking.findMany({
-            where,
-            select: bookingSelect,
-            skip: (page - 1) * limit,
-            take: limit,
-            orderBy: { createdAt: sortOrder },
-        }),
-        prisma.booking.count({ where }),
-    ])
+    type AdminBooking = Prisma.BookingGetPayload<{ select: typeof bookingSelect }>
+    const { bookings, total } = await findBookingsOrderedByRideTime<AdminBooking>(prisma.booking, {
+        where,
+        sortOrder,
+        page,
+        limit,
+        select: bookingSelect,
+    })
 
     // Attach co-riders: each is a separate booking row with the same shareGroupId.
-    type AdminBooking = Prisma.BookingGetPayload<{ select: typeof bookingSelect }>
     type GroupMember = { id: string; shareGroupId: string | null; customerPhone: string; user: { name: string | null } }
     const shareGroupIds = [...new Set(
         bookings.filter((b: AdminBooking) => b.sharing && b.shareGroupId).map((b: AdminBooking) => b.shareGroupId as string)
@@ -268,7 +266,7 @@ adminRouter.get('/driver', protect, protectAdmin, async (req, res) => {
             },
             skip: (page - 1) * limit,
             take: limit,
-            orderBy: { createdAt: 'desc' },
+            orderBy: { createdAt: sortOrder },
         }),
         prisma.driver.count({ where }),
     ])

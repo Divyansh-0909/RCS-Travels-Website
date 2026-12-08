@@ -861,7 +861,7 @@ const ManageAccount = () => {
                                  />
                              </label>
                          </form>
-                         <AdminButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
+                         <AdminButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} title={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
                              <Icon path={rideOrder ? mdiSortCalendarDescending : mdiSortCalendarAscending} aria-hidden="true" />
                          </AdminButton>
                          <ListFilterPopover

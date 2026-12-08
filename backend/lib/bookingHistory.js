@@ -28,3 +28,60 @@ export function recentBookingHistoryWhere(now = new Date()) {
         ],
     }
 }
+
+/**
+ * Effective ride date and time shown in Ride History and Admin Bookings.
+ * Scheduled rides use scheduledAt; immediate rides fall back to createdAt.
+ * @param {{ scheduledAt?: Date | string | null, createdAt: Date | string }} booking
+ */
+export function effectiveRideTimeMs(booking) {
+    return new Date(booking.scheduledAt ?? booking.createdAt).getTime()
+}
+
+/**
+ * Comparator ordering bookings by effective ride date and time (scheduledAt ?? createdAt),
+ * with deterministic tie-breakers on createdAt and id.
+ * @param {{ id: string, scheduledAt?: Date | string | null, createdAt: Date | string }} a
+ * @param {{ id: string, scheduledAt?: Date | string | null, createdAt: Date | string }} b
+ * @param {'asc' | 'desc'} [sortOrder]
+ */
+export function compareBookingsByRideTime(a, b, sortOrder = 'desc') {
+    const dir = sortOrder === 'asc' ? 1 : -1
+    const timeDiff = effectiveRideTimeMs(a) - effectiveRideTimeMs(b)
+    if (timeDiff !== 0) return timeDiff * dir
+    const createdDiff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    if (createdDiff !== 0) return createdDiff * dir
+    return String(a.id).localeCompare(String(b.id)) * dir
+}
+
+/**
+ * Fetches one paginated slice of bookings ordered by effective ride date/time.
+ * Sorting the lightweight ID+timestamp projection preserves Prisma's complex
+ * filter predicates while supporting COALESCE(scheduled_at, created_at).
+ * @template {{ id: string }} T
+ * @param {{ findMany: Function }} bookingDelegate
+ * @param {{ where: Record<string, any>, sortOrder?: 'asc' | 'desc', page?: number, limit?: number, select?: Record<string, any>, include?: Record<string, any> }} options
+ * @returns {Promise<{ bookings: T[], total: number }>}
+ */
+export async function findBookingsOrderedByRideTime(bookingDelegate, { where, sortOrder = 'desc', page = 1, limit = 20, select, include }) {
+    const matching = await bookingDelegate.findMany({
+        where,
+        select: { id: true, scheduledAt: true, createdAt: true },
+    })
+    matching.sort((a, b) => compareBookingsByRideTime(a, b, sortOrder))
+
+    const total = matching.length
+    const pageIds = matching.slice((page - 1) * limit, page * limit).map((row) => row.id)
+    if (pageIds.length === 0) return { bookings: [], total }
+
+    const rows = await bookingDelegate.findMany({
+        where: { id: { in: pageIds } },
+        ...(select ? { select } : {}),
+        ...(include ? { include } : {}),
+    })
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    return {
+        bookings: pageIds.map((id) => byId.get(id)).filter(Boolean),
+        total,
+    }
+}

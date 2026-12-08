@@ -7,19 +7,19 @@
 // centred. The frame uses the primary foreground, the groove the secondary
 // background, and the handle the main background.
 //
-// Every other scroll area (panels, lists inside cards, sheets, dialogs, menus)
-// keeps the normal themed native scrollbar from index.css.
-//
-// Desktop (fine pointer): the pill is always shown while the page can scroll.
-// Touch: it appears while scrolling or dragging and fades after IDLE_MS.
+// Desktop (fine pointer, >=1024px): the pill is always shown while the page can scroll.
+// Mobile, tablet, and touch: it slides in from the right while scrolling or dragging
+// and slides back off to the right after IDLE_MS.
 //
 // Opt out with `data-native-scrollbar` on a scroll area or any ancestor.
 import '../components/ui/custom-scrollbar.css';
 
 const FRAME_WIDTH = 32;
-const FRAME_MAX_HEIGHT = 120;
-const FRAME_EDGE_GAP = 10;    // from the window's right edge
-const FRAME_PADDING = 10;     // groove inset at top and bottom
+const OVERLAY_FRAME_MAX_HEIGHT = 120;
+const DESKTOP_FRAME_MAX_HEIGHT = 148;
+const OVERLAY_EDGE_GAP = 10;  // from the window's right edge on mobile/tablet
+const DESKTOP_EDGE_GAP = 24;  // centered in the 80px desktop content gutter (24px | 32px | 24px)
+const FRAME_PADDING = 20;     // groove inset at top and bottom inside the pill
 const MIN_AREA_HEIGHT = 96;   // shorter pages get no pill
 const MIN_THUMB = 16;
 const IDLE_MS = 1200;
@@ -32,8 +32,10 @@ const CONTROLS = 'a[href], button, input, select, textarea, [role="button"], [ro
 let bar = null;
 let started = false;
 let scanTimer = 0;
+let scanAt = 0;
 let frame = 0;
-const touch = window.matchMedia('(hover: none), (pointer: coarse)');
+let pendingRevealTarget = null;
+const overlayMode = window.matchMedia('(max-width: 1023px), (hover: none), (pointer: coarse)');
 
 const isDocument = el => el === document.scrollingElement;
 const viewHeight = el => (isDocument(el) ? document.documentElement.clientHeight : el.clientHeight);
@@ -58,15 +60,18 @@ function createBar(el) {
   root.style.width = `${FRAME_WIDTH}px`;
   root.setAttribute('aria-hidden', 'true');
   root.dataset.idle = 'true';
+  const pill = document.createElement('div');
+  pill.className = 'rcs-scrollbar__pill';
   const track = document.createElement('div');
   track.className = 'rcs-scrollbar__track';
   const thumb = document.createElement('div');
   thumb.className = 'rcs-scrollbar__thumb';
   track.appendChild(thumb);
-  root.appendChild(track);
+  pill.appendChild(track);
+  root.appendChild(pill);
   document.body.appendChild(root);
 
-  const created = { el, root, track, thumb, idleTimer: 0, dragging: false, travel: 0 };
+  const created = { el, root, pill, track, thumb, idleTimer: 0, dragging: false, travel: 0 };
 
   thumb.addEventListener('pointerdown', event => {
     event.preventDefault();
@@ -94,7 +99,7 @@ function createBar(el) {
   });
 
   // Pressing the groove above or below the handle pages in that direction.
-  root.addEventListener('pointerdown', event => {
+  pill.addEventListener('pointerdown', event => {
     if (event.target === thumb) return;
     event.preventDefault();
     const thumbBox = thumb.getBoundingClientRect();
@@ -118,15 +123,16 @@ function setScroller(el) {
   if (!isDocument(el)) el.setAttribute('data-rcs-page-scroll', '');
 }
 
-// On touch devices, show the pill for a moment after any scroll.
+// On mobile, tablet, and touch devices, slide the pill in while scrolling.
 function reveal() {
-  if (!bar || !touch.matches) return;
+  if (!bar || !overlayMode.matches) return;
   bar.root.dataset.idle = 'false';
   clearTimeout(bar.idleTimer);
   bar.idleTimer = setTimeout(() => { if (bar && !bar.dragging) bar.root.dataset.idle = 'true'; }, IDLE_MS);
 }
 
-// Hide the pill where a dialog, menu or control sits on top of its spot.
+// Hide the pill where a dialog or menu sits over it, and on desktop where space
+// is reserved, yield if an unexpected control overlaps its spot.
 function covered(left, top, height) {
   for (const y of [top + 12, top + height / 2, top + height - 12]) {
     for (const x of [left + 2, left + FRAME_WIDTH / 2, left + FRAME_WIDTH - 2]) {
@@ -134,7 +140,7 @@ function covered(left, top, height) {
       if (!hit) continue;
       const surface = hit.closest(FLOATING_SURFACES);
       if (surface && !surface.contains(bar.el)) return true;
-      if (hit.closest(CONTROLS)) return true;
+      if (!overlayMode.matches && hit.closest(CONTROLS)) return true;
     }
   }
   return false;
@@ -148,12 +154,15 @@ function place() {
   const visible = el.isConnected && height >= MIN_AREA_HEIGHT && width > FRAME_WIDTH * 2
     && (isDocument(el) || el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false);
   if (!visible) { root.dataset.hidden = 'true'; return; }
-
-  const frameHeight = Math.min(FRAME_MAX_HEIGHT, height - 16);
-  const left = width - FRAME_EDGE_GAP - FRAME_WIDTH;
-  const top = (height - frameHeight) / 2;
-  if (covered(left, top, frameHeight)) { root.dataset.hidden = 'true'; return; }
   delete root.dataset.hidden;
+
+  const maxHeight = overlayMode.matches ? OVERLAY_FRAME_MAX_HEIGHT : DESKTOP_FRAME_MAX_HEIGHT;
+  const frameHeight = Math.min(maxHeight, height - 16);
+  const edgeGap = overlayMode.matches ? OVERLAY_EDGE_GAP : DESKTOP_EDGE_GAP;
+  const left = width - edgeGap - FRAME_WIDTH;
+  const top = (height - frameHeight) / 2;
+  if (covered(left, top, frameHeight)) { root.dataset.covered = 'true'; return; }
+  delete root.dataset.covered;
 
   const groove = frameHeight - FRAME_PADDING * 2;
   const scrollable = Math.max(maxScroll(el), 1);
@@ -161,7 +170,7 @@ function place() {
   bar.travel = groove - thumbHeight;
   const offset = bar.travel * Math.min(Math.max(el.scrollTop / scrollable, 0), 1);
 
-  root.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  root.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   root.style.height = `${frameHeight}px`;
   track.style.height = `${groove}px`;
   thumb.style.height = `${thumbHeight}px`;
@@ -178,6 +187,7 @@ function schedulePlace() {
 // pane that also scrolls is handed back its native scrollbar.
 function scan() {
   scanTimer = 0;
+  scanAt = 0;
   const doc = document.scrollingElement;
   const panes = [...document.querySelectorAll(PAGE_SCROLLERS)].filter(scrolls);
   let chosen = null;
@@ -192,20 +202,39 @@ function scan() {
 
   setScroller(chosen);
   if (chosen) chosen.removeAttribute?.('data-rcs-native');
+  const shouldReveal = pendingRevealTarget && chosen === pendingRevealTarget;
+  pendingRevealTarget = null;
   schedulePlace();
+  if (shouldReveal && overlayMode.matches) {
+    requestAnimationFrame(() => requestAnimationFrame(reveal));
+  }
 }
 
 function scheduleScan(delay = 150) {
+  const target = Date.now() + delay;
+  // Continuous inline-style animations (such as border sweeps) must not push an
+  // already-queued scan out indefinitely.
+  if (scanTimer && scanAt <= target) return;
   clearTimeout(scanTimer);
-  scanTimer = setTimeout(scan, delay);
+  scanAt = target;
+  scanTimer = setTimeout(() => { scanAt = 0; scan(); }, delay);
+}
+
+function syncMode() {
+  document.documentElement.dataset.customScrollbars = overlayMode.matches ? 'overlay' : 'pointer';
+  if (bar && !overlayMode.matches) {
+    clearTimeout(bar.idleTimer);
+    bar.root.dataset.idle = 'true';
+  }
 }
 
 export function initCustomScrollbars() {
   if (started || typeof window === 'undefined') return;
   started = true;
-  document.documentElement.dataset.customScrollbars = touch.matches ? 'touch' : 'pointer';
-  touch.addEventListener('change', event => {
-    document.documentElement.dataset.customScrollbars = event.matches ? 'touch' : 'pointer';
+  syncMode();
+  overlayMode.addEventListener('change', () => {
+    syncMode();
+    schedulePlace();
   });
 
   document.addEventListener('scroll', event => {
@@ -213,7 +242,8 @@ export function initCustomScrollbars() {
     if (bar && target === bar.el) {
       reveal();
       schedulePlace();
-    } else if (target instanceof Element && target.matches(PAGE_SCROLLERS)) {
+    } else if (target === document.scrollingElement || (target instanceof Element && target.matches(PAGE_SCROLLERS))) {
+      pendingRevealTarget = target;
       scheduleScan(50);
     }
   }, { capture: true, passive: true });
