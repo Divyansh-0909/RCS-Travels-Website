@@ -1,3 +1,4 @@
+import { Button as ReviewButton } from "../responsibility/ui/button";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@base-ui/react/dialog";
 import { useAuth, useUser } from "@clerk/clerk-react";
@@ -42,7 +43,7 @@ function RailLink({ item, pathname, labelled = false, onNavigate }) {
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         data-active={active || undefined}
-        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]" : "grid size-9 place-items-center p-0 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle]"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
+        className={`app-rail-link group ${labelled ? "flex h-11 w-full items-center gap-3 px-3 text-base account-squircle-control" : "compact-icon-action grid place-items-center p-0 account-squircle-control"} text-ink outline-none select-none hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-canvas ${labelled ? "active:scale-[0.98]" : "active:scale-95"} motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out`}
       >
         <Icon
           path={active ? item.activeIcon : item.icon}
@@ -109,23 +110,23 @@ function MenuGroup({ item, sections, pathname, activeSection, onNavigate }) {
   const head = <>
     <span className={`min-w-0 flex-1 truncate text-left text-xl font-semibold leading-snug opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{label}</span>
   </>;
-  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] ${rowMotion}`;
+  const baseRowClass = `group flex min-h-12 w-full items-center gap-3 account-squircle-control px-3 py-2 text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] ${rowMotion}`;
   if (!sections?.length) return <li>
     <Link to={item.to} viewTransition onClick={onNavigate} aria-current={active ? "page" : undefined} data-active={active || undefined} className={`${baseRowClass} data-[active]:bg-surface-muted`}>{head}</Link>
   </li>;
   const panel = `app-nav-sections-${item.to.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home"}`;
   return <li>
-    <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(value => !value)} data-active={active || undefined} className={baseRowClass}>
+    <ReviewButton variant="ghost" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(value => !value)} data-active={active || undefined} className={baseRowClass}>
       {head}
       <Icon path={mdiChevronDown} size={0.75} data-open={open || undefined} className="app-nav-chevron shrink-0 text-ink-muted" />
-    </button>
+    </ReviewButton>
     <div id={panel} data-open={open || undefined} aria-hidden={!open} inert={open ? undefined : ""} className="app-nav-dropdown">
       <div className="app-nav-dropdown-inner">
         <ul className="flex flex-col gap-0.5 pb-2 pl-4 pt-1">
           {sections.map((section, index) => {
             const current = pathname === section.to && (!section.state || section.state.section === activeSection);
             return <li key={section.key} className="app-nav-dropdown-item" style={{ "--menu-item-index": index }}>
-              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
+              <Link to={section.to} state={section.state} viewTransition onClick={onNavigate} aria-current={current ? "page" : undefined} data-active={current || undefined} className={`group flex h-11 w-full items-center justify-start account-squircle-control px-3 text-left text-lg font-semibold text-ink outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[active]:bg-surface-muted active:scale-[0.98] ${rowMotion}`}>
                 <span className={`min-w-0 truncate opacity-55 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 ${fadeMotion}`}>{section.label}</span>
               </Link>
             </li>;
@@ -174,11 +175,11 @@ export function AppNavMenu({ open, onOpenChange, anchorRef, activeSection }) {
   if (!items) return null;
   return <Dialog.Root open={shown} onOpenChange={value => value ? onOpenChange(true) : requestClose()}>
     <Dialog.Portal>
-      <Dialog.Popup ref={attach} className="app-nav-menu fixed left-0 top-0 z-[220] flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-ink outline-none">
+      <Dialog.Popup ref={attach} finalFocus={() => anchorRef?.current ?? true} className="app-nav-menu fixed left-0 top-0 flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-ink outline-none">
         <div ref={body} className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-14 shrink-0 items-center justify-end px-3 py-3">
           <Dialog.Title className="sr-only">{dc("Menu")}</Dialog.Title>
-          <Dialog.Close aria-label={dc("Close menu")} className="grid size-9 place-items-center rounded-lg text-ink outline-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"><Icon path={mdiClose} size={0.85} /></Dialog.Close>
+          <Dialog.Close render={<ReviewButton variant="ghost" size="icon" />} aria-label={dc("Close menu")}><Icon path={mdiClose} size={0.85} /></Dialog.Close>
         </div>
         <nav aria-label={dc("Main navigation")} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
           <ul className="flex flex-col gap-3">

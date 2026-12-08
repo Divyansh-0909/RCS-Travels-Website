@@ -1,7 +1,7 @@
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../../i18nCopy";
 import { useState, useEffect, useLayoutEffect, useRef, useId } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Icon from '@/components/icons/Icon.jsx';
 import { mdiClose, mdiHome, mdiMenu } from '@mdi/js';
 import { useViewNavigate } from "../../hooks/useViewNavigate";
@@ -11,9 +11,10 @@ import BrandWordmark from './BrandWordmark';
 import AppRail, { AppNavMenu, RAIL_PANEL_CORNERS } from './AppRail';
 import { useAuth } from '@clerk/clerk-react';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../responsibility/story/ui/breadcrumb';
-import { Button as ReviewButton, buttonVariants } from '../responsibility/ui/button';
+import { Button as ReviewButton } from '../responsibility/ui/button';
 import './account-pane.css';
 
+/** @param {{ items: string[], selected: number, onSelect: (index: number) => void, title?: string, children?: import("react").ReactNode, headerActions?: import("react").ReactNode, startOnContent?: boolean }} props */
 const AccountLayout = ({ items, selected, onSelect, title, children, headerActions = null, startOnContent = false }) => {
     useCopyLanguage();
     const navigate = useViewNavigate();
@@ -79,18 +80,19 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
         <ul className="flex w-full flex-col items-start gap-1">
             {items.map((item, i) => (
                 <li key={i} className="w-full max-w-full">
-                    <button
+                    <ReviewButton variant="ghost" size="sm"
                         type="button"
                         onClick={() => { onSelect(i); setMenuOpen(false); }}
+                        aria-current={selected === i ? "true" : undefined}
                         data-active={selected === i || undefined}
                         className={inPanel
-                            ? "group flex w-full cursor-pointer select-none items-center justify-start rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
-                            : `flex w-full cursor-pointer select-none items-center justify-start rounded-[10px] supports-[corner-shape:squircle]:rounded-[18px] supports-[corner-shape:squircle]:[corner-shape:squircle] px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
+                            ? "group flex w-full cursor-pointer select-none items-center justify-start account-squircle-control px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
+                            : `flex w-full cursor-pointer select-none items-center justify-start account-squircle-control px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
                     >
-                        <h4 className={`break-words font-semibold leading-snug ${inPanel
+                        <span className={`block break-words font-semibold leading-snug ${inPanel
                             ? "text-lg opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
-                            : "text-xl"}`}>{item}</h4>
-                    </button>
+                            : "text-xl"}`}>{item}</span>
+                    </ReviewButton>
                 </li>
             ))}
         </ul>
@@ -103,7 +105,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
             on tablet/laptop (md+) and a right divider separating it from the main content. */}
         <aside className={`account-sidebar hidden sm:flex h-[100dvh] w-57 shrink-0 flex-col overflow-y-auto border-r border-border bg-canvas px-3 text-ink ${isSignedIn ? RAIL_PANEL_CORNERS : ""}`}>
             <div className="account-sidebar__header flex shrink-0 flex-wrap items-center gap-x-3 px-4">
-                {!isSignedIn && <BrandWordmark as="h3" onClick={() => navigate('/')} className="cursor-pointer text-ink opacity-[0.85] transition-opacity duration-300 hover:opacity-[1]" />}
+                {!isSignedIn && <BrandWordmark as={Link} to="/" viewTransition aria-label={dc("Home")} className="cursor-pointer text-ink opacity-85 transition-opacity duration-300 hover:opacity-100" />}
                 {title && <>
                     {!isSignedIn && <span className="text-ink-muted/50 text-xl font-light select-none">/</span>}
                     <h3 className="whitespace-nowrap text-ink-muted text-xl">{title}</h3>
@@ -126,7 +128,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                     <div className="account-pane__utilities md:hidden">
                         {!isSignedIn && <ReviewButton type="button" variant="outline" aria-label={dc("Home")} className="account-pane__tool account-pane__icon-tool sm:hidden" onClick={() => navigate('/')}><Icon path={mdiHome} /></ReviewButton>}
                         {isSignedIn
-                            ? <button ref={navButton} type="button" data-variant="outline" aria-label={dc("Open menu")} aria-expanded={navOpen} aria-haspopup="dialog" onClick={() => setNavOpen(true)} className={buttonVariants({ variant: "outline", className: "account-pane__tool account-pane__icon-tool" })}><Icon path={mdiMenu} /></button>
+                            ? <ReviewButton ref={navButton} type="button" variant="outline" aria-label={dc("Open menu")} aria-expanded={navOpen} aria-haspopup="dialog" onClick={() => setNavOpen(true)} className="account-pane__tool account-pane__icon-tool"><Icon path={mdiMenu} /></ReviewButton>
                             : <ReviewButton type="button" variant="outline" aria-label={menuOpen ? dc("Hide sections") : dc("Show sections")} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="account-pane__tool account-pane__icon-tool sm:hidden"><Icon path={menuOpen ? mdiClose : mdiMenu} /></ReviewButton>}
                     </div>
                     {isSignedIn && <AppNavMenu open={navOpen} onOpenChange={setNavOpen} anchorRef={navButton} activeSection={selected} />}

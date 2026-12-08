@@ -1,26 +1,17 @@
-import { websiteCopy as dc } from "../../i18nCopy";
-// Shared chrome for EmptyState and FailureState: the tone map and the secondary
-// action, kept in one place so the two can't drift apart.
-//
-// `tone` follows Skeleton's: "dark" for the booking-flow panels, "light" for the
-// account pages, which invert onto --foreground.
-
+import { Button as ReviewButton } from "../responsibility/ui/button";
 export const STATE_TONE = {
     dark: {
-        get "title"() { return "text-[var(--text)]"; },
-        get "body"() { return "text-[var(--text-muted)]"; },
-        glyph: "text-[var(--text-muted)]/60",
-        ring: "border-[var(--foreground)]/15",
-        secondary: "border-[var(--foreground)]/30 text-[var(--text)] hover:bg-[var(--foreground)]/10 focus-visible:outline-[var(--foreground)]/70",
+        title: "text-ink legacy:text-[var(--text)]",
+        body: "text-ink-muted legacy:text-[var(--text-muted)]",
+        glyph: "text-ink-muted/60 legacy:text-[var(--text-muted)]/60",
+        ring: "border-border legacy:border-[var(--foreground)]/15",
+        secondary: "legacy:border-[var(--foreground)]/30 legacy:text-[var(--text)] legacy:bg-transparent legacy:hover:bg-[var(--foreground)]/10",
     },
     light: {
-        get "title"() { return "text-[var(--background-primary)]"; },
-        get "body"() { return "text-[var(--background-primary)]/50"; },
-        glyph: "text-[var(--background-primary)]/40",
-        ring: "border-[var(--background-primary)]/15",
-        // The account pages sit on --foreground (white), so a border keyed to
-        // --foreground would be invisible. These key to --background-primary.
-        secondary: "border-[var(--background-primary)]/25 text-[var(--background-primary)] hover:bg-[var(--background-primary)]/5 focus-visible:outline-[var(--background-primary)]/50",
+        title: "text-ink",
+        body: "text-ink-muted",
+        glyph: "text-ink-muted/60",
+        ring: "border-border",
     },
 };
 
@@ -43,18 +34,7 @@ export const ALIGN = {
 
 export const alignOf = (align) => ALIGN[align] ?? ALIGN.center;
 
-// An outlined button rather than an underlined link, so the two actions read as
-// a primary/secondary pair. Matches Button's geometry exactly (240px, py-2,
-// 12px radius) so they stack flush; only the fill and weight differ.
-export const SecondaryButton = ({ tone = "dark", label, onClick }) => (
-    <button
-        type="button"
-        onClick={onClick}
-        style={{ width: "240px", borderRadius: "12px" }}
-        className={`${toneOf(tone).secondary} flex items-center justify-center py-2 text-base font-medium
-            cursor-pointer border transition-colors duration-300 active:opacity-70
-            outline-none focus-visible:outline-2 focus-visible:outline-offset-2`}
-    >
-        {label}
-    </button>
-);
+
+export function StateAction({ tone, variant = "default", ...props }) {
+    return <ReviewButton variant={variant} className={`w-60 max-w-full ${variant === "outline" ? toneOf(tone).secondary ?? "" : ""}`} {...props} />;
+}

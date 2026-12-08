@@ -1,6 +1,5 @@
 import ErrorMark from "../illustrations/ErrorMark";
-import Button from "./Button";
-import { toneOf, alignOf, SecondaryButton } from "./stateChrome";
+import { toneOf, alignOf, StateAction } from "./stateChrome";
 import { useWebsiteCopy } from "../../hooks/useWebsiteCopy";
 
 // Something broke and the content could not be shown. Distinct from EmptyState
@@ -63,16 +62,12 @@ const FailureState = ({
             {(onRetry || secondaryAction) && (
                 <div className={`${a.actions} flex flex-col gap-2 mt-3`}>
                     {onRetry && (
-                        <Button
-                            onClick={onRetry}
-                            className="my-0!"
-                            prop={{ size: "action", variant: "", width: "240px", disabled: retrying }}
-                        >
+                        <StateAction onClick={onRetry} disabled={retrying}>
                             <span className="text-base">{retrying ? tr("Retrying…") : tr(retryLabel)}</span>
-                        </Button>
+                        </StateAction>
                     )}
                     {secondaryAction && (
-                        <SecondaryButton tone={tone} label={secondaryAction.label} onClick={secondaryAction.onClick} />
+                        <StateAction tone={tone} variant="outline" onClick={secondaryAction.onClick}>{secondaryAction.label}</StateAction>
                     )}
                 </div>
             )}

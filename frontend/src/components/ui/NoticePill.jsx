@@ -9,8 +9,8 @@
 // column they sit in. The size lives here rather than as a className override
 // because a caller's `text-xs` and this component's `sm:text-sm` are the same
 // specificity — which one wins would be down to Tailwind's output order.
-const NoticePill = ({ className = "", dense = false, children }) => (
-    <div className={`${className} w-fit max-w-full rounded-full bg-[var(--background-muted)] px-3 py-2 text-left ${dense ? "text-xs" : "text-xs sm:text-sm"} whitespace-nowrap leading-snug text-[var(--text-muted)]`}>
+const NoticePill = ({ className = "", dense = false, wrap = false, children, ...props }) => (
+    <div {...props} className={`${className} w-fit max-w-full rounded-full bg-surface-muted legacy:bg-[var(--background-muted)] px-3 py-2 text-left ${dense ? "text-xs" : "text-xs sm:text-sm"} ${wrap ? "whitespace-normal" : "whitespace-nowrap"} leading-snug text-ink-muted legacy:text-[var(--text-muted)]`}>
         {children}
     </div>
 );

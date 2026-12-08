@@ -28,7 +28,7 @@ const PersonCardSkeleton = ({ driver }) => (
                 <Line className="h-5 w-28 rounded" />
                 <Line className="mt-0.5 h-5 w-24 rounded" />
             </div>
-            <div className="flex max-w-[40%] shrink-0 flex-col items-end">
+            <div className="flex record-card__side-meta shrink-0 flex-col items-end">
                 <Line className={`h-5 rounded ${driver ? "w-20" : "w-6"}`} />
                 <Line className={`mt-0.5 h-5 rounded ${driver ? "w-14" : "w-8"}`} />
             </div>

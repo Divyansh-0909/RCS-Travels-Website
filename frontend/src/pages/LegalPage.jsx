@@ -1,3 +1,4 @@
+import { Button as ReviewButton } from "../components/responsibility/ui/button";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AccountLayout from "../components/ui/AccountLayout";
@@ -44,7 +45,7 @@ const LegalPage = () => {
                     )}
 
                     <header className="py-6 sm:py-7">
-                        <p className="text-base leading-[1.7] text-ink-muted sm:text-lg">{doc.standfirst}</p>
+                        <p className="text-base leading-relaxed text-ink-muted sm:text-lg">{doc.standfirst}</p>
                         <p className="pt-5 text-sm text-ink-muted">
                             {t("ui.lastUpdated")}{" "}<Text>{LEGAL_UPDATED}</Text>
                         </p>
@@ -61,7 +62,7 @@ const LegalPage = () => {
                                 <h3 className="pb-3 text-lg font-medium text-ink sm:text-xl">{section.heading}</h3>
 
                                 {section.body?.map((para, i) => (
-                                    <p key={i} className="pb-3 text-base leading-[1.75] text-ink-muted last:pb-0">
+                                    <p key={i} className="pb-3 text-base leading-relaxed text-ink-muted last:pb-0">
                                         <Text>{para}</Text>
                                     </p>
                                 ))}
@@ -69,8 +70,8 @@ const LegalPage = () => {
                                 {section.list && (
                                     <ul className="flex flex-col gap-2 pt-2 pl-1">
                                         {section.list.map((item, i) => (
-                                            <li key={i} className="flex gap-3 text-base leading-[1.75] text-ink-muted">
-                                                <span aria-hidden="true" className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-ink/30" />
+                                            <li key={i} className="flex gap-3 text-base leading-relaxed text-ink-muted">
+                                                <span aria-hidden="true" className="mt-3 h-1 w-1 shrink-0 rounded-full bg-ink/30" />
                                                 <span className="min-w-0"><Text>{item}</Text></span>
                                             </li>
                                         ))}
@@ -78,7 +79,7 @@ const LegalPage = () => {
                                 )}
 
                                 {section.after?.map((para, i) => (
-                                    <p key={i} className="pt-3 text-base leading-[1.75] text-ink-muted">
+                                    <p key={i} className="pt-3 text-base leading-relaxed text-ink-muted">
                                         <Text>{para}</Text>
                                     </p>
                                 ))}
@@ -88,22 +89,22 @@ const LegalPage = () => {
 
                     <footer className="py-6">
                         <h3 className="pb-2 text-lg font-medium text-ink">{t("ui.reachingPerson")}</h3>
-                        <p className="pb-4 text-base leading-[1.75] text-ink-muted">{t("ui.contactPrompt")}</p>
+                        <p className="pb-4 text-base leading-relaxed text-ink-muted">{t("ui.contactPrompt")}</p>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                             {[
                                 [t("ui.callUs"), supportPhoneDisplay(), callSupport],
                                 [t("ui.whatsappUs"), supportPhoneDisplay(), () => openSupportWhatsApp()],
                                 [t("ui.emailUs"), supportEmail(), emailSupport],
                             ].map(([label, value, onClick]) => (
-                                <button
+                                <ReviewButton variant="secondary"
                                     key={label}
                                     type="button"
                                     onClick={onClick}
-                                    className="cursor-pointer rounded-2xl bg-surface px-4 py-3 text-left transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    className="flex-col items-start gap-0 rounded-2xl bg-surface px-4 py-3 text-left"
                                 >
                                     <span className="block text-base font-medium text-ink">{label}</span>
                                     <span className="block break-all pt-0.5 text-sm text-ink-muted">{value}</span>
-                                </button>
+                                </ReviewButton>
                             ))}
                         </div>
                     </footer>

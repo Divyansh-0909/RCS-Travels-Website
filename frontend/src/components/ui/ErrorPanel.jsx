@@ -42,7 +42,7 @@ const ErrorPanel = ({ prop }) => {
                     {prop.loading ? tr("Trying again...") : tr(prop.actionLabel || "Okay")}
                 </Button>
             </BackgroundPanel>
-            <div className={`${prop.error || prop.loading ? "block" : "hidden"} absolute z-2 sm:z-1 bottom-0 bg-black/40 w-[100vw] h-[100dvh]`} />
+            <div className={`${prop.error || prop.loading ? "block" : "hidden"} control-dialog-backdrop absolute inset-0 z-2 sm:z-1`} />
         </>
 
     )

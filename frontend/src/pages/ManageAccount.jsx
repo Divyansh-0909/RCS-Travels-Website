@@ -1,18 +1,20 @@
-import { fieldClass, fieldGeometry, fieldSurface, fieldBorder } from "../components/ui/fieldStyles";
+import { AccountListSearch, AccountPagination } from "../components/ui/AccountListControls";
+import { Input } from "../components/responsibility/ui/input";
+import { Label } from "../components/responsibility/ui/label";
+import InlineError from "../components/ui/InlineError";
 import { MANAGE_ACCOUNT_RIDE_TAB, MANAGE_ACCOUNT_SECTIONS } from "../constants/accountSections";
 import IconButton from "../components/ui/IconButton";
 import PillControl from "../components/ui/PillControl";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react"
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Icon from '@/components/icons/Icon.jsx';
-import { mdiPlus, mdiClose, mdiLock, mdiTrayArrowDown, mdiCheck, mdiMagnify, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
+import { mdiPlus, mdiClose, mdiLock, mdiTrayArrowDown, mdiCheck, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import { useData } from "../hooks/useData";
 import { useApi } from "../hooks/useApi";
 import { useExitAnim } from "../hooks/useExitAnim";
-import Button, { ActionControl } from "../components/ui/Button";
 import AccountLayout from "../components/ui/AccountLayout";
 import SettingRow from "../components/ui/SettingRow";
 import CircleIconButton from "../components/ui/CircleIconButton";
@@ -23,10 +25,10 @@ import RideHistorySkeleton from "../components/RideHistorySkeleton";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
 import { vehicleLabel, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
 import { RideRecordCard } from "../components/ui/RecordCard";
-import RecordDetailSheet from "../components/ui/RecordDetailSheet";
+import RecordDetailSheet, { DetailCard, DetailLabel, FactPill } from "../components/ui/RecordDetailSheet";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
 import ListFilterPopover, { ALL } from "../components/ui/ListFilterPopover";
-import { Button as AdminButton } from "../components/responsibility/ui/button";
+import { Button as ReviewButton } from "../components/responsibility/ui/button";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../components/responsibility/ui/select";
 import { Dialog, DialogContent } from "../components/responsibility/story/ui/motion-dialog";
 import { COMPLAINT_OPTIONS } from "../constants/complaints";
@@ -41,18 +43,6 @@ const items = MANAGE_ACCOUNT_SECTIONS
 const rideStatuses = ["pending", "confirmed", "assigned", "en_route", "reached", "started", "completed", "cancelled"]
 const customerCancellableStatuses = new Set(["pending", "payment_pending", "confirmed", "assigned", "en_route", "reached"])
 const defaultRideFilters = { status: ALL, vehicleClass: ALL, startDate: "", endDate: "" }
-
-const DetailCard = ({ children, className = "" }) => (
-    <div className={`sheet-panel w-full rounded-2xl bg-surface-muted p-4 sm:p-5 ${className}`}>{children}</div>
-)
-
-const DetailLabel = ({ children }) => (
-    <p className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{children}</p>
-)
-
-const FactPill = ({ children }) => (
-    <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-muted">{children}</span>
-)
 
 const fieldDescriptions = {
     "Gender": "Helps us tailor your ride experience. Only shared when it's relevant to your safety.",
@@ -504,23 +494,8 @@ const ManageAccount = () => {
     // Rendered twice: inside the toolbar on sm+, pinned under the list on phones.
     // Hidden entirely while everything fits on one page.
     const ridePagination = (rideTotal ?? 0) <= rideLimit ? null : (
-        <div className="flex gap-3 sm:gap-4 items-center justify-center">
-            <button type="button" disabled={ridePage <= 1} onClick={() => setRidePage(p => p - 1)} className="disabled:opacity-[0.8] disabled:cursor-not-allowed disabled:hover:bg-[var(--background)]/90 py-2 px-3 flex items-center justify-center gap-1 cursor-pointer text-[var(--text)] bg-[var(--background)]/90 hover:bg-[var(--background)] transition-color duration-300 rounded-xl"><h4>{tr("Prev")}</h4></button>
-            <span className="text-[var(--text-foreground)] flex w-fit items-center justify-center gap-2">
-                <input
-                    type="text"
-                    inputMode="numeric"
-                    value={ridePageInput}
-                    onChange={(e) => setRidePageInput(e.target.value.replace(/\D/g, ""))}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitRidePage() } }}
-                    onBlur={commitRidePage}
-                    className={`${fieldClass} w-12! px-0! text-center`}
-                />
-                <h4>{tr("of")}</h4>
-                <h4 className="flex text-center justify-center items-center border box-border rounded-lg h-10 w-10 p-0 m-0 bg-transparent leading-none text-sm sm:text-lg">{totalRidePages}</h4>
-            </span>
-            <button type="button" disabled={ridePage >= totalRidePages} onClick={() => setRidePage(p => p + 1)} className="disabled:opacity-[0.8] disabled:cursor-not-allowed disabled:hover:bg-[var(--background)]/90 py-2 px-3 flex items-center justify-center gap-1 cursor-pointer text-[var(--text)] bg-[var(--background)]/90 hover:bg-[var(--background)] transition-color duration-300 rounded-xl"><h4>{tr("Next")}</h4></button>
-        </div>
+        <AccountPagination page={ridePage} totalPages={totalRidePages} value={ridePageInput}
+            onPageChange={setRidePage} onInputChange={setRidePageInput} onCommit={commitRidePage} />
     )
 
     const activeRide = detailRideId
@@ -555,9 +530,9 @@ const ManageAccount = () => {
                             </div>
                             <div className="p-4 sm:p-5">
                                 <div className="min-w-0">
-                                    <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink">{vehicleLabel(activeRide.vehicleClass)} {tr("Ride")}</h3>
+                                    <h3 className="text-2xl font-semibold tracking-tight text-ink">{vehicleLabel(activeRide.vehicleClass)} {tr("Ride")}</h3>
                                     <p className="mt-1 text-sm text-ink-muted">{formatDateTime(activeRide.scheduledAt ?? activeRide.createdAt)}</p>
-                                    <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-ink">₹{activeRide.fare}</p>
+                                    <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">₹{activeRide.fare}</p>
                                 </div>
 
                                 <div className="my-4 h-px w-full bg-border/50" />
@@ -634,21 +609,16 @@ const ManageAccount = () => {
                         <DetailCard className="flex flex-col gap-3">
                             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                                 {activeRide.status === "completed" && (
-                                    <Button
+                                    <ReviewButton variant={complaintRide === activeRide.id ? "outline" : "default"} className="w-60 max-w-full"
                                         onClick={() => navigate(`/booking/${activeRide.id}`)}
-                                        prop={{ size: "action", width: "240px" }}
                                     >
                                         {tr("View receipt & payment")}
-                                    </Button>
+                                    </ReviewButton>
                                 )}
                                 {activeRideUpcoming && customerCancellableStatuses.has(activeRide.status) && (
-                                    <Button
+                                    <ReviewButton variant="negative" className="w-50 max-w-full"
                                         onClick={() => handleCancel(activeRide)}
-                                        prop={{ size: "action",
-                                            variant: "negative",
-                                            width: "200px",
-                                            disabled: cancelConfirmation?.id === activeRide.id && !cancelConfirmation.reasonChoice,
-                                        }}
+                                        disabled={cancelConfirmation?.id === activeRide.id && !cancelConfirmation.reasonChoice}
                                     >
                                         {cancelConfirmation?.id === activeRide.id
                                             ? cancelConfirmation.reasonChoice
@@ -657,14 +627,14 @@ const ManageAccount = () => {
                                                     : tr("Yes, cancel this ride")
                                                 : tr("Choose a cancellation reason")
                                             : tr("Cancel ride")}
-                                    </Button>
+                                    </ReviewButton>
                                 )}
                                 {["completed", "cancelled"].includes(activeRide.status) && activeRide.driver && (
                                     <PillControl type="button" onClick={() => complaintRide === activeRide.id ? setComplaintRide(null) : openComplaint(activeRide)} faceClassName="ring-1 ring-border text-ink hover:bg-surface-muted ">
                                         {activeRide.complaint ? tr("Update complaint") : tr("Report driver")}
                                     </PillControl>
                                 )}
-                                <p className="text-sm text-ink-muted">{tr("Need help?") + " "}<u className="cursor-pointer text-ink transition-colors duration-300 hover:text-ink-muted">{tr("Talk to us")}</u></p>
+                                <p className="text-sm text-ink-muted">{tr("Need help?") + " "}<ReviewButton asChild variant="link" size="sm" className="px-1 underline"><Link to="/help" state={{ section: 1 }} viewTransition>{tr("Talk to us")}</Link></ReviewButton></p>
                             </div>
 
                             {activeRideUpcoming && cancelConfirmation?.id === activeRide.id && (
@@ -676,24 +646,15 @@ const ManageAccount = () => {
                                         </div>
                                         <IconButton type="button" onClick={() => { setCancelConfirmation(null); setRideError(null); }} aria-label={tr("Keep ride")} className=""><Icon path={mdiClose} size={0.9} /></IconButton>
                                     </div>
-                                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                                        {CUSTOMER_CANCELLATION_REASONS.map((reason) => (
-                                            <button
-                                                key={reason.value}
-                                                type="button"
-                                                onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: reason.value }))}
-                                                className={`rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${cancelConfirmation.reasonChoice === reason.value ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink hover:border-ink/40"}`}
-                                            >
+                                    <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={tr("Why are you cancelling?")}>
+                                        {[...CUSTOMER_CANCELLATION_REASONS, { value: OTHER_CANCELLATION_REASON, label: "Other / none of these" }].map(reason => (
+                                            <ReviewButton key={reason.value} variant={cancelConfirmation.reasonChoice === reason.value ? "secondary" : "outline"}
+                                                size="sm" aria-pressed={cancelConfirmation.reasonChoice === reason.value}
+                                                className="justify-start text-left aria-pressed:border-ink"
+                                                onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: reason.value }))}>
                                                 {tr(reason.label)}
-                                            </button>
+                                            </ReviewButton>
                                         ))}
-                                        <button
-                                            type="button"
-                                            onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: OTHER_CANCELLATION_REASON }))}
-                                            className={`rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${cancelConfirmation.reasonChoice === OTHER_CANCELLATION_REASON ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink hover:border-ink/40"}`}
-                                        >
-                                            {tr("Other / none of these")}
-                                        </button>
                                     </div>
                                     <p className="mt-3 text-sm text-ink-muted">
                                         {cancelConfirmation.reasonChoice && cancelConfirmation.reasonChoice !== OTHER_CANCELLATION_REASON
@@ -719,16 +680,15 @@ const ManageAccount = () => {
                                             )
                                         })}
                                     </div>
-                                    {complaintError && <p className="mt-2 text-sm text-red-600">{complaintError}</p>}
+                                    <InlineError className="mt-2">{complaintError}</InlineError>
                                     <div className="mt-4 flex gap-2">
-                                        <ActionControl
+                                        <ReviewButton
                                             type="button"
                                             disabled={!complaintReasons.length || complaintBusy}
                                             onClick={() => saveComplaint(activeRide.id)}
-                                            className="rounded-full bg-primary font-semibold text-on-primary transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {complaintBusy ? tr("Saving…") : tr("Submit complaint")}
-                                        </ActionControl>
+                                        </ReviewButton>
                                         <PillControl type="button" onClick={() => setComplaintRide(null)} faceClassName="text-ink-muted hover:bg-surface-muted hover:text-ink ">
                                             {tr("Cancel")}
                                         </PillControl>
@@ -751,16 +711,16 @@ const ManageAccount = () => {
                                 {panel === "drivers" && (
                                     <div className="w-full flex flex-col gap-4 mb-1 text-left">
                                         <div className="flex flex-col gap-2">
-                                            <p className="text-xs uppercase tracking-wide text-[var(--foreground-muted)]/50">{tr("Shared with your driver")}</p>
-                                            <ul className="flex flex-col gap-2 text-sm text-[var(--text)]">
+                                            <p className="text-xs uppercase tracking-wide text-ink-muted">{tr("Shared with your driver")}</p>
+                                            <ul className="flex flex-col gap-2 text-sm text-ink">
                                                 {["Your name", "Your phone number", "Your pickup & drop location", "Ride details needed to complete the trip"].map(item => (
                                                     <li key={item} className="flex items-center gap-2"><Icon path={mdiCheck} size={0.7} /> {tr(item)}</li>
                                                 ))}
                                             </ul>
                                         </div>
                                         <div className="flex flex-col gap-2">
-                                            <p className="text-xs uppercase tracking-wide text-[var(--foreground-muted)]/50">{tr("Never shared")}</p>
-                                            <ul className="flex flex-col gap-2 text-sm text-[var(--foreground-muted)]/70">
+                                            <p className="text-xs uppercase tracking-wide text-ink-muted">{tr("Never shared")}</p>
+                                            <ul className="flex flex-col gap-2 text-sm text-ink-muted">
                                                 {["Gender", "Date of birth", "Emergency contact"].map(item => (
                                                     <li key={item} className="flex items-center gap-2"><Icon path={mdiClose} size={0.7} /> {tr(item)}</li>
                                                 ))}
@@ -770,100 +730,85 @@ const ManageAccount = () => {
                                 )}
                                 {panel === "deactivate" && (
                                     <div className="w-full flex flex-col gap-4 mb-1">
-                                        <ul className="list-disc pl-5 flex flex-col gap-2 text-left text-sm text-[var(--foreground-muted)]/70 marker:text-[var(--foreground-muted)]/40">
+                                        <ul className="list-disc pl-5 flex flex-col gap-2 text-left text-sm text-ink-muted marker:text-ink-muted">
                                             <li>{tr("Your personal details are erased: name, gender, DOB, emergency contact, and saved places.")}</li>
                                             <li>{tr("Your past rides are kept anonymously for our records.")}</li>
                                             <li>{tr("You're signed out on all your devices.")}</li>
                                             <li>{tr("You can sign up again with this number, but your history won't return.")}</li>
                                         </ul>
-                                        <input
+                                        <Label htmlFor="confirm-deactivation">{tr("Confirm deactivation")}</Label>
+                                        <Input id="confirm-deactivation"
                                             type="text"
                                             value={confirmText}
                                             onChange={(e) => setConfirmText(e.target.value)}
                                             placeholder={dc("Type \"Deactivate\"", {})}
-                                            className={`${fieldClass} text-center`}
+                                            className="text-center"
                                         />
                                     </div>
                                 )}
 
                                 {field === "Gender" && (
                                     <Select value={genderSelected === "Not Selected" ? "" : genderSelected} onValueChange={setGenderSelected}>
-                                        <SelectTrigger aria-label={tr("Gender")} className={fieldClass}>
+                                        <SelectTrigger aria-label={tr("Gender")}>
                                             <SelectValue placeholder={tr("Not Selected")} />
                                         </SelectTrigger>
-                                        <SelectContent position="popper" className="z-[210]!">
+                                        <SelectContent position="popper" className="control-dialog-select">
                                             {genderOptions.map(option => <SelectItem key={option} value={option}>{tr(option)}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                 )}
 
                                 {(field === "Emergency Contact" || field === "DOB") && (
-                                    <input
-                                        type={field === "DOB" ? "text" : "tel"}
-                                        inputMode="numeric"
-                                        value={fieldValue}
-                                        onChange={field === "DOB" ? handleDobChange : handleContactChange}
-                                        placeholder={field === "DOB" ? dc("DD/MM/YYYY") : dc("XXXXX XXXXX")}
-                                        className={`${fieldGeometry} ${fieldSurface} text-center ${(field === "DOB" && fieldValue && !dobValid) || (field === "Emergency Contact" && fieldValue && fieldValue.length !== 10) ? "border-negative/50" : fieldBorder}`}
-                                    />
+                                    <div className="grid w-full gap-1 text-left">
+                                        <Label htmlFor="account-profile-field">{tr(field)}</Label>
+                                        <Input id="account-profile-field"
+                                            type={field === "DOB" ? "text" : "tel"}
+                                            inputMode="numeric"
+                                            maxLength={10}
+                                            value={fieldValue}
+                                            onChange={field === "DOB" ? handleDobChange : handleContactChange}
+                                            placeholder={field === "DOB" ? dc("DD/MM/YYYY") : dc("XXXXX XXXXX")}
+                                            className="text-center"
+                                            aria-invalid={Boolean(fieldValue && (field === "DOB" ? !dobValid : fieldValue.length !== 10))}
+                                        />
+                                    </div>
                                 )}
 
                                 {/* DOB format error */}
                                 {field === "DOB" && fieldValue && !dobValid && (
-                                    <p className="-mt-1 text-sm text-negative">{tr("Enter a valid date as DD/MM/YYYY")}</p>
+                                    <InlineError>{tr("Enter a valid date as DD/MM/YYYY")}</InlineError>
                                 )}
 
                                 {/* Emergency contact format error */}
                                 {field === "Emergency Contact" && fieldValue && fieldValue.length !== 10 && (
-                                    <p className="-mt-1 text-sm text-negative">{tr("Enter a 10-digit phone number")}</p>
+                                    <InlineError>{tr("Enter a 10-digit phone number")}</InlineError>
                                 )}
 
                                 {/* Save error from the backend */}
                                 {error && (
-                                    <p className="-mt-1 text-sm text-negative">{error}</p>
+                                    <InlineError>{error}</InlineError>
                                 )}
 
-                                <Button className={`${panel === 'deactivate' || panel === 'drivers' ? "hidden" : "block"}`} onClick={handleUpdate}
-                                    prop={{ size: "action",
-                                        variant: "",
-                                        width: "240px",
-                                        disabled: updateDisabled || loading,
-                                    }}
-                                >
-                                    {loading ? dc("Saving…") : dc("Update")}
-                                </Button>
-                                <Button className={`${panel === 'deactivate' ? "block" : "hidden"}`} onClick={handleDeactivate}
-                                    prop={{ size: "action",
-                                        variant: "negative",
-                                        width: "240px",
-                                        disabled: !deactivateReady || loading,
-                                    }}
-                                >
-                                    {loading ? dc("Deactivating…") : dc("Deactivate")}
-                                </Button>
+                                {panel === "deactivate" ? (
+                                    <ReviewButton variant="negative" className="w-60 max-w-full" onClick={handleDeactivate} disabled={!deactivateReady || loading}>
+                                        {loading ? dc("Deactivating…") : dc("Deactivate")}
+                                    </ReviewButton>
+                                ) : panel !== "drivers" && (
+                                    <ReviewButton className="w-60 max-w-full" onClick={handleUpdate} disabled={updateDisabled || loading}>
+                                        {loading ? dc("Saving…") : dc("Update")}
+                                    </ReviewButton>
+                                )}
                             </div>}
                     </DialogContent>}
                     </Dialog>
             {items[selected] === RIDE_TAB
                 ? <>
                      <div className="account-pane__toolbar px-4 max-sm:px-0">
-                         <form role="search" onSubmit={(event) => { event.preventDefault(); clearTimeout(rideDebounceRef.current); runRideSearch() }} className="account-pane__search-form lg:max-w-xs">
-                             <label className="account-pane__search">
-                                 <Icon path={mdiMagnify} size={0.85} className="shrink-0 text-ink-muted" aria-hidden="true" />
-                                 <input
-                                     aria-label={tr("Search")}
-                                     type="text"
-                                     name="ride-search"
-                                     value={rideSearch}
-                                     onChange={(event) => setRideSearch(event.target.value)}
-                                     placeholder={tr("Search")}
-                                     className="w-full min-w-0 border-0 bg-transparent text-ink outline-none"
-                                 />
-                             </label>
-                         </form>
-                         <AdminButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} title={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
+                         <AccountListSearch value={rideSearch} onChange={setRideSearch} name="ride-search" label={tr("Search")}
+                             className="lg:max-w-xs" onSubmit={() => { clearTimeout(rideDebounceRef.current); runRideSearch() }} />
+                         <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} title={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
                              <Icon path={rideOrder ? mdiSortCalendarDescending : mdiSortCalendarAscending} aria-hidden="true" />
-                         </AdminButton>
+                         </ReviewButton>
                          <ListFilterPopover
                              idPrefix="ride-history-filter"
                              triggerLabel={tr("Filter")}
@@ -881,7 +826,7 @@ const ManageAccount = () => {
                      </div>
                     <div data-page-scroll onScroll={(e) => setRideScrolled(e.currentTarget.scrollTop > 4)} className="w-full min-w-0 max-w-full flex-1 min-h-0 overflow-x-hidden overflow-y-auto mt-4 px-4 max-sm:px-0">
                     {/* Top fade — sticky so it hugs the scroll edge; hidden until the list is actually scrolled. */}
-                    <div aria-hidden="true" className={`${rideScrolled ? "opacity-100" : "opacity-0"} pointer-events-none sticky top-0 z-10 h-14 -mb-14 w-full bg-gradient-to-b from-[var(--foreground)] to-transparent transition-opacity duration-300`} />
+                    <div aria-hidden="true" className={`${rideScrolled ? "opacity-100" : "opacity-0"} pointer-events-none sticky top-0 z-10 h-14 -mb-14 w-full bg-gradient-to-b from-canvas to-transparent transition-opacity duration-300`} />
                     {rideError
                         ?
                         <FailureState
@@ -934,21 +879,21 @@ const ManageAccount = () => {
                 : <ul className="flex flex-col items-start gap-4 justify-center w-full">
                 {selected === 0
                     ? AccountInfo_items.map((item, i) => (
-                        <SettingRow key={i} tone="bg-surface-muted" trailing={<CircleIconButton icon={mdiPlus} onClick={() => setExpanded(item)} />}>
-                            <p className="flex items-center justify-start gap-1 text-base text-ink-muted">{item[0]} <Icon className={`${lockedFields.includes(item[0]) ? "block" : "hidden"} -mt-0.5 opacity-[0.9]`} path={mdiLock} size={0.6} /> </p>
+                        <SettingRow key={i} tone="bg-surface-muted" trailing={<CircleIconButton ariaLabel={tr("Edit") + " " + item[0]} icon={mdiPlus} onClick={() => setExpanded(item)} />}>
+                            <p className="flex items-center justify-start gap-1 text-base text-ink-muted">{item[0]} <Icon className={`${lockedFields.includes(item[0]) ? "block" : "hidden"} -mt-0.5 opacity-90`} path={mdiLock} size={0.6} /> </p>
                             <h4 className="text-lg font-medium">{item[1] ? dc("{{value0}}", {value0: (item[1])}) : dc("Not added yet")}</h4>
                         </SettingRow>
                     ))
                     : <>
-                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton icon={mdiPlus} onClick={() => setExpanded('drivers')} />}>
+                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton ariaLabel={tr("View privacy details")} icon={mdiPlus} onClick={() => setExpanded('drivers')} />}>
                             <h4 className="text-lg font-medium">{tr("What drivers see")}</h4>
                             <p className="flex items-center justify-start gap-1 text-base text-ink-muted">{tr("The details a driver can see about you.")}</p>
                         </SettingRow>
-                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton icon={mdiTrayArrowDown} size={0.85} disabled={downloading} onClick={handleDownload} />}>
+                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton ariaLabel={tr("Download my data")} icon={mdiTrayArrowDown} size={0.85} disabled={downloading} onClick={handleDownload} />}>
                             <h4 className="text-lg font-medium">{tr("Download my data")}</h4>
                             <p className={`flex items-center justify-start gap-1 text-base ${downloadError ? "text-negative" : "text-ink-muted"}`}>{downloadError || (downloading ? dc("Preparing your download…") : dc("Get a copy of your profile and ride history."))}</p>
                         </SettingRow>
-                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton icon={mdiPlus} onClick={() => setExpanded('deactivate')} />}>
+                        <SettingRow tone="bg-surface-muted" trailing={<CircleIconButton ariaLabel={tr("Deactivate account")} icon={mdiPlus} onClick={() => setExpanded('deactivate')} />}>
                             <h4 className="text-lg font-medium">{tr("Deactivate your account")}</h4>
                             <p className="flex items-center justify-start gap-1 text-base text-ink-muted">{tr("Find out how to deactivate your account")}</p>
                         </SettingRow>

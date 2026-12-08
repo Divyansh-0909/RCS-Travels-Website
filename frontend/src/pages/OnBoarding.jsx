@@ -1250,6 +1250,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                     prop={{
                       type: "text",
                       id: "pickup-location",
+                      required: true,
                       bg: "var(--input-background)",
                       name: "pickup-location",
                       placeholder: tr("Pickup Location"),
@@ -1327,6 +1328,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                     prop={{
                       type: "text",
                       id: "drop-location",
+                      required: true,
                       bg: "var(--input-background)",
                       name: "drop-location",
                       placeholder: tr("Drop Location"),

@@ -9,9 +9,24 @@ test.beforeEach(async ({ context }, info) => {
     return route.continue();
   });
 });
+async function selectNotifications(page) {
+  await expect(page.getByRole('main')).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Open menu', exact: true });
+  if (page.viewportSize().width < 768) {
+    await menu.click();
+    const dialog = page.getByRole('dialog', { name: 'Menu' });
+    const settings = dialog.getByRole('button', { name: 'Settings', exact: true });
+    await expect(settings).toBeVisible();
+    if (await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
+    await dialog.getByRole('link', { name: 'Notifications', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+  }
+}
+
 async function notifications(page) {
   await page.goto('/dev/settings', { waitUntil: 'domcontentloaded' });
-  await page.getByText('Notifications', { exact: true }).first().click();
+  await selectNotifications(page);
   await expect(page.getByRole('switch', { name: 'Ride updates', exact: true })).toBeEnabled();
 }
 test('named switches support keyboard, focus, fixture persistence, AA audit and responsive layout', async ({ page }, info) => {
@@ -34,7 +49,7 @@ test('named switches support keyboard, focus, fixture persistence, AA audit and 
   await expect(control).toHaveAttribute('aria-checked', initial === 'true' ? 'false' : 'true');
   await expect(control).toBeEnabled(); expect(writes).toHaveLength(1);
   expect(writes[0].notifications.whatsapp).toBe(initial !== 'true');
-  await page.reload(); await page.getByText('Notifications', { exact: true }).first().click();
+  await page.reload(); await selectNotifications(page);
   await expect(page.getByRole('switch', { name: 'Ride updates', exact: true })).toHaveAttribute('aria-checked', initial === 'true' ? 'false' : 'true');
   await expect(page.getByRole('switch', { name: 'Push', exact: true })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Promotions', exact: true })).toBeVisible();
@@ -52,7 +67,7 @@ test('loading disables switches and a failed update preserves the previous prefe
     return route.fulfill({ status: 503, json: { error: 'Synthetic unavailable response' } });
   });
   await page.goto('/dev/settings', { waitUntil: 'domcontentloaded' });
-  await page.getByText('Notifications', { exact: true }).first().click();
+  await selectNotifications(page);
   const control = page.getByRole('switch', { name: 'Ride updates', exact: true });
   await expect(control).toBeDisabled(); releaseRead(); await expect(control).toBeEnabled();
   await control.click(); await expect(control).toBeEnabled();
@@ -61,11 +76,13 @@ test('loading disables switches and a failed update preserves the previous prefe
 });
 test('theme preference uses the real application selector and persists across reload', async ({ page }) => {
   await page.goto('/dev/settings', { waitUntil: 'domcontentloaded' });
-  await page.getByText('Theme', { exact: true }).first().click();
-  await page.getByRole('radio').filter({ hasText: 'Dark' }).click();
+  const dark = page.getByRole('radio', { name: /^Dark/ });
+  await page.getByText('Dark', { exact: true }).click();
+  await expect(dark).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByText('Theme', { exact: true }).first().click();
-  await page.getByRole('radio').filter({ hasText: 'Light' }).click();
+  await dark.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('radio', { name: /^Light/ })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });

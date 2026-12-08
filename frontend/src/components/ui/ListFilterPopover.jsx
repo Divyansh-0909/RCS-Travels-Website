@@ -15,9 +15,6 @@ import '@/components/responsibility/appearance.css';
 import '@/components/responsibility/story/story.css';
 import './list-filter.css';
 
-// Same footer action sizing as Responsibility Review (PageChrome's ORIGINAL_REFRESH_ACTION).
-const FOOTER_ACTION = "relative min-h-9 min-w-11 shrink-0 gap-1.5 px-3 py-[7px] text-sm leading-5 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-['']";
-
 export const ALL = 'all';
 
 const toDate = value => (value ? parseISO(value) : undefined);
@@ -133,8 +130,8 @@ export default function ListFilterPopover({ title, description, fields, value, d
               if (isSelectOpen) openSelectsRef.current.add(field.key);
               else openSelectsRef.current.delete(field.key);
             }} onValueChange={next => set(field.key, next)}>
-              <SelectTrigger id={id} size="sm" className="case-filter-select h-9 data-[size=sm]:min-h-9 px-3 py-2 text-sm *:data-[slot=select-value]:flex-1"><SelectValue /></SelectTrigger>
-              <SelectContent position="popper" className="responsibility-layer z-[180]">{field.options.map(([optionValue, optionLabel]) => <SelectItem value={optionValue} key={optionValue}><span className="option-label"><span>{optionLabel}</span></span></SelectItem>)}</SelectContent>
+              <SelectTrigger id={id} size="sm" className="case-filter-select px-3 py-2 text-sm *:data-[slot=select-value]:flex-1">{field.icon && <field.icon size={16} aria-hidden="true" />}<SelectValue /></SelectTrigger>
+              <SelectContent position="popper" className="responsibility-layer control-select-layer">{field.options.map(([optionValue, optionLabel]) => <SelectItem value={optionValue} key={optionValue}><span className="option-label">{optionLabel}</span></SelectItem>)}</SelectContent>
             </Select>
           </div>;
           if (field.type === 'date-range') {
@@ -151,7 +148,7 @@ export default function ListFilterPopover({ title, description, fields, value, d
           </div>;
         })}
       </div>
-      <div className="case-filter-footer flex justify-between gap-3 border-t border-border bg-surface-muted p-2.5"><Button variant="outline" className={FOOTER_ACTION} style={{ backgroundColor: 'transparent' }} onClick={() => { setDraft(defaults); onApply(defaults); setOpen(false); }}><RotateCcw />{resetLabel}</Button><Button className={'primary-action ' + FOOTER_ACTION} onClick={() => { onApply(draft); setOpen(false); }}>{applyLabel}</Button></div>
+      <div className="case-filter-footer flex justify-between gap-3 border-t border-border bg-surface-muted p-2.5"><Button variant="outline" size="sm" className="compact-action filter-reset-action" onClick={() => { setDraft(defaults); onApply(defaults); setOpen(false); }}><RotateCcw />{resetLabel}</Button><Button size="sm" className="primary-action compact-action" onClick={() => { onApply(draft); setOpen(false); }}>{applyLabel}</Button></div>
     </PopoverContent>
   </Popover>;
 }

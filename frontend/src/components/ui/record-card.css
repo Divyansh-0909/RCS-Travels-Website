@@ -134,3 +134,5 @@ button.record-card:focus-visible {
     .record-card,
     .record-card > .frame-panel-body { corner-shape: squircle; }
 }
+
+.record-card__side-meta { max-width: 40%; }

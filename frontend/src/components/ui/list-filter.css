@@ -3,14 +3,14 @@
    `.responsibility-story-layer .case-filter-popover`; this file adds the trigger
    (which lives outside the Responsibility Review page) and text/date fields. */
 
-/* Trigger: Responsibility Review's .review-icon-action / .review-count-action. */
-.account-pane .list-filter-icon { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; }
-.account-pane .list-filter-count { width: auto; min-width: 0; height: 36px; min-height: 36px; padding: 0 12px 0 11px; gap: 5px; justify-content: center; }
+/* The trigger uses the same compact sizing as the review toolbar. */
+.account-pane .list-filter-icon { width: var(--control-compact-size); min-width: var(--control-compact-size); height: var(--control-compact-size); min-height: var(--control-compact-size); padding: 0; justify-content: center; }
+.account-pane .list-filter-count { width: auto; min-width: var(--control-target-size); height: var(--control-compact-size); min-height: var(--control-compact-size); padding: 0 .75rem; gap: .25rem; justify-content: center; }
 .account-pane .list-filter-count[data-slot] [data-slot=badge] { min-width: 0; min-height: 0; padding: 0; background: none; color: inherit; font-size: .875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .account-pane :is(.list-filter-icon, .list-filter-count) svg { width: 16px; height: 16px; }
 
 /* Text and date fields match the panel's select triggers. */
-.responsibility-story-layer .case-filter-popover .case-filter-input { height: 36px; min-height: 36px; padding: 8px 12px; font-size: .875rem; line-height: 1.25rem; border-radius: 8px; }
+.responsibility-story-layer .case-filter-popover .case-filter-input { min-height: var(--control-target-size); padding: .5rem .75rem; font-size: .875rem; line-height: 1.25rem; border-radius: 8px; }
 :root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-input:not(:disabled) { background: var(--input-background); border-color: var(--input-border); }
 :root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-input:not(:disabled):focus { border-color: var(--input-focus-border); }
 
@@ -21,13 +21,20 @@
 :root[data-theme="dark"] .responsibility-story-layer .list-filter-calendar { background-color: var(--input-background); }
 :root[data-theme] .responsibility-layer .list-filter-calendar [data-slot=calendar] .rdp-nav button:is(.rdp-button_previous, .rdp-button_next) { background-color: var(--input-background); }
 
-/* Calendar days in the dark theme. Responsibility Review's appearance.css paints
-   every button in its layers near-black and makes surface-muted near-black too,
-   which would hide the selected range. Restore shadcn's range colours. */
-:root[data-theme="dark"] .responsibility-layer .list-filter-calendar [data-slot=calendar] button.rdp-day_button { background-color: transparent; }
-:root[data-theme="dark"] .responsibility-layer .list-filter-calendar [data-slot=calendar] :is(.rdp-range_start, .rdp-range_end, .rdp-range_middle, .rdp-today:not(.rdp-selected)) { background-color: var(--frame-panel); }
-:root[data-theme="dark"] .responsibility-layer .list-filter-calendar [data-slot=calendar] button.rdp-day_button:is([data-range-start=true], [data-range-end=true], [data-selected-single=true]) { background-color: var(--primary); color: var(--on-primary); }
-:root[data-theme="dark"] .responsibility-layer .list-filter-calendar [data-slot=calendar] button.rdp-day_button[data-range-middle=true] { background-color: var(--frame-panel); }
-@media (hover: hover) and (pointer: fine) {
-    :root[data-theme="dark"] .responsibility-layer .list-filter-calendar [data-slot=calendar] button.rdp-day_button:not([data-range-start=true], [data-range-end=true], [data-selected-single=true]):hover { background-color: var(--frame-panel); }
+
+.control-select-layer { z-index: var(--control-layer-nested-popover); }
+
+.case-filter-footer .filter-reset-action {
+    background-color: transparent;
+}
+
+/* A pointer resting on the last selected day should leave both endpoints visible. */
+.list-filter-calendar .rdp-day_button:is([data-range-start="true"], [data-range-end="true"], [data-selected-single="true"]) {
+    background-color: var(--primary);
+    color: var(--on-primary);
+}
+
+:root[data-theme="dark"] .list-filter-calendar :is(.rdp-range_start, .rdp-range_middle, .rdp-range_end, .rdp-today:not(.rdp-selected)),
+:root[data-theme="dark"] .list-filter-calendar .rdp-day_button[data-range-middle="true"] {
+    background-color: var(--frame-panel);
 }

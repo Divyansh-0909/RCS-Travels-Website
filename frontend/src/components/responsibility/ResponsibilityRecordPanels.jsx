@@ -64,7 +64,7 @@ function SummaryGroup({ group, type, timelineEntries, reportedReason }) {
     <TraceIcon className={tone.icon}><Icon /></TraceIcon>
     <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
       <TraceTitle>{group.title}</TraceTitle>
-      {group.hint && <Badge variant="outline" className={cn("rounded-[0.625rem]", tone.badge)}><span className="min-w-0 [overflow-wrap:anywhere]">{group.hint}</span></Badge>}
+      {group.hint && <Badge variant="outline" className={cn("record-badge", tone.badge)}><span className="min-w-0 [overflow-wrap:anywhere]">{group.hint}</span></Badge>}
     </span>
   </>;
   if (!hasDetails) return (
@@ -93,7 +93,7 @@ function SummaryGroup({ group, type, timelineEntries, reportedReason }) {
         ) : (
           <div className="space-y-2 pb-1">
             {group.badges?.length > 0 && <div className="flex flex-wrap gap-2">
-              {group.badges.map(label => <Badge key={label} variant="outline" className={cn("rounded-[0.625rem]", tone.badge)}><span className="min-w-0 [overflow-wrap:anywhere]">{label}</span></Badge>)}
+              {group.badges.map(label => <Badge key={label} variant="outline" className={cn("record-badge", tone.badge)}><span className="min-w-0 [overflow-wrap:anywhere]">{label}</span></Badge>)}
             </div>}
             {group.lines.length > 0 && <ul className="space-y-2">
               {group.lines.map((line, index) => (
@@ -140,12 +140,12 @@ export default function ResponsibilityRecordPanels({ context }) {
                   ))}</Trace>
                 </CardContent>
                 <CardFooter className="min-h-11 pt-2">
-                  <DialogTrigger type="button" className={cn(buttonVariants({ variant: "outline" }), "relative min-h-9 max-w-full gap-1.5 px-3 py-[7px] text-sm leading-5 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-['']")}>
+                  <DialogTrigger type="button" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "compact-action max-w-full")}>
                     {config.action}<ArrowUpRight aria-hidden="true" />
                   </DialogTrigger>
                 </CardFooter>
               </Card>
-              <DialogContent title={`${panel.title} — full records`} description={config.description}>
+              <DialogContent title={`${panel.title} — full records`} description={config.description} icon={null} className="max-w-4xl">
                 <FullRecords type={type} context={context} />
               </DialogContent>
             </Dialog>

@@ -37,11 +37,11 @@ function AccordionTrigger({ className, children, ...props }) {
   );
 }
 
-function AccordionContent({ className, children, ...props }) {
+function AccordionContent({ className, children, motion = false, ...props }) {
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm "
+      className={cn("overflow-hidden text-sm", motion && "help-faq-answer")}
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>

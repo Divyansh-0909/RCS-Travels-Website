@@ -653,7 +653,7 @@ const TrackingPage = () => {
     // Only shown once a driver exists — before that there's nobody to dispute
     // a fare with.
     const extraFareNotice = (
-        <NoticePill className="whitespace-normal! break-words">
+        <NoticePill wrap className="break-words">
             {tr("Driver asking extra?")}{" "}
             <button
                 type="button"

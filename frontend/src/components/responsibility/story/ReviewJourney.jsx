@@ -4,7 +4,6 @@ import {Button} from '../ui/button';
 import {Dialog} from './ui/motion-dialog';
 import {Checkbox} from './ui/checkbox';
 import {ArrowLeft,ArrowRight,Save,CarFront,Globe,CircleHelp} from './ui/icons';
-import {ORIGINAL_REFRESH_ACTION,ORIGINAL_SAVE_ACTION} from './PageChrome';
 import {EvidenceStep,EarlierReviewsStep} from './StoryPanels';
 import {responsibilityStory} from '../../../lib/responsibilityStory';
 import {CaseOverview,CaseRecordHeader,DecisionFields,ReviewSteps,SavedReview,ReviewConfirmation} from './JourneyContent';
@@ -127,9 +126,9 @@ export default function ReviewJourney({context,api,footerRef,inputMode,draft,onD
         {step===3&&<DecisionFields context={context} story={story} action={action} valid={valid} busy={busy} decision={decision} classification={classification} level={level} reason={reason} causeOptions={causeOptions} change={change} onConfirm={()=>setConfirm(true)} reviewed={reviewed} onNavigate={navigate}/>}
       </>}
     </section>
-    {!saved&&<div ref={footerRef} className="chapter-actions" role="group" aria-label="Review navigation"><div className="chapter-actions-frame"><div className="chapter-actions-inner"><Button variant="outline" disabled={step===0||busy} className={'back-action '+ORIGINAL_REFRESH_ACTION} onClick={()=>change('step',Math.max(0,step-1))}><ArrowLeft/>Back</Button>
+    {!saved&&<div ref={footerRef} className="chapter-actions" role="group" aria-label="Review navigation"><div className="chapter-actions-frame"><div className="chapter-actions-inner"><Button variant="outline" disabled={step===0||busy} size="sm" className="back-action compact-action" onClick={()=>change('step',Math.max(0,step-1))}><ArrowLeft/>Back</Button>
       <StepConfirm step={step} evidenceRead={evidenceRead} assessmentRead={assessmentRead} change={change}/>
-      {step<3?<Button className={'primary-action review-accent-action '+ORIGINAL_SAVE_ACTION} disabled={step===1&&!evidenceRead||step===2&&!assessmentRead} onClick={next}>{nextLabels[step]}<ArrowRight/></Button>:<Button id="check-save" className={'primary-action review-accent-action '+ORIGINAL_SAVE_ACTION} disabled={!valid||busy} onClick={()=>setConfirm(true)}><Save/>{action==='appeal-review'?'Save appeal decision':'Save decision'}</Button>}
+      {step<3?<Button size="sm" className="primary-action review-accent-action compact-action" disabled={step===1&&!evidenceRead||step===2&&!assessmentRead} onClick={next}>{nextLabels[step]}<ArrowRight/></Button>:<Button id="check-save" size="sm" className="primary-action review-accent-action compact-action" disabled={!valid||busy} onClick={()=>setConfirm(true)}><Save/>{action==='appeal-review'?'Save appeal decision':'Save decision'}</Button>}
     </div></div></div>}
     </div>
   </div><Dialog open={confirm} onOpenChange={value=>{if(!busy)setConfirm(value);}}><ReviewConfirmation saved={saved} decision={decision} classification={classification} level={level} reason={reason} error={error} valid={valid} busy={busy} setConfirm={setConfirm} save={save}/></Dialog></>;

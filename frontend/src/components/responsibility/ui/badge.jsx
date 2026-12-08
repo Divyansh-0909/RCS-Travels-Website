@@ -12,7 +12,11 @@ const badgeVariants = cva(
         secondary:
           "bg-surface-muted text-ink dark:bg-strong [a&]:hover:bg-surface-muted/90",
         negative:
-          "bg-negative text-white dark:bg-negative/60 [a&]:hover:bg-negative/90",
+          "bg-negative text-on-primary dark:bg-negative/60 [a&]:hover:bg-negative/90",
+        success: "bg-status-success/10 text-status-success",
+        danger: "bg-status-danger/10 text-status-danger",
+        warning: "bg-status-warning/10 text-status-warning",
+        info: "bg-status-info/10 text-status-info",
         outline:
           "border-border text-ink [a&]:hover:bg-surface-muted [a&]:hover:text-ink",
         ghost: "[a&]:hover:bg-surface-muted [a&]:hover:text-ink",
@@ -25,7 +29,7 @@ const badgeVariants = cva(
   },
 );
 
-function Badge({ className, variant = "default", asChild = false, ...props }) {
+function Badge({ className = "", variant = "default", asChild = false, ...props }) {
   const Comp = asChild ? Slot.Root : "span";
 
   return (

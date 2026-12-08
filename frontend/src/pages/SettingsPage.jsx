@@ -11,7 +11,10 @@ import SettingRow from "../components/ui/SettingRow";
 import CircleIconButton from "../components/ui/CircleIconButton";
 import IconButton from "../components/ui/IconButton";
 import SavedPlaceAddressField from "../components/ui/SavedPlaceAddressField";
-import { fieldClass } from "../components/ui/fieldStyles";
+import { Button as ReviewButton } from "../components/responsibility/ui/button";
+import { Input } from "../components/responsibility/ui/input";
+import { Label } from "../components/responsibility/ui/label";
+import InlineError from "../components/ui/InlineError";
 import { PLACE_NAME_LIMIT, savedPlaceValidity } from "../lib/savedPlaceValidation";
 import Toggle from "../components/ui/Toggle";
 import LanguageSelector from "../components/LanguageSelector";
@@ -199,7 +202,7 @@ const SettingsPage = () => {
                         <p className="break-words text-base text-ink-muted">{tr(desc)}</p>
                     </SettingRow>
                 ))}
-                {notifsError && <li className="px-2 text-sm text-negative">{notifsError}</li>}
+                {notifsError && <li><InlineError className="px-2">{notifsError}</InlineError></li>}
                 </ul>
             )}
 
@@ -207,21 +210,21 @@ const SettingsPage = () => {
                 <ul className={settingsListClass}>
                         {places.map((p, i) => (
                             editingPlace === i ? (
-                                <SettingRow key={i} tone={panelTones.savedPlaces} className="gap-0! items-start! [&>div:first-child]:pr-0 [&>div:last-child]:hidden" aria-busy={savingPlace}>
+                                <SettingRow key={i} tone={panelTones.savedPlaces} className="items-start" aria-busy={savingPlace}>
                                     <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
                                         <div className="min-w-0">
                                             <div className="mb-1 flex items-center justify-between gap-1 text-xs leading-4 text-ink-muted">
-                                                <label htmlFor="saved-place-name">{tr("Place name")}</label>
+                                                <Label htmlFor="saved-place-name" className="text-xs font-normal">{tr("Place name")}</Label>
                                                 <span id="saved-place-name-limit" className="shrink-0 tabular-nums">{placeLabel.length}/{PLACE_NAME_LIMIT}</span>
                                             </div>
-                                            <input id="saved-place-name" required minLength={1} aria-label={tr("Place name")} aria-describedby="saved-place-name-limit" aria-invalid={Boolean(placeError && !validity.nameValid)} value={placeLabel} maxLength={PLACE_NAME_LIMIT} disabled={savingPlace} onChange={(event) => setPlaceLabel(event.target.value)} onKeyDown={(event) => { if (event.nativeEvent.isComposing) return; if (event.key === "Enter") { event.preventDefault(); savePlace() } if (event.key === "Escape") cancelEdit() }} placeholder={tr("Place name")} className={fieldClass + " disabled:opacity-60"} />
+                                            <Input id="saved-place-name" required minLength={1} aria-label={tr("Place name")} aria-describedby="saved-place-name-limit" aria-invalid={Boolean(placeError && !validity.nameValid)} value={placeLabel} maxLength={PLACE_NAME_LIMIT} disabled={savingPlace} onChange={(event) => setPlaceLabel(event.target.value)} onKeyDown={(event) => { if (event.nativeEvent.isComposing) return; if (event.key === "Enter") { event.preventDefault(); savePlace() } if (event.key === "Escape") cancelEdit() }} placeholder={tr("Place name")} className="disabled:opacity-60" />
                                         </div>
                                         <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1">
                                             <SavedPlaceAddressField aria-label={tr("Address")} value={placeInput} onChange={(value) => { setPlaceInput(value); setPlaceCoords(null) }} onResolve={setPlaceCoords} onResolving={setResolvingPlace} onCommit={savePlace} onCancel={cancelEdit} disabled={savingPlace} valid={validity.addressValid && validity.locationValid} placeholder={t("settings.addressPlaceholder", { place: p.label })} />
                                         </div>
                                         <div className="col-start-2 row-start-1 flex items-center gap-1 pt-5 lg:col-start-3">
                                             <IconButton ariaLabel={tr("Save place")} icon={mdiCheck} size={0.9} disabled={savingPlace || !validity.valid} onClick={savePlace} faceClassName="bg-strong text-on-strong" />
-                                            <IconButton ariaLabel={tr("Cancel editing")} icon={mdiClose} size={0.9} disabled={savingPlace} onClick={cancelEdit} faceClassName="bg-white text-black" />
+                                            <IconButton ariaLabel={tr("Cancel editing")} icon={mdiClose} size={0.9} disabled={savingPlace} onClick={cancelEdit} faceClassName="bg-surface text-ink" />
                                         </div>
                                     </div>
                                 </SettingRow>
@@ -233,9 +236,7 @@ const SettingsPage = () => {
                                         <div className="flex items-center gap-2 shrink-0">
                                             {/* Home and Work are fixed slots — only extra places can be removed. */}
                                             {!["Home", "Work"].includes(p.label) && (
-                                                <div onClick={() => removePlace(i)} className="cursor-pointer p-1 rounded-full text-[var(--color-negative)]/70 transition-color duration-300 hover:text-[var(--color-negative)]">
-                                                    <Icon path={mdiTrashCanOutline} size={0.9} />
-                                                </div>
+                                                <IconButton ariaLabel={tr("Remove place") + " " + p.label} icon={mdiTrashCanOutline} size={0.9} disabled={savingPlace} onClick={() => removePlace(i)} faceClassName="text-status-danger" />
                                             )}
                                             <CircleIconButton ariaLabel={tr(p.address ? "Edit place" : "Add place") + " " + p.label} icon={p.address ? mdiPencil : mdiPlus} size={p.address ? 0.8 : 1} disabled={savingPlace} onClick={() => startEdit(i)} />
                                         </div>
@@ -246,11 +247,11 @@ const SettingsPage = () => {
                                 </SettingRow>
                             )
                         ))}
-                        {placeError && <li id="saved-place-error" role="alert" className="text-sm text-negative px-2">{placeError}</li>}
+                        {placeError && <li><InlineError id="saved-place-error" className="px-2">{placeError}</InlineError></li>}
                         <li className="account-panel-motion w-full">
-                            <button type="button" disabled={savingPlace} onClick={addPlace} className="font-medium text-lg w-full cursor-pointer select-none py-5 px-6 rounded-3xl flex justify-center items-center gap-2 bg-surface-muted text-ink transition-transform duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60">
+                            <ReviewButton variant="secondary" disabled={savingPlace} onClick={addPlace} className="setting-row-surface w-full text-lg">
                                 <Icon path={mdiPlus} size={0.9} /> {t("settings.addPlace")}
-                            </button>
+                            </ReviewButton>
                         </li>
                 </ul>
             )}

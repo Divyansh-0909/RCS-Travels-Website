@@ -14,7 +14,7 @@ const eventIcons = { assignment: CarFront, location: Globe, routing: Globe, noti
 /* Records open in a side sheet (bottom sheet on phones) so the step stays in view. */
 export function RecordDialog({title,value,label='View details',ariaLabel,layout,summary,inRim=false}) {
   const Action = inRim ? Button : Badge;
-  const actionProps = inRim ? {variant:'ghost',size:'xs'} : {variant:'outline'};
+  const actionProps = inRim ? {variant:'ghost',size:'sm'} : {variant:'outline'};
   return <Dialog>
     <Action asChild className="record-action" {...actionProps}>
       <DialogTrigger type="button" aria-label={ariaLabel || label}>

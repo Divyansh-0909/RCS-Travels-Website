@@ -11,7 +11,8 @@ import SettingRow from "../components/ui/SettingRow";
 import CircleIconButton from "../components/ui/CircleIconButton";
 import Toggle from "../components/ui/Toggle";
 import IconButton from "../components/ui/IconButton";
-import { fieldGeometry, fieldSurface, fieldBorder } from "../components/ui/fieldStyles";
+import { Input } from "../components/responsibility/ui/input";
+import InlineError from "../components/ui/InlineError";
 import { supportTel } from "../constants/support";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
 import { useWebsiteCopy } from "../hooks/useWebsiteCopy";
@@ -68,11 +69,14 @@ const SafetyPage = () => {
     const [contactInput, setContactInput] = useState("")
     const [contactError, setContactError] = useState(null)
     const [savingContact, setSavingContact] = useState(false)
+    const savingContactRef = useRef(false)
 
     const startEdit = () => { setEditingContact(true); setContactError(null); setContactInput(emergencyContact || "") }
     const cancelEdit = () => { setEditingContact(false); setContactError(null) }
     const saveContact = async () => {
+        if (savingContactRef.current) return
         if (!/^\d{10}$/.test(contactInput)) { setContactError(tr("Enter a 10-digit number")); return }
+        savingContactRef.current = true
         setSavingContact(true)
         setContactError(null)
         try {
@@ -83,6 +87,7 @@ const SafetyPage = () => {
         } catch {
             setContactError(tr("Something went wrong. Please try again."))
         } finally {
+            savingContactRef.current = false
             setSavingContact(false)
         }
     }
@@ -133,23 +138,34 @@ const SafetyPage = () => {
                     editingContact ? (
                         <li className="account-panel-motion w-full flex flex-col gap-2 select-none py-5 px-6 rounded-3xl bg-surface-muted">
                             <div className="w-full flex items-center gap-2">
-                                <input
+                                <Input
                                     autoFocus
+                                    disabled={savingContact}
+                                    aria-label={tr("Emergency contact")}
+                                    aria-invalid={Boolean(contactError)}
+                                    aria-describedby={contactError ? "emergency-contact-error" : undefined}
+                                    maxLength={10}
                                     type="tel"
                                     inputMode="numeric"
                                     value={contactInput}
                                     onChange={(e) => setContactInput(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                                    onKeyDown={(e) => { if (e.key === "Enter") saveContact(); if (e.key === "Escape") cancelEdit() }}
+                                    onPaste={(event) => {
+                                        const digits = event.clipboardData.getData("text").replace(/\D/g, "")
+                                        if (!digits) return
+                                        event.preventDefault()
+                                        const { selectionStart, selectionEnd } = event.currentTarget
+                                        setContactInput((contactInput.slice(0, selectionStart) + digits + contactInput.slice(selectionEnd)).slice(0, 10))
+                                    }}
+                                    onKeyDown={(e) => { if (e.nativeEvent.isComposing || savingContact) return; if (e.key === "Enter") saveContact(); if (e.key === "Escape") cancelEdit() }}
                                     placeholder={dc("XXXXX XXXXX")}
-                                    className={`${fieldGeometry} ${fieldSurface} ${contactError ? "border-negative/50" : fieldBorder}`}
                                 />
-                                <CircleIconButton icon={mdiCheck} size={0.9} disabled={savingContact} onClick={saveContact} />
-                                <IconButton onClick={cancelEdit} aria-label={tr("Cancel editing")} className=""><Icon path={mdiClose} size={0.9} /></IconButton>
+                                <CircleIconButton ariaLabel={tr("Save emergency contact")} icon={mdiCheck} size={0.9} disabled={savingContact} onClick={saveContact} />
+                                <IconButton disabled={savingContact} onClick={cancelEdit} aria-label={tr("Cancel editing")} className=""><Icon path={mdiClose} size={0.9} /></IconButton>
                             </div>
-                            {contactError && <p className="text-sm text-negative px-2">{contactError}</p>}
+                            <InlineError id="emergency-contact-error" className="px-2">{contactError}</InlineError>
                         </li>
                     ) : (
-                        <SettingRow tone={panelTones[selected]} trailing={<CircleIconButton icon={emergencyContact ? mdiPencil : mdiPlus} size={emergencyContact ? 0.8 : 1} onClick={startEdit} />}>
+                        <SettingRow tone={panelTones[selected]} trailing={<CircleIconButton ariaLabel={tr(emergencyContact ? "Edit emergency contact" : "Add emergency contact")} icon={emergencyContact ? mdiPencil : mdiPlus} size={emergencyContact ? 0.8 : 1} onClick={startEdit} />}>
                             <p className="text-base text-ink-muted">{tr("Emergency contact")}</p>
                             <h4 className="text-lg font-medium">{emergencyContact || tr("Not added yet")}</h4>
                         </SettingRow>
@@ -166,14 +182,14 @@ const SafetyPage = () => {
                     </SettingRow>
                 )}
                 {selected === 1 && autoShareError && (
-                    <p className="text-sm text-negative px-2">{autoShareError}</p>
+                    <li><InlineError className="px-2">{autoShareError}</InlineError></li>
                 )}
 
                 {selected === 2 && helplines.map(([title, desc, number]) => (
                     <SettingRow
                         key={title}
                         tone={panelTones[selected]}
-                        trailing={<CircleIconButton icon={mdiPhone} size={0.85} onClick={() => { window.location.href = `tel:${number}` }} />}
+                        trailing={<CircleIconButton ariaLabel={tr(title)} icon={mdiPhone} size={0.85} onClick={() => { window.location.href = `tel:${number}` }} />}
                     >
                         <h4 className="break-words text-lg font-medium">{tr(title)}</h4>
                         <p className="break-words text-base text-ink-muted">{tr(desc)}</p>

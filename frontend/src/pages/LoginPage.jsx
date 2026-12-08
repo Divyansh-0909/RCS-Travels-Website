@@ -483,6 +483,7 @@ const LoginPage = () => {
                     type: "tel",
                     name: "phone-number",
                     id: "phone-number",
+                    required: true,
                     inputRef: phoneInputRef,
                     autoFocus: true,
                     placeholder: tr("Mobile number"),

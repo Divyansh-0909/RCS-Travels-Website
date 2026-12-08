@@ -1,28 +1,27 @@
-import { fieldClass } from "../components/ui/fieldStyles";
+import { AccountListSearch, AccountPagination } from "../components/ui/AccountListControls";
+import InlineError from "../components/ui/InlineError";
 import { ADMIN_SECTIONS } from "../constants/accountSections";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import AccountLayout from "../components/ui/AccountLayout"
 import { Button as ReviewButton } from "../components/responsibility/ui/button";
 import { Dialog } from "../components/responsibility/story/ui/motion-dialog";
-import DetailSheet from "../components/ui/RecordDetailSheet";
-import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
+import DetailSheet, { DetailCard, DetailLabel, FactPill } from "../components/ui/RecordDetailSheet";
+import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from "react"
 import Icon from '@/components/icons/Icon.jsx';
-import { mdiMagnify, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
+import { mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
 import { useApi } from "../hooks/useApi";
 import AdminDashboardSkeleton from "../components/AdminDashboardSkeleton";
 import DriverReview from "../components/DriverReview";
 import DriverFinancePanel from "../components/DriverFinancePanel";
 import { vehicleLabel, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
 import { RecordCard, RecordCardName, RideRecordCard } from "../components/ui/RecordCard";
-import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import { Link } from "react-router-dom";
 import ListFilterPopover, { ALL as FILTER_ALL } from "../components/ui/ListFilterPopover";
 import { VerificationStatus, BookingStatus, CancelledBy, BookingSource, VehicleClass, DriverGroup } from "../types/enums";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
-import pfpPlaceholder from "../assets/pfp-placeholder.webp";
 
 const driverInitials = (name: string | null | undefined) => {
     const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -107,18 +106,6 @@ type DetailTarget = {
     id: string
 }
 
-const DetailCard = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-    <div className={`sheet-panel min-w-0 rounded-xl bg-surface-muted p-4 ${className}`}>{children}</div>
-)
-
-const DetailLabel = ({ children }: { children: ReactNode }) => (
-    <p className="px-1 text-xs leading-5 text-ink-muted">{children}</p>
-)
-
-const FactPill = ({ children }: { children: ReactNode }) => (
-    <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-ink-muted">{children}</span>
-)
-
 // One chip per car.
 // constants/vehicles.js is plain JS, so its keys widen to string — the cast puts
 // them back on the enum the filter state and the API both expect.
@@ -134,10 +121,10 @@ const AdminDashboard = () => {
     const [status, setStatus] = useState<BookingStatus | null>(null)
     const [startDate, setStartDate] = useState<string | null>(null)
     const [endDate, setEndDate] = useState<string | null>(null)
-    const [customerPhone, setCustomerPhone] = useState<string | null>(null)
+    const [customerPhone] = useState<string | null>(null)
     const [driverPhone, setDriverPhone] = useState<string | null>(null)
-    const [customerName, setCustomerName] = useState<string | null>(null)
-    const [driverName, setDriverName] = useState<string | null>(null)
+    const [customerName] = useState<string | null>(null)
+    const [driverName] = useState<string | null>(null)
     const [vehicleClass, setVehicleClass] = useState<VehicleClass | null>(null)
     const [vehicleNumber, setVehicleNumber] = useState<string | null>(null)
     const [verificationStatus, setVerificationStatus] = useState<VerificationStatus | null>(null)
@@ -145,12 +132,12 @@ const AdminDashboard = () => {
     const [isOnline, setIsOnline] = useState<boolean | null>(null)
     const [gender, setGender] = useState<string | null>(null)
     const [userPhone, setUserPhone] = useState<string | null>(null)
-    const [isOutstation, setIsOutstation] = useState<boolean | null>(null)
+    const [isOutstation] = useState<boolean | null>(null)
     const [source, setSource] = useState<BookingSource | null>(null)
     const [cancelledBy, setCancelledBy] = useState<CancelledBy | null>(null)
     const [page, setPage] = useState(1) // (page - 1) * limit. If you send page=0, that's skip: -20,
     const [pageInput, setPageInput] = useState("1")
-    const [limit, setLimit] = useState(10)
+    const [limit] = useState(10)
     const [totalBookings, setTotalBookings] = useState<number | null>(null)
     const [totalDrivers, setTotalDrivers] = useState<number | null>(null)
     const [totalUsers, setTotalUsers] = useState<number | null>(null)
@@ -427,23 +414,8 @@ const AdminDashboard = () => {
     // Hidden entirely while the current tab fits on one page.
     const currentTotal = selected === 0 ? totalBookings : selected === 1 ? totalDrivers : totalUsers
     const pagination = (currentTotal ?? 0) <= limit ? null : (
-        <div className="flex gap-3 sm:gap-4 items-center justify-center">
-            <button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="disabled:opacity-[0.8] disabled:cursor-not-allowed disabled:hover:bg-strong/90 py-2 px-3 flex items-center justify-center gap-1 cursor-pointer text-on-strong bg-strong/90 hover:bg-strong transition-colors duration-300 rounded-xl"><h4>{dc("Prev")}</h4></button>
-            <span className="text-ink flex w-fit items-center justify-center gap-2">
-                <input
-                    type="text"
-                    inputMode="numeric"
-                    value={pageInput}
-                    onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitPage() } }}
-                    onBlur={commitPage}
-                    className={`${fieldClass} w-12! px-0! text-center`}
-                />
-                <h4>{dc("of")}</h4>
-                <h4 className="flex text-center justify-center items-center border box-border rounded-lg h-10 w-10 p-0 m-0 bg-transparent leading-none text-sm sm:text-lg">{totalPages}</h4>
-            </span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="disabled:opacity-[0.8] disabled:cursor-not-allowed disabled:hover:bg-strong/90 py-2 px-3 flex items-center justify-center gap-1 cursor-pointer text-on-strong bg-strong/90 hover:bg-strong transition-colors duration-300 rounded-xl"><h4>{dc("Next")}</h4></button>
-        </div>
+        <AccountPagination page={page} totalPages={totalPages} value={pageInput}
+            onPageChange={setPage} onInputChange={setPageInput} onCommit={commitPage} />
     )
 
     const activeBooking = detail?.kind === "booking" ? bookings.find((booking) => booking.id === detail.id) ?? null : null
@@ -482,7 +454,7 @@ const AdminDashboard = () => {
     const headerActions = selected === FARES_TAB ? null : (
         <>
             <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleSortOrder} aria-label={order ? dc("Sort oldest first") : dc("Sort newest first")} title={order ? dc("Sort oldest first") : dc("Sort newest first")}>
-                <Icon path={order ? mdiSortCalendarDescending : mdiSortCalendarAscending} aria-hidden="true" />
+                <Icon path={order ? mdiSortCalendarDescending : mdiSortCalendarAscending} size={0.85} aria-hidden="true" />
             </ReviewButton>
             <ListFilterPopover
                 key={selected}
@@ -499,25 +471,9 @@ const AdminDashboard = () => {
                 applyLabel={dc("Apply")}
                 onApply={applyFilterValues}
             />
-            <form
-                role="search"
-                onSubmit={(e) => { e.preventDefault(); clearTimeout(debounceRef.current); runSearch() }}
-                className="account-pane__search-form account-pane__search-form--expandable control-search-expand"
-            >
-            <label className="account-pane__search">
-                <Icon path={mdiMagnify} size={0.85} className="shrink-0 text-ink-muted" aria-hidden="true" />
-                <input
-                    aria-label={dc("Search")}
-                    type="text"
-                    name={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"}
-                    id={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder={dc("Search")}
-                    className="w-full min-w-0 border-0 bg-transparent text-ink outline-none"
-                />
-            </label>
-            </form>
+            <AccountListSearch value={search} onChange={setSearch} name={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"} id={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"} label={dc("Search")}
+                className="account-pane__search-form--expandable control-search-expand"
+                onSubmit={() => { clearTimeout(debounceRef.current); runSearch() }} />
         </>
     )
 
@@ -547,9 +503,9 @@ const AdminDashboard = () => {
                         </div>
                         <div className="p-4 sm:p-5">
                             <div className="min-w-0">
-                                <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink">{vehicleLabel(activeBooking.vehicleClass)} {dc("Ride")}</h3>
+                                <h3 className="text-2xl font-semibold tracking-tight text-ink">{vehicleLabel(activeBooking.vehicleClass)} {dc("Ride")}</h3>
                                 <p className="mt-1 text-sm text-ink-muted">{formatDateTime(activeBooking.scheduledAt ?? activeBooking.createdAt)}</p>
-                                <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-ink">₹{activeBooking.fare}</p>
+                                <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">₹{activeBooking.fare}</p>
                             </div>
 
                             <div className="my-4 h-px w-full bg-border/50" />
@@ -640,8 +596,8 @@ const AdminDashboard = () => {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink wrap-anywhere">{activeDriver.name}</h3>
-                                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeDriver.isOnline ? "bg-green-500" : "bg-border"}`} />
+                                        <h3 className="text-2xl font-semibold tracking-tight text-ink wrap-anywhere">{activeDriver.name}</h3>
+                                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeDriver.isOnline ? "bg-status-success" : "bg-border"}`} />
                                     </div>
                                     <div className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
                                         <PhoneValue value={activeDriver.phone} onCopy={copyId} />
@@ -666,7 +622,7 @@ const AdminDashboard = () => {
                             </div>
 
                             {activeDriver.suspensionReason && (
-                                <p className="mt-4 rounded-xl bg-red-500/5 px-3 py-2 text-sm text-red-700">{activeDriver.suspensionReason}</p>
+                                <InlineError className="mt-4">{activeDriver.suspensionReason}</InlineError>
                             )}
                         </div>
                     </div>
@@ -694,14 +650,14 @@ const AdminDashboard = () => {
             {activeUser && (
                 <DetailSheet title={dc("User details")} restoreFocus={restoreDetailFocus} copied={copied}>
                     <div className="sheet-panel min-w-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <div className="flex w-full items-center justify-center gap-2 border-b border-border/50 py-2 text-center text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                        <div className="flex w-full items-center justify-center gap-2 border-b border-border/50 py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted">
                             <span>{dc("Booking code")}: {activeUser.bookingCode}</span>
                             <CopyBtn value={activeUser.bookingCode} onCopy={copyId} />
                         </div>
                         <div className="p-4 sm:p-5">
                             <div className="flex items-start justify-between gap-4">
                                 <div className="min-w-0">
-                                    <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink wrap-anywhere">{activeUser.name ?? "—"}</h3>
+                                    <h3 className="text-2xl font-semibold tracking-tight text-ink wrap-anywhere">{activeUser.name ?? "—"}</h3>
                                     <div className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
                                         <PhoneValue value={activeUser.phone} onCopy={copyId} />
                                     </div>
@@ -784,11 +740,11 @@ const AdminDashboard = () => {
                                 >
                                     <span className="record-card__parties">
                                         <span className="min-w-0 wrap-anywhere">
-                                            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ink-muted">{dc("Customer")}</span>
+                                            <span className="block text-xs font-semibold uppercase tracking-wide text-ink-muted">{dc("Customer")}</span>
                                             <span className="block truncate text-sm font-semibold leading-5" title={customerName}>{customerName}</span>
                                         </span>
                                         <span className="min-w-0 wrap-anywhere">
-                                            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ink-muted">{dc("Driver")}</span>
+                                            <span className="block text-xs font-semibold uppercase tracking-wide text-ink-muted">{dc("Driver")}</span>
                                             <span className="block truncate text-sm font-semibold leading-5" title={booking.driver?.name}>{booking.driver ? booking.driver.name : dc("Unassigned")}</span>
                                         </span>
                                     </span>
@@ -841,10 +797,10 @@ const AdminDashboard = () => {
                                         <RecordCardName name={driver.name} />
                                         <PhoneValue className="mt-0.5 block text-sm leading-5 text-ink-muted" value={driver.phone} />
                                     </span>
-                                    <span className="max-w-[40%] shrink-0 text-end wrap-anywhere">
+                                    <span className="record-card__side-meta shrink-0 text-end wrap-anywhere">
                                         <span className="block text-sm font-semibold leading-5">{driver.vehicleNumber}</span>
                                         <span className="mt-0.5 flex items-center justify-end gap-1.5 text-sm leading-5 text-ink-muted">
-                                            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${driver.isOnline ? "bg-green-500" : "bg-border"}`} />
+                                            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${driver.isOnline ? "bg-status-success" : "bg-border"}`} />
                                             <span>{driver.isOnline ? dc("Online") : dc("Offline")}</span>
                                         </span>
                                     </span>
@@ -890,7 +846,7 @@ const AdminDashboard = () => {
                                         <RecordCardName name={user.name ?? dc("Unnamed user")} />
                                         <PhoneValue className="mt-0.5 block text-sm leading-5 text-ink-muted" value={user.phone} />
                                     </span>
-                                    <span className="max-w-[40%] shrink-0 text-end wrap-anywhere">
+                                    <span className="record-card__side-meta shrink-0 text-end wrap-anywhere">
                                         <span className="block text-sm font-semibold leading-5">{user._count.bookings}</span>
                                         <span className="mt-0.5 block text-sm leading-5 text-ink-muted">{user._count.bookings === 1 ? dc("Ride") : dc("Rides")}</span>
                                     </span>

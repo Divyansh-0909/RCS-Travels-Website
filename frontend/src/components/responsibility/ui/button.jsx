@@ -1,11 +1,11 @@
-import * as React from "react";
+import { forwardRef } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/components/responsibility/utils";
 import { Slot } from "radix-ui";
 
 export const buttonColors = {
   default: "bg-primary text-on-primary hover:bg-primary/90",
-  negative: "bg-negative text-white hover:bg-negative/90 dark:bg-negative/60",
+  negative: "bg-negative text-on-primary hover:bg-negative/90 dark:bg-negative/60",
 };
 
 const buttonVariants = cva(
@@ -40,17 +40,23 @@ const buttonVariants = cva(
   },
 );
 
+/** @typedef {import("react").ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof buttonColors | "outline" | "secondary" | "ghost" | "link", size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg", asChild?: boolean }} ButtonProps */
+const Button = forwardRef(
+/** @param {ButtonProps} props @param {import("react").ForwardedRef<HTMLButtonElement>} ref */
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  type,
   ...props
-}) {
+}, ref) {
   const Comp = asChild ? Slot.Root : "button";
 
   return (
     <Comp
+      ref={ref}
+      type={asChild ? undefined : type ?? "button"}
       data-slot="button"
       data-variant={variant}
       data-size={size}
@@ -58,6 +64,6 @@ function Button({
       {...props}
     />
   );
-}
+});
 
 export { Button, buttonVariants };

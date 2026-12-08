@@ -40,14 +40,9 @@
   opacity: 0.5;
 }
 
-:root[data-theme="dark"] :is(.responsibility-page, .responsibility-layer) {
-  --surface: var(--color-near-black);
-  --surface-muted: var(--color-near-black);
-  --raised: var(--color-near-black);
-}
-
-:root[data-theme="dark"] :is(.responsibility-page, .responsibility-layer)
-  :is(button:not(.responsibility-review-choice):not(.responsibility-input-action):not(.control-button):not([role^="menuitem"], .review-check-row, .review-step-quarter), [data-slot="badge"], [data-slot="alert"]) {
+/* The review toolbar keeps its approved near-black face. Semantic variants
+   and third-party controls retain their own selected, hover and range colors. */
+:root[data-theme="dark"] .responsibility-page :is(.review-icon-action, .list-filter-icon, .list-filter-count)[data-variant="outline"]:not(:hover) {
   background-color: var(--color-near-black);
 }
 

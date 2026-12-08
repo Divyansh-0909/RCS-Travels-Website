@@ -170,3 +170,5 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
   :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { border-top-left-radius: var(--sheet-radius); border-bottom-left-radius: var(--sheet-radius); corner-shape: squircle; }
 }
 .responsibility-story-layer.review-dialog.review-sheet :is(.record-trace-card, .record-technical, .sheet-panel) { border-radius: var(--sheet-panel-radius); corner-shape: squircle; }
+
+.review-dialog-scroll-content { min-width: 0; }

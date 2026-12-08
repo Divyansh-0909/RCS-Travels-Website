@@ -9,7 +9,6 @@ import {CheckMark} from './ui/checkbox';
 import {ChoiceCards} from './ui/choice-cards';
 import {Feedback} from './ui/feedback';
 import {ArrowLeft,Bot,CarFront,Check,ChevronRight,Clock3,CalendarDays,FileText,ClipboardCheck,Save,LoaderCircle,MessageSquareText,SourceIcon,TriangleAlert,History} from './ui/icons';
-import {ORIGINAL_SAVE_ACTION,ORIGINAL_REFRESH_ACTION} from './PageChrome';
 import {RecordDialog} from './StoryPanels';
 import {recordScalar} from '../../../lib/responsibilityPresentation';
 import {when,count,detailName,listNames} from './story-format';
@@ -148,7 +147,7 @@ export function CaseOverview({story}){
 export function SavedReview({context,receipt,onBrowse}){const summary=receipt;return (<>
         <div className="saved-heading"><Badge variant="negative" className="review-badge saved-check" data-review-tone="success"><CheckMark/></Badge><span>Review saved</span></div>
         <h2 id="step-title" className="stage-title" tabIndex={-1}>Your decision is saved</h2><p className="lead">{context.finalDecision?'The final decision is recorded.':'Notification or appeal steps may still be needed before this case is complete.'}</p>
-        <FramePanel className="recap-card" aria-labelledby="recap-title" label={<p id="recap-title" className="frame-panel-label"><ClipboardCheck/>Decision summary</p>}><dl className="details-list"><div><dt>Decision</dt><dd>{recordScalar(summary.decision,'outcome')}</dd></div><div><dt>Cause of the issue</dt><dd>{recordScalar(summary.classification,'classification')}</dd></div><div><dt>Your reason</dt><dd className="preserve-text">{summary.reason}</dd></div></dl></FramePanel><Button className={'primary-action '+ORIGINAL_SAVE_ACTION} onClick={onBrowse}><ArrowLeft/>Back to open cases</Button>
+        <FramePanel className="recap-card" aria-labelledby="recap-title" label={<p id="recap-title" className="frame-panel-label"><ClipboardCheck/>Decision summary</p>}><dl className="details-list"><div><dt>Decision</dt><dd>{recordScalar(summary.decision,'outcome')}</dd></div><div><dt>Cause of the issue</dt><dd>{recordScalar(summary.classification,'classification')}</dd></div><div><dt>Your reason</dt><dd className="preserve-text">{summary.reason}</dd></div></dl></FramePanel><Button size="sm" className="primary-action compact-action" onClick={onBrowse}><ArrowLeft/>Back to open cases</Button>
       </>);}
 
 function CheckedRecap({story, reviewed, onNavigate, busy}){
@@ -160,13 +159,13 @@ function CheckedRecap({story, reviewed, onNavigate, busy}){
     <FramePanel className="decision-recap" aria-labelledby="decision-recap-title" label={<h3 id="decision-recap-title" className="frame-panel-label"><History/>What you checked</h3>}>
       <ul className="review-separated-rows review-checklist">
         {checks.map(([index, label, detail]) => <li key={index}>
-          <button type="button" className="review-check-row" disabled={busy} onClick={() => onNavigate(index)}>
+          <Button type="button" variant="ghost" className="review-check-row" disabled={busy} onClick={() => onNavigate(index)}>
             <span className="review-check-mark" data-complete={reviewed[index] || undefined}>
               {reviewed[index] ? <CheckMark aria-hidden="true"/> : <Clock3 aria-hidden="true"/>}
             </span>
             <span><strong>{label}</strong><small>{detail}</small><span className="sr-only">{reviewed[index] ? 'Checked' : 'Pending'}</span></span>
             <ChevronRight aria-hidden="true" size={16}/>
-          </button>
+          </Button>
         </li>)}
       </ul>
       {story.hasGaps && <p className="stat-note" data-tone="warning">{missingDetailsNote(story)}</p>}
@@ -207,9 +206,9 @@ export function DecisionFields({context,story,action,valid,busy,decision,classif
     <CheckedRecap story={story} reviewed={reviewed} onNavigate={onNavigate} busy={busy}/>
   </form>;
 }
-export function ReviewConfirmation({saved,decision,classification,level,reason,error,valid,busy,setConfirm,save}){return (<DialogContent restoreFocus={()=>saved?document.querySelector('.responsibility-story .stage-title'):document.getElementById('check-save')} icon={ClipboardCheck} title="Save this decision?" description="Check your decision and reason before saving.">
+export function ReviewConfirmation({saved,decision,classification,level,reason,error,valid,busy,setConfirm,save}){return (<DialogContent closeDisabled={busy} restoreFocus={()=>saved?document.querySelector('.responsibility-story .stage-title'):document.getElementById('check-save')} icon={ClipboardCheck} title="Save this decision?" description="Check your decision and reason before saving.">
     <dl className="details-list"><div><dt>Decision</dt><dd>{recordScalar(decision,'outcome')}</dd></div><div><dt>Cause of the issue</dt><dd>{recordScalar(classification,'classification')}</dd></div>{decision==='UPHOLD'&&<div><dt>Action level</dt><dd>{recordScalar(level,'consequenceLevel')}</dd></div>}<div><dt>Your reason</dt><dd className="preserve-text">{reason}</dd></div></dl>
-    {error&&<Feedback kind="error">{error}</Feedback>}<div className="confirm-actions"><Button variant="outline" className={ORIGINAL_REFRESH_ACTION} disabled={busy} onClick={()=>setConfirm(false)}>Keep editing</Button><Button className={'primary-action '+ORIGINAL_SAVE_ACTION} disabled={!valid||busy} aria-busy={busy} onClick={save}>{busy?<LoaderCircle className="icon-spin"/>:<Save/>}{busy?'Saving decision':error?'Retry saving':'Save decision'}</Button></div>
+    {error&&<Feedback kind="error">{error}</Feedback>}<div className="confirm-actions"><Button variant="outline" size="sm" className="compact-action" disabled={busy} onClick={()=>setConfirm(false)}>Keep editing</Button><Button size="sm" className="primary-action compact-action" disabled={!valid||busy} aria-busy={busy} onClick={save}>{busy?<LoaderCircle className="icon-spin"/>:<Save/>}{busy?'Saving decision':error?'Retry saving':'Save decision'}</Button></div>
   </DialogContent>);}
 
 const stepNames = ['The ride', 'What happened', 'Earlier reviews', 'Your decision'];
@@ -222,7 +221,7 @@ export function ReviewSteps({step, highest, reviewed, busy, onNavigate}) {
         const available = index <= highest;
         const complete = reviewed[index];
         return <li key={label}>
-          <button
+          <Button variant="ghost" size="icon"
             type="button"
             className="review-step-quarter"
             data-available={available || undefined}
@@ -232,7 +231,7 @@ export function ReviewSteps({step, highest, reviewed, busy, onNavigate}) {
             title={`Step ${index + 1} · ${label}`}
             disabled={busy || !available}
             onClick={() => onNavigate(index)}
-          ><span className="review-step-arc" aria-hidden="true"/></button>
+          ><span className="review-step-arc" aria-hidden="true"/></Button>
         </li>;
       })}</ol>
       <span className="review-step-number" aria-hidden="true">{step + 1}</span>

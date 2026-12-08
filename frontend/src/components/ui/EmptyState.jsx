@@ -1,7 +1,6 @@
 import Icon from '@/components/icons/Icon.jsx';
 import { mdiMagnify } from "@mdi/js";
-import Button from "./Button";
-import { toneOf, alignOf, SecondaryButton } from "./stateChrome";
+import { toneOf, alignOf, StateAction } from "./stateChrome";
 
 // The zero-content counterpart to Skeleton (loading) and FailureState (broken).
 //
@@ -43,7 +42,7 @@ const EmptyState = ({
             className={`${className} ${a.box} w-full min-h-full flex flex-col justify-center py-8`}
         >
             {glyph === "search" && (
-                <div className={`${t.ring} ${t.glyph} flex items-center justify-center w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border mb-4`}>
+                <div className={`${t.ring} ${t.glyph} flex items-center justify-center w-16 h-16 sm:size-18 rounded-full border mb-4`}>
                     <Icon path={mdiMagnify} size={1.5} />
                 </div>
             )}
@@ -55,18 +54,15 @@ const EmptyState = ({
                 {message && <p className={`${t.body} text-sm sm:text-base leading-relaxed`}>{message}</p>}
             </div>
 
-            {/* mt-3 with the buttons' own my-1 cancelled: the action used to sit
-                a container gap + mt-2 + my-1 below the copy, which read as a
-                detached block rather than the answer to it. */}
             {(action || secondaryAction) && (
                 <div className={`${a.actions} flex flex-col gap-2 mt-3`}>
                     {action && (
-                        <Button onClick={action.onClick} className="my-0!" prop={{ size: "action", variant: "", width: "240px" }}>
+                        <StateAction onClick={action.onClick}>
                             <span className="text-base">{action.label}</span>
-                        </Button>
+                        </StateAction>
                     )}
                     {secondaryAction && (
-                        <SecondaryButton tone={tone} label={secondaryAction.label} onClick={secondaryAction.onClick} />
+                        <StateAction tone={tone} variant="outline" onClick={secondaryAction.onClick}>{secondaryAction.label}</StateAction>
                     )}
                 </div>
             )}

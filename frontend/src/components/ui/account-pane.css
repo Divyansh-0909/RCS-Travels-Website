@@ -139,8 +139,7 @@
 }
 
 .account-pane .account-pane__tool {
-    min-height: 36px;
-    border-radius: 10px;
+    min-height: var(--control-compact-size);
     padding: 6px 12px;
     gap: 6px;
     font-size: .875rem;
@@ -150,7 +149,7 @@
 
 .account-pane .account-pane__tool[data-variant="outline"] { border-color: var(--border); background: var(--strong); color: var(--ink); }
 .account-pane .account-pane__tool[data-variant="outline"]:focus-visible { border-color: var(--input-focus-border); }
-.account-pane .account-pane__icon-tool { width: 36px; min-width: 36px; padding: 0; }
+.account-pane .account-pane__icon-tool { width: var(--control-compact-size); min-width: var(--control-compact-size); padding: 0; }
 .account-pane .account-pane__tool svg { width: 16px; height: 16px; }
 
 .account-pane__search {
@@ -159,9 +158,8 @@
     align-items: center;
     gap: 8px;
     min-width: min(13rem, 100%);
-    min-height: 36px;
+    min-height: var(--control-target-size);
     border: 1px solid var(--input-border);
-    border-radius: 10px;
     padding: 6px 12px;
     background: var(--input-background);
     font-size: .875rem;
@@ -210,11 +208,33 @@
     .account-pane__titlebar h1 { font-size: 1.75rem; line-height: 2.25rem; }
 }
 
+.account-squircle-control,
+.account-pane .account-pane__tool,
+.account-pane__search { border-radius: .625rem; }
+
 @supports (corner-shape: squircle) {
-    .account-pane .account-pane__tool, .account-pane__search { border-radius: 18px; corner-shape: squircle; }
+    .account-squircle-control,
+    .account-pane .account-pane__tool,
+    .account-pane__search { border-radius: 1.125rem; corner-shape: squircle; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html[data-input-mode="pointer"] .account-pane__tool { transition: transform var(--duration-feedback) var(--ease-feedback), background-color var(--duration-feedback) var(--ease-feedback); }
     html[data-input-mode="pointer"] .account-pane__tool:not(:disabled):active { transform: scale(.97); }
 }
+
+.setting-row-surface { padding: 1.25rem; border-radius: 1.5rem; }
+@media (min-width: 640px) {
+    .setting-row-surface { padding-inline: 1.5rem; }
+}
+
+.help-faq-item { border: 0; border-radius: 1.5rem; }
+.help-faq-answer[data-state="open"] { animation: help-faq-open var(--duration-feedback) var(--ease-feedback); }
+.help-faq-answer[data-state="closed"] { animation: help-faq-close var(--duration-feedback) var(--ease-feedback); }
+@keyframes help-faq-open { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes help-faq-close { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .help-faq-answer[data-state] { animation: none; }
+}
+
+.app-nav-menu { z-index: var(--control-layer-navigation); }

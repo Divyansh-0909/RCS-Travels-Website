@@ -1,5 +1,13 @@
 /* The Admin Dashboard's chrome is shared by controls and overlays across the website. */
 :root {
+  --control-compact-size: 2.25rem;
+  --control-target-size: 2.75rem;
+  --control-layer-nested-popover: 180;
+  --control-layer-dialog-overlay: 190;
+  --control-layer-dialog: 200;
+  --control-layer-dialog-popover: 210;
+  --control-layer-navigation: 220;
+  --control-layer-suggestions: 400;
   --control-overlay-shadow: 0 16px 48px 4px rgb(0 0 0 / .52), 0 2px 6px 0 rgb(0 0 0 / .44);
   --control-overlay-border: var(--border);
   --control-choice-hover: var(--surface-muted);
@@ -64,4 +72,51 @@
   html[data-input-mode="pointer"] .control-search-expand {
     transition: inline-size var(--duration-feedback) var(--ease-feedback);
   }
+}
+
+/* Compact faces share a 44px hit area, with room between adjacent controls. */
+.compact-action,
+.compact-icon-action,
+.account-pane .account-pane__tool,
+.list-filter-icon,
+.list-filter-count {
+  position: relative;
+}
+
+:is(.compact-action, .compact-icon-action, .account-pane__tool, .list-filter-icon, .list-filter-count)::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--control-target-size));
+  height: max(100%, var(--control-target-size));
+  transform: translate(-50%, -50%);
+}
+
+.compact-action {
+  min-height: var(--control-compact-size);
+  min-width: var(--control-target-size);
+  padding: .5rem .75rem;
+}
+
+.compact-icon-action {
+  width: var(--control-compact-size);
+  height: var(--control-compact-size);
+  padding: 0;
+}
+
+.saved-place-suggestions { z-index: var(--control-layer-suggestions); }
+
+.record-copy-notice { background-color: var(--primary); color: var(--on-primary); box-shadow: var(--control-overlay-shadow); }
+.control-dialog-select[data-slot="select-content"] { z-index: var(--control-layer-dialog-popover); }
+
+.control-dialog-position { z-index: var(--control-layer-dialog); }
+.control-dialog-overlay-layer { z-index: var(--control-layer-dialog-overlay); }
+
+.record-badge[data-slot="badge"] { border-radius: .625rem; }
+
+:root[data-theme="light"] {
+  --account-card-muted-ink: color-mix(in srgb, var(--ink-muted) 92%, var(--ink));
+}
+:root[data-theme="light"] :is(.setting-row-surface, .help-faq-item) {
+  --ink-muted: var(--account-card-muted-ink);
 }

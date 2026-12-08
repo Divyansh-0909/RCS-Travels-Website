@@ -1,5 +1,9 @@
-import { ActionControl } from "../components/ui/Button";
-import { fieldClass, textareaClass } from "../components/ui/fieldStyles";
+import { Button as ReviewButton } from "../components/responsibility/ui/button";
+import { Input } from "../components/responsibility/ui/input";
+import { Label } from "../components/responsibility/ui/label";
+import { Textarea } from "../components/responsibility/ui/textarea";
+import { Dialog, DialogContent } from "../components/responsibility/story/ui/motion-dialog";
+import InlineError from "../components/ui/InlineError";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -97,7 +101,6 @@ const roundRing = (ring) => ring.map((pos) => pos.map((n) => +n.toFixed(5)))
 const ringOf = (z) => z.layer.toGeoJSON().geometry.coordinates[0]
 
 // Shared input chrome, so the fare boxes and the notes field cannot drift apart.
-const field = fieldClass
 const labelCls = 'block text-xs font-semibold text-ink-muted mt-4 mb-1.5'
 
 const EditFares = () => {
@@ -121,6 +124,8 @@ const EditFares = () => {
     const [reloadKey, setReloadKey] = useState(0)
     const [saving, setSaving] = useState(false)
     const [saveError, setSaveError] = useState(null)
+    const publishTrigger = useRef(null)
+    const publishPending = useRef(false)
     const [meta, setMeta] = useState(null)
     const [status, setStatus] = useState('Load ho raha hai…')
     const [activeClass, setActiveClass] = useState('hatchback')
@@ -536,17 +541,19 @@ const EditFares = () => {
     }
 
     const confirmSave = async () => {
+        if (publishPending.current) return
+        publishPending.current = true
         setSaving(true)
         setSaveError(null)
-        const fc = {
-            type: 'FeatureCollection',
-            features: zonesRef.current.map((z) => {
-                const geo = z.layer.toGeoJSON().geometry
-                geo.coordinates = geo.coordinates.map(roundRing)
-                return { type: 'Feature', properties: z.props, geometry: geo }
-            }),
-        }
         try {
+            const fc = {
+                type: 'FeatureCollection',
+                features: zonesRef.current.map((z) => {
+                    const geo = z.layer.toGeoJSON().geometry
+                    geo.coordinates = geo.coordinates.map(roundRing)
+                    return { type: 'Feature', properties: z.props, geometry: geo }
+                }),
+            }
             const res = await api.saveFareZones(fc)
             if (res?.error) {
                 setSaveError(res.error)
@@ -561,6 +568,7 @@ const EditFares = () => {
         } catch (e) {
             setSaveError(e instanceof Error ? e.message : 'Save nahi ho paaya. Dobara koshish karein.')
         } finally {
+            publishPending.current = false
             setSaving(false)
         }
     }
@@ -583,50 +591,46 @@ const EditFares = () => {
     return (
         <div className="account-pane__fill w-full flex-1 min-h-0 flex flex-col-reverse sm:flex-row gap-4 px-5 max-sm:px-0 pb-1">
             {/* ---------- sidebar ---------- */}
-            <aside className="w-full sm:w-[380px] lg:w-[400px] sm:shrink-0 flex flex-col min-h-0 max-sm:h-[64%] rounded-2xl border border-border/50 bg-surface-muted overflow-hidden max-sm:overflow-y-auto max-sm:[&>div]:flex-none max-sm:[&>div]:overflow-visible">
+            <aside className="w-full sm:w-96 lg:w-100 sm:shrink-0 flex flex-col min-h-0 max-sm:h-[64%] rounded-2xl border border-border/50 bg-surface-muted overflow-hidden max-sm:overflow-y-auto max-sm:[&>div]:flex-none max-sm:[&>div]:overflow-visible">
                 <div className="px-5 pt-5 pb-4 border-b border-border/50">
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                            <h4 className="text-base font-semibold tracking-[-0.01em] text-ink">{dc("Kiraya zones")}</h4>
-                            <p className="mt-1 max-w-[34ch] text-xs leading-relaxed text-ink-muted">{dc("Area chunein, rate edit karein, phir changes live karein.")}</p>
+                            <h4 className="text-base font-semibold tracking-tight text-ink">{dc("Kiraya zones")}</h4>
+                            <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-muted">{dc("Area chunein, rate edit karein, phir changes live karein.")}</p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold tabular-nums text-ink-muted">
+                        <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-ink-muted">
                             {zonesRef.current.length} {dc("areas")}
                         </span>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-2 px-5 py-3 border-b border-border/60">
-                    <ActionControl
+                    <ReviewButton variant="outline" size="sm"
                         type="button"
                         onClick={startDraw}
                         disabled={loading || !!loadError}
-                        className=" rounded-xl border border-border bg-surface font-semibold text-ink cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                    >{dc("Naya area")}</ActionControl>
-                    <ActionControl
+                    >{dc("Naya area")}</ReviewButton>
+                    <ReviewButton variant="default" size="sm"
                         type="button"
+                        ref={publishTrigger}
                         onClick={openSave}
                         disabled={loading || !!loadError}
-                        className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                    >{dc("Changes live karein")}</ActionControl>
+                    >{dc("Changes live karein")}</ReviewButton>
                 </div>
 
                 {/* All four customer prices remain inspectable, even though only
                     the Wagon R source fare is editable. */}
-                <div className="grid grid-cols-4 gap-1.5 px-5 py-3 border-b border-border/60" aria-label={dc("Gaadi ke fares")}>
+                <div className="grid grid-cols-4 gap-1.5 px-5 py-3 border-b border-border/60" role="group" aria-label={dc("Gaadi ke fares")}>
                     {CLASSES.map((c) => (
-                        <button
+                        <ReviewButton variant="outline" size="sm"
                             key={c.key}
+                            aria-pressed={c.key === activeClass}
                             type="button"
                             onClick={() => setActiveClass(c.key)}
-                            className={`min-w-0 rounded-lg border px-1.5 py-2 text-[11px] font-semibold leading-tight cursor-pointer transition-[background-color,color,border-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.97] ${
-                                c.key === activeClass
-                                    ? 'border-primary bg-primary text-on-primary'
-                                    : 'border-border/70 bg-surface text-ink-muted hover:bg-surface/70'
-                            }`}
+                            className="fare-class-choice min-w-0 px-1.5 text-xs leading-tight"
                         >
                             {c.shortLabel}
-                        </button>
+                        </ReviewButton>
                     ))}
                 </div>
 
@@ -647,15 +651,15 @@ const EditFares = () => {
                     /* ---------- edit form ---------- */
                     <div key={selected.props.name ?? 'selected-zone'} className="fare-panel-enter flex-1 min-h-0 overflow-y-auto px-5 pb-4 pt-1">
                         <div className="mt-3 rounded-xl bg-surface px-3.5 py-3">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{dc("Area edit ho raha hai")}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{dc("Area edit ho raha hai")}</p>
                             <p className="mt-1 truncate text-sm font-semibold text-ink">{selected.props.name || dc("Naam nahi diya")}</p>
                         </div>
-                        <label className={labelCls} htmlFor="f-name">{dc("Area ka naam")}</label>
-                        <input
+                        <Label className={labelCls} htmlFor="f-name">{dc("Area ka naam")}</Label>
+                        <Input
                             id="f-name"
                             type="text"
                             autoComplete="off"
-                            className={field}
+
                             value={selected.props.name ?? ''}
                             onFocus={() => beginFieldEdit('name')}
                             onBlur={endFieldEdit}
@@ -666,14 +670,14 @@ const EditFares = () => {
                             }}
                         />
 
-                        <label className={labelCls} htmlFor="f-hatchback">{dc("Wagon R ka base fare")}</label>
-                        <input
+                        <Label className={labelCls} htmlFor="f-hatchback">{dc("Wagon R ka base fare")}</Label>
+                        <Input
                             id="f-hatchback"
                             type="number"
                             min="0"
                             step="50"
                             inputMode="numeric"
-                            className={field}
+
                             value={selected.props.fares?.hatchback ?? ''}
                             onFocus={() => beginFieldEdit('hatchback')}
                             onBlur={endFieldEdit}
@@ -682,23 +686,23 @@ const EditFares = () => {
                         <div className="mt-3 grid grid-cols-2 gap-2" aria-label={dc("Calculated fares")}>
                             {CLASSES.map(({ key, label }) => (
                                 <div key={key} className="rounded-xl border border-border/50 bg-surface px-3 py-2.5">
-                                    <div className="truncate text-[10.5px] font-medium text-ink-muted">{label}</div>
+                                    <div className="truncate text-xs font-medium text-ink-muted">{label}</div>
                                     <div className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                                         {fmt(fareFor(selected.props, key))}
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">{dc("Baaki fares Wagon R ke rate se apne aap calculate honge.")}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-ink-muted">{dc("Baaki fares Wagon R ke rate se apne aap calculate honge.")}</p>
 
-                        <label className={labelCls} htmlFor="f-toll">{dc("Toll (agar ho)")}</label>
-                        <input
+                        <Label className={labelCls} htmlFor="f-toll">{dc("Toll (agar ho)")}</Label>
+                        <Input
                             id="f-toll"
                             type="number"
                             min="0"
                             step="50"
                             inputMode="numeric"
-                            className={field}
+
                             value={selected.props.toll ?? ''}
                             onFocus={() => beginFieldEdit('toll')}
                             onBlur={endFieldEdit}
@@ -708,13 +712,13 @@ const EditFares = () => {
                                 bump()
                             }}
                         />
-                        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">{dc("Yeh customer ke fare mein jud jayega.")}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-ink-muted">{dc("Yeh customer ke fare mein jud jayega.")}</p>
 
-                        <label className={labelCls} htmlFor="f-notes">{dc("Area ke notes")}</label>
-                        <textarea
+                        <Label className={labelCls} htmlFor="f-notes">{dc("Area ke notes")}</Label>
+                        <Textarea
                             id="f-notes"
                             rows={3}
-                            className={textareaClass}
+
                             value={selected.props.notes ?? ''}
                             onFocus={() => beginFieldEdit('notes')}
                             onBlur={endFieldEdit}
@@ -726,29 +730,27 @@ const EditFares = () => {
                         />
 
                         <div className="grid grid-cols-[1fr_auto] gap-2 mt-5">
-                            <ActionControl
+                            <ReviewButton variant="secondary" size="sm"
                                 type="button"
                                 onClick={() => select(null)}
-                                className=" rounded-xl bg-primary font-semibold text-on-primary cursor-pointer transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98]"
-                            >{dc("Ho gaya")}</ActionControl>
-                            <ActionControl
+                            >{dc("Ho gaya")}</ReviewButton>
+                            <ReviewButton variant="outline" size="sm" className="text-status-danger"
                                 type="button"
                                 onClick={deleteZone}
-                                className=" rounded-xl border border-border bg-surface font-semibold text-negative-light cursor-pointer transition-[border-color,background-color,transform] duration-150 ease-out hover:border-negative-light hover:bg-negative-light/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98]"
-                            >{dc("Hata dein")}</ActionControl>
+                            >{dc("Hata dein")}</ReviewButton>
                         </div>
                     </div>
                 ) : (
                     <>
                         <div className="px-5 pt-3">
-                            <input
+                            <Input
                                 type="search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 aria-label={dc("Area dhoondhein…")}
                                 placeholder={dc("Search")}
                                 autoComplete="off"
-                                className={field}
+
                             />
                         </div>
                         <div className="fare-panel-enter flex-1 min-h-0 overflow-y-auto mt-2 px-2 pb-2">
@@ -762,27 +764,27 @@ const EditFares = () => {
                                 />
                             ) : (
                                 visible.map((z, i) => (
-                                    <button
+                                    <ReviewButton variant="ghost" size="sm"
                                         key={`${z.props.name}-${i}`}
                                         type="button"
                                         onClick={() => {
                                             select(z)
                                             mapRef.current.fitBounds(z.layer.getBounds(), { maxZoom: 14 })
                                         }}
-                                        className="w-full flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus active:scale-[0.99]"
+                                        className="w-full justify-start gap-3 text-left hover:bg-surface"
                                     >
                                         <span
                                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                                             style={{ background: bandColor(fareFor(z.props, activeClass)) }}
                                         />
-                                        <span className="flex-1 min-w-0 truncate text-sm font-semibold text-[var(--text-foreground)]">
+                                        <span className="flex-1 min-w-0 truncate text-sm font-semibold text-ink">
                                             {z.props.name}
                                             {isChanged(z) && <span className="text-primary"> •</span>}
                                         </span>
                                         <span className="text-sm text-ink-muted tabular-nums">
                                             {fmt(fareFor(z.props, activeClass))}
                                         </span>
-                                    </button>
+                                    </ReviewButton>
                                 ))
                             )}
                         </div>
@@ -790,77 +792,72 @@ const EditFares = () => {
                 )}
 
                 <div className="px-5 py-3 border-t border-border/60 bg-surface/50">
-                    <p className="text-[11.5px] text-ink-muted leading-relaxed">{status}</p>
+                    <p className="text-xs text-ink-muted leading-relaxed">{status}</p>
                     {savedAt && (
-                        <p className="text-[11.5px] text-ink-muted opacity-75 mt-1">{dc("Aakhri baar live kiya:") + " "}{savedAt}</p>
+                        <p className="text-xs text-ink-muted opacity-75 mt-1">{dc("Aakhri baar live kiya:") + " "}{savedAt}</p>
                     )}
                 </div>
             </aside>
 
             {/* ---------- map ---------- */}
-            <section aria-label={dc("Map")} className="relative flex-1 min-h-0 max-sm:h-[36%] rounded-2xl overflow-hidden border border-border/50">
-                <div ref={mapNodeRef} className="absolute inset-0 bg-[#e8e8e8]" />
+            <section aria-label={dc("Map")} className="relative isolate flex-1 min-h-0 max-sm:h-[36%] rounded-2xl overflow-hidden border border-border/50">
+                <div ref={mapNodeRef} className="fare-map-host absolute inset-0 z-0 bg-surface-muted" />
 
-                <ActionControl
+                <ReviewButton variant="outline" size="sm" className="fare-map-overlay absolute bottom-3 left-3 z-10 bg-surface text-xs"
                     type="button"
                     onClick={undoLastChange}
                     disabled={!undoCount || loading || saving}
-                    className="absolute left-3 bottom-3 z-[800] rounded-xl border border-border/70 bg-surface/95 text-xs font-semibold text-ink shadow-[0_8px_24px_rgba(18,18,32,0.14)] backdrop-blur-sm transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
                 >
                     {dc("Pichla change wapas karein")}
-                </ActionControl>
+                </ReviewButton>
 
                 {/* ---------- price checker ---------- */}
-                <div className="fare-probe-enter absolute right-3 top-3 z-[800] w-[228px] max-w-[calc(100%_-_24px)] rounded-xl border border-border/70 bg-surface/95 px-3.5 py-3 text-xs shadow-[0_8px_24px_rgba(18,18,32,0.16)] backdrop-blur-sm">
-                    <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{dc("Kiraya check karein")}</h2>
+                <div className="fare-probe-enter absolute right-3 top-3 z-10 w-56 max-w-full rounded-xl border border-border/70 bg-surface/95 px-3.5 py-3 text-xs fare-map-overlay backdrop-blur-sm">
+                    <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{dc("Kiraya check karein")}</h2>
                     {probe === null ? (
                         <p className="text-ink-muted leading-relaxed">{dc("Map par kahin bhi tap karein.")}</p>
                     ) : probe === 'none' ? (
                         <>
-                            <div className="text-[13px] font-bold leading-snug text-[var(--text-foreground)]">{dc("Kisi bhi area mein nahi hai")}</div>
-                            <p className="mt-2 text-[11px] leading-relaxed text-amber-600">{dc("Yahan ki ride aapke rate card se nahi, distance ke hisaab se lagegi.")}</p>
+                            <div className="text-sm font-bold leading-snug text-ink">{dc("Kisi bhi area mein nahi hai")}</div>
+                            <p className="mt-2 text-xs leading-relaxed text-status-warning">{dc("Yahan ki ride aapke rate card se nahi, distance ke hisaab se lagegi.")}</p>
                         </>
                     ) : (
                         <>
-                            <div className="text-[13px] font-bold leading-snug text-[var(--text-foreground)]">{probe.name}</div>
+                            <div className="text-sm font-bold leading-snug text-ink">{probe.name}</div>
                             {CLASSES.map(({ key, label }) => {
                                 const base = fareFor({ fares: probe.fares }, key)
                                 return (
                                     <div key={key} className="flex justify-between mt-1 tabular-nums">
                                         <span className="text-ink-muted">{label}</span>
-                                        <span className="text-[var(--text-foreground)]">
+                                        <span className="text-ink">
                                             {fmt(base == null ? null : base + probe.toll)}
                                         </span>
                                     </div>
                                 )
                             })}
                             {probe.toll > 0 && (
-                                <p className="mt-2 text-[11px] leading-relaxed text-amber-600">{dc("Ismein") + " "}{fmt(probe.toll)}{" " + dc("ka toll shaamil hai.")}</p>
+                                <p className="mt-2 text-xs leading-relaxed text-status-warning">{dc("Ismein") + " "}{fmt(probe.toll)}{" " + dc("ka toll shaamil hai.")}</p>
                             )}
                             {probe.blended && (
-                                <p className="mt-2 text-[11px] leading-relaxed text-amber-600">{dc("Yeh jagah") + " "}<strong>{probe.pair[0]}</strong>{" " + dc("aur") + " "}<strong>{probe.pair[1]}</strong>{" " + dc("dono mein aati hai, isliye rate dono ka average liya gaya hai. Agar aisa nahi chahiye to kisi ek ki boundary hata dein.")}</p>
+                                <p className="mt-2 text-xs leading-relaxed text-status-warning">{dc("Yeh jagah") + " "}<strong>{probe.pair[0]}</strong>{" " + dc("aur") + " "}<strong>{probe.pair[1]}</strong>{" " + dc("dono mein aati hai, isliye rate dono ka average liya gaya hai. Agar aisa nahi chahiye to kisi ek ki boundary hata dein.")}</p>
                             )}
                         </>
                     )}
                 </div>
             </section>
 
-            {/* ---------- save summary ---------- */}
-            {modal && (
-                <div
-                    className="fare-backdrop-enter fixed inset-0 z-[1200] flex items-center justify-center bg-[rgba(6,6,12,0.72)] p-4 sm:p-6"
-                    onClick={() => !saving && setModal(null)}
-                >
-                    <div
-                        className="fare-modal-enter flex w-full max-w-[460px] max-h-[80vh] flex-col rounded-2xl bg-[var(--foreground)] p-5 shadow-[0_18px_48px_rgba(6,6,12,0.35)]"
-                        onClick={(e) => e.stopPropagation()}
+            <Dialog open={Boolean(modal)} onOpenChange={open => { if (!open && !publishPending.current) setModal(null) }}>
+                {modal && (
+                    <DialogContent
+                        title={modal.changes.length ? dc("{{value0}} badlaav live karein", { value0: modal.changes.length }) : dc("Abhi tak kuch nahi badla")}
+                        description={dc("Ek baar check kar lein. Live karte hi naye rates website par lag jayenge.")}
+                        className="max-w-md"
+                        icon={null}
+                        closeLabel={dc("Close")}
+                        closeDisabled={saving}
+                        restoreFocus={() => publishTrigger.current}
                     >
-                        <h2 className="text-base font-semibold text-ink">
-                            {modal.changes.length ? dc("{{value0}} badlaav live karein", {value0: (modal.changes.length)}) : dc("Abhi tak kuch nahi badla")}
-                        </h2>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">{dc("Ek baar check kar lein. Live karte hi naye rates website par lag jayenge.")}</p>
-
-                        <ul className="my-3.5 flex-1 overflow-y-auto text-[12.5px] leading-relaxed">
+                        <ul className="mb-4 text-sm leading-relaxed">
                             {modal.changes.length === 0 && (
                                 <li className="border-b border-border py-1.5 text-ink-muted">{dc("Kisi area mein koi badlaav nahi hua, isliye save karne ko kuch nahi hai.")}</li>
                             )}
@@ -868,7 +865,7 @@ const EditFares = () => {
                                 <li key={i} className="border-b border-border py-1.5 text-ink">
                                     <span
                                         className={`mr-1.5 font-bold ${
-                                            c.kind === 'add' ? 'text-green-600' : c.kind === 'del' ? 'text-negative-light' : 'text-primary'
+                                            c.kind === 'add' ? 'text-status-success' : c.kind === 'del' ? 'text-status-danger' : 'text-primary'
                                         }`}
                                     >
                                         {c.kind === 'add' ? dc("NAYA") : c.kind === 'del' ? 'HATAYA' : 'BADLA'}
@@ -878,37 +875,22 @@ const EditFares = () => {
                             ))}
                             {modal.unpriced > 0 && (
                                 <li className="border-b border-border py-1.5 text-ink">
-                                    <span className="mr-1.5 font-bold text-negative-light">{dc("DHYAN DEIN")}</span>
+                                    <span className="mr-1.5 font-bold text-status-danger">{dc("DHYAN DEIN")}</span>
                                     {modal.unpriced}{" " + dc("area ka naam ya Wagon R ka rate nahi bhara hai, isliye")}{' '}
                                     {modal.unpriced > 1 ? dc("unka") : dc("uska")}{" " + dc("kiraya distance ke hisaab se lagega.")}</li>
                             )}
                         </ul>
 
-                        {saveError && (
-                            <p className="mb-3 rounded-xl bg-negative-light/10 px-3 py-2 text-[12.5px] leading-relaxed text-negative">
-                                {saveError}
-                            </p>
-                        )}
-
-                        <div className="flex gap-2">
-                            <ActionControl
-                                type="button"
-                                onClick={() => setModal(null)}
-                                disabled={saving}
-                                className="rounded-xl border border-border font-semibold text-ink cursor-pointer transition-colors duration-300 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
-                            >{dc("Aur badlein")}</ActionControl>
-                            <ActionControl
-                                type="button"
-                                onClick={confirmSave}
-                                disabled={saving}
-                                className="flex-1 rounded-xl bg-primary font-semibold text-[var(--foreground)] cursor-pointer transition-opacity duration-300 hover:opacity-[0.9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-[0.7] disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
+                        <InlineError className={saveError ? "mb-3" : ""}>{saveError}</InlineError>
+                        <div className="flex flex-wrap gap-2">
+                            <ReviewButton variant="outline" size="sm" onClick={() => setModal(null)} disabled={saving}>{dc("Aur badlein")}</ReviewButton>
+                            <ReviewButton size="sm" onClick={confirmSave} disabled={saving} aria-busy={saving} className="flex-1">
                                 {saving ? dc("Live ho raha hai…") : dc("Live karein")}
-                            </ActionControl>
+                            </ReviewButton>
                         </div>
-                    </div>
-                </div>
-            )}
+                    </DialogContent>
+                )}
+            </Dialog>
         </div>
     )
 }

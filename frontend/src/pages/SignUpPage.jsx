@@ -587,6 +587,7 @@ const SignUpPage = () => {
                         name: isUsername ? "username" : "phone-number",
                         id: isUsername ? "username" : "phone-number",
                         inputRef: activeInputRef,
+                      required: true,
                         autoFocus: true,
                         placeholder: isUsername ? tr("Full Name") : tr("Mobile number"),
                         value: isUsername ? username : phone,

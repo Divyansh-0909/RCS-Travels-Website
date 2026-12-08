@@ -1,7 +1,9 @@
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../components/responsibility/ui/accordion";
+import { Button as ReviewButton } from "../components/responsibility/ui/button";
 import { useState } from "react"
 import { HELP_SECTIONS } from "../constants/accountSections";
 import Icon from '@/components/icons/Icon.jsx';
-import { mdiPhone, mdiWhatsapp, mdiEmailOutline, mdiChevronDown } from '@mdi/js';
+import { mdiPhone, mdiWhatsapp, mdiEmailOutline } from '@mdi/js';
 import AccountLayout from "../components/ui/AccountLayout";
 import SettingRow from "../components/ui/SettingRow";
 import CircleIconButton from "../components/ui/CircleIconButton";
@@ -61,34 +63,25 @@ const cancellationPolicy = [
 const HelpPage = () => {
     const tr = useWebsiteCopy()
     const [selected, setSelected] = useState(0)
-    const [openFaq, setOpenFaq] = useState(null)
 
     return (
-        <AccountLayout items={items.map(tr)} selected={selected} onSelect={(i) => { setSelected(i); setOpenFaq(null) }} title={tr("Help")}>
+        <AccountLayout items={items.map(tr)} selected={selected} onSelect={setSelected} title={tr("Help")}>
             <ul className="account-pane__fill flex flex-col items-start gap-4 justify-start w-full overflow-y-auto min-h-0 pb-6">
-                {selected === 0 && faqs.map(({ q, a }, i) => (
-                    <li
-                        key={q}
-                        onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                        className="account-panel-motion font-normal w-full select-none cursor-pointer py-5 px-6 rounded-3xl flex flex-col bg-surface-muted text-ink transition-transform duration-150 ease-out active:scale-[0.99]"
-                    >
-                        <div className="w-full flex justify-between items-center gap-3">
-                            <h4 className="break-words text-lg font-medium">{tr(q)}</h4>
-                            <Icon path={mdiChevronDown} size={1} className={`shrink-0 text-ink-muted transition-transform duration-300 ${openFaq === i ? "rotate-180" : ""}`} />
-                        </div>
-                        <div className={`grid transition-[grid-template-rows] duration-300 ${openFaq === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                            <div className="overflow-hidden">
-                                <p className={`break-words text-base text-ink-muted pt-2 pr-8 transition-opacity duration-300 ${openFaq === i ? "opacity-100" : "opacity-0"}`}>{tr(a)}</p>
-                            </div>
-                        </div>
-                    </li>
-                ))}
-                {selected === 0 && (
-                    <p className="text-sm text-ink-muted px-2">{tr("Didn't find your answer?")} <span onClick={() => setSelected(1)} className="cursor-pointer underline underline-offset-2 hover:text-ink transition-colors duration-300">{tr("Contact us")}</span>, {tr("we're happy to help.")}</p>
-                )}
-
+                {selected === 0 && <li className="w-full">
+                    <Accordion type="single" collapsible className="grid gap-4">
+                        {faqs.map(({ q, a }) => (
+                            <AccordionItem key={q} value={q} className="account-panel-motion help-faq-item bg-surface-muted text-ink">
+                                <AccordionTrigger className="setting-row-surface items-center text-lg hover:no-underline focus-visible:-outline-offset-2">{tr(q)}</AccordionTrigger>
+                                <AccordionContent motion className="px-5 pb-5 sm:px-6">
+                                    <p className="break-words text-base text-ink-muted">{tr(a)}</p>
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                    <p className="mt-2 px-2 text-sm text-ink-muted">{tr("Didn't find your answer?")} <ReviewButton variant="link" size="sm" onClick={() => setSelected(1)} className="px-1 underline">{tr("Contact us")}</ReviewButton>, {tr("we're happy to help.")}</p>
+                </li>}
                 {selected === 1 && contacts.map(([title, desc, value, icon, onClick]) => (
-                    <SettingRow key={title} tone="bg-surface-muted" trailing={<CircleIconButton icon={icon} size={0.85} onClick={onClick} />}>
+                    <SettingRow key={title} tone="bg-surface-muted" trailing={<CircleIconButton ariaLabel={tr(title)} icon={icon} size={0.85} onClick={onClick} />}>
                         <h4 className="break-words text-lg font-medium">{tr(title)}</h4>
                         <p className="break-words text-base text-ink-muted">{tr(desc)}</p>
                         <p className="text-sm text-ink-muted pt-1">{value}</p>

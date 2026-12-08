@@ -1,5 +1,8 @@
-import { ActionControl } from "./ui/Button";
-import { textareaClass } from "./ui/fieldStyles";
+import { Badge } from "./responsibility/ui/badge";
+import { Button as ReviewButton } from "./responsibility/ui/button";
+import { Textarea } from "./responsibility/ui/textarea";
+import { Label } from "./responsibility/ui/label";
+import InlineError from "./ui/InlineError";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useEffect, useState } from "react"
@@ -81,14 +84,14 @@ type Payload = {
 }
 
 const scanChip = (scan: Document["scanStatus"]) =>
-    scan === "clean" ? "text-green-700 bg-green-600/10"
-        : scan === "failed" ? "text-red-600 bg-red-500/10"
-            : "text-blue-600 bg-blue-500/10"
+    scan === "clean" ? "text-status-success bg-status-success/10"
+        : scan === "failed" ? "text-status-danger bg-status-danger/10"
+            : "text-status-info bg-status-info/10"
 
 const statusChipFor = (status: Document["status"]) =>
-    status === "approved" ? "text-green-700 bg-green-600/10"
-        : status === "rejected" ? "text-red-600 bg-red-500/10"
-            : "text-amber-600 bg-amber-500/10"
+    status === "approved" ? "text-status-success bg-status-success/10"
+        : status === "rejected" ? "text-status-danger bg-status-danger/10"
+            : "text-status-warning bg-status-warning/10"
 
 // The group's own words. Never the raw key: "partner" on its own reads as a
 // demotion, and "rcs" reads as nothing at all.
@@ -100,10 +103,10 @@ const GROUP_LABELS: Record<DriverGroup, string> = {
 
 const groupChipFor = (group: DriverGroup) =>
     group === "rcs" ? "text-primary bg-primary/10"
-        : group === "admin" ? "text-amber-700 bg-amber-500/10"
+        : group === "admin" ? "text-status-warning bg-status-warning/10"
             : "text-ink-muted bg-surface-muted"
 
-const plainChip = "text-[11px] leading-4 font-medium px-2 py-0.5 rounded-full shrink-0"
+const plainChip = "text-xs leading-4 font-medium px-2 py-0.5 rounded-full shrink-0"
 // Every other chip on this screen prints an enum key straight from the wire, so
 // it needs the capitalize. The group chip does not — its words are written above,
 // and "RCS fleet" would come out of that rule as "RCS Fleet".
@@ -239,8 +242,8 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
 
     if (error && !data) return (
         <div className="w-full py-4">
-            <p className="text-sm text-red-600">{error}</p>
-            <button onClick={load} className="mt-2 text-sm underline text-ink">{dc("Try again")}</button>
+            <InlineError>{error}</InlineError>
+            <ReviewButton variant="outline" size="sm" onClick={load} className="mt-2">{dc("Try again")}</ReviewButton>
         </div>
     )
 
@@ -260,12 +263,12 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                         <h4 className="text-base font-semibold leading-6 text-ink">{document.label}</h4>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                             {document.isReplacement && (
-                                <span className={`${chip} text-blue-600 bg-blue-500/10`}>{dc("Renewal")}</span>
+                                <Badge variant="info">{dc("Renewal")}</Badge>
                             )}
                             <span className={`${chip} ${scanChip(document.scanStatus)}`}>
                                 {document.scanStatus === "clean" ? dc("file ok") : dc("scan {{value0}}", {value0: (document.scanStatus)})}
                             </span>
-                            {lapsed && <span className={`${chip} text-red-600 bg-red-500/10`}>{dc("Expired")}</span>}
+                            {lapsed && <Badge variant="danger">{dc("Expired")}</Badge>}
                         </div>
                     </div>
                     <span className={`${chip} ${statusChipFor(document.status)} capitalize`}>{document.status}</span>
@@ -274,24 +277,24 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                 <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
                     {document.number && (
                         <div className="min-w-0">
-                            <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">{dc("Document number")}</dt>
+                            <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Document number")}</dt>
                             <dd className="mt-0.5 break-words text-sm font-medium leading-5 text-ink">{document.number}</dd>
                         </div>
                     )}
                     {document.expiresAt && (
                         <div>
-                            <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">{dc("Expires")}</dt>
-                            <dd className={`mt-0.5 text-sm font-medium leading-5 ${lapsed ? "text-red-600" : "text-ink"}`}>{shortDate(document.expiresAt)}</dd>
+                            <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Expires")}</dt>
+                            <dd className={`mt-0.5 text-sm font-medium leading-5 ${lapsed ? "text-status-danger" : "text-ink"}`}>{shortDate(document.expiresAt)}</dd>
                         </div>
                     )}
                     <div>
-                        <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">{dc("Uploaded")}</dt>
+                        <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Uploaded")}</dt>
                         <dd className="mt-0.5 text-sm font-medium leading-5 text-ink">{shortDate(document.uploadedAt)}</dd>
                     </div>
                 </dl>
 
                 {document.status === "rejected" && document.rejectionReason && (
-                    <p className="text-sm text-red-600 mt-1">{dc("Rejected:") + " "}{document.rejectionReason}</p>
+                    <p className="text-sm text-status-danger mt-1">{dc("Rejected:") + " "}{document.rejectionReason}</p>
                 )}
 
                 {/* The file check failed or has not finished. No link exists, so no
@@ -299,7 +302,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                     technical reason is here because this is the audience it was
                     written for. */}
                 {!document.reviewable && (
-                    <p className="text-sm text-amber-700 mt-2 flex items-start gap-1.5">
+                    <p className="text-sm text-status-warning mt-2 flex items-start gap-1.5">
                         <Icon path={mdiAlertCircleOutline} size={0.7} className="mt-0.5 shrink-0" />
                         <span>
                             {document.scanStatus === "failed"
@@ -311,32 +314,32 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
 
                 {document.reviewable && (
                     <div className="mt-5 flex flex-wrap items-center gap-2">
-                        <a
+                        <ReviewButton asChild variant="outline" size="sm"><a
                             href={document.url ?? undefined}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex h-9 items-center gap-1.5 rounded-lg border border-border/70 bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-muted active:scale-[0.98] transition-[transform,background-color] duration-150"
                         >
-                            <Icon path={mdiOpenInNew} size={0.7} />{dc("Open document")}</a>
+                            <Icon path={mdiOpenInNew} size={0.7} />{dc("Open document")}</a></ReviewButton>
 
-                        {document.status !== "approved" && (
-                            <ActionControl
+                        {document.status !== "approved" && rejecting !== document.id && (
+                            <ReviewButton variant="default" size="sm" className="sm:ml-auto"
                                 disabled={isBusy}
                                 onClick={() => review(document, "approved")}
-                                className="flex items-center gap-1.5 rounded-lg bg-primary font-semibold text-on-primary hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-[transform,opacity] duration-150 sm:ml-auto"
                             >
                                 <Icon path={mdiCheck} size={0.7} />
                                 {isBusy ? dc("Saving…") : dc("Approve")}
-                            </ActionControl>
+                            </ReviewButton>
                         )}
 
                         {document.status !== "rejected" && (
-                            <ActionControl
+                            <ReviewButton variant="outline" size="sm"
+                                className="text-status-danger aria-expanded:border-status-danger"
+                                aria-expanded={rejecting === document.id}
+                                aria-controls={rejecting === document.id ? `reject-${document.id}` : undefined}
                                 disabled={isBusy}
                                 onClick={() => { setRejecting(rejecting === document.id ? null : document.id); setReason("") }}
-                                className={`flex items-center gap-1.5 rounded-lg bg-red-500/10 font-medium text-red-600 hover:bg-red-500/15 active:scale-[0.98] disabled:opacity-50 transition-[transform,background-color] duration-150 ${document.status === "approved" ? "sm:ml-auto" : ""}`}
                             >
-                                <Icon path={mdiClose} size={0.7} />{dc("Reject")}</ActionControl>
+                                <Icon path={mdiClose} size={0.7} />{dc("Reject")}</ReviewButton>
                         )}
                     </div>
                 )}
@@ -346,29 +349,28 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                     "Photo is blurry" tells him what to do; a rejection with no
                     reason gets the same file uploaded again. */}
                 {rejecting === document.id && (
-                    <div className="mt-3 w-full">
-                        <label htmlFor={`reason-${document.id}`} className="text-sm text-ink-muted">{dc("Why are you rejecting this? The captain sees this message.")}</label>
-                        <textarea
+                    <div id={`reject-${document.id}`} className="mt-3 w-full">
+                        <Label htmlFor={`reason-${document.id}`} className="text-sm text-ink-muted">{dc("Why are you rejecting this? The captain sees this message.")}</Label>
+                        <Textarea
                             id={`reason-${document.id}`}
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
                             rows={2}
+                            minLength={3}
                             maxLength={500}
                             placeholder={dc("e.g. The photo is too blurry to read the licence number")}
-                            className={`mt-1 ${textareaClass}`}
+                            className="mt-1"
                         />
                         <div className="flex gap-2 mt-2">
-                            <ActionControl
+                            <ReviewButton variant="negative" size="sm"
                                 disabled={reason.trim().length < 3 || isBusy}
                                 onClick={() => review(document, "rejected")}
-                                className=" rounded-xl bg-red-600 text-on-primary font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity duration-300"
                             >
                                 {isBusy ? dc("Saving…") : dc("Send rejection")}
-                            </ActionControl>
-                            <ActionControl
+                            </ReviewButton>
+                            <ReviewButton variant="outline" size="sm"
                                 onClick={() => { setRejecting(null); setReason("") }}
-                                className=" rounded-xl border border-border text-ink hover:bg-surface-muted transition-colors duration-300"
-                            >{dc("Cancel")}</ActionControl>
+                            >{dc("Cancel")}</ReviewButton>
                         </div>
                     </div>
                 )}
@@ -379,12 +381,12 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
     // Already labels when they arrive — the admin endpoint maps them, because a
     // list nothing branches on has no reason to cross the wire as type slugs.
     const missingNote = (missing: string[]) => missing.length > 0 && (
-        <p className="text-sm text-amber-700 mt-2">{dc("Still to upload:") + " "}{missing.join(", ")}</p>
+        <p className="text-sm text-status-warning mt-2">{dc("Still to upload:") + " "}{missing.join(", ")}</p>
     )
 
     return (
         <div className="w-full">
-            {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+            <InlineError className="mb-3">{error}</InlineError>
 
             <section className="w-full rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 mb-3">
@@ -408,7 +410,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                             was required have none, and the fallback was printing
                             the wire value — "suv_premium" — into a heading. */}
                         {vehicle.number} · {vehicle.model || labelOf(vehicle.class)}
-                        {vehicle.isActive && <span className="ml-2 rounded-full bg-green-500/10 px-2 py-0.5 text-xs normal-case text-green-700">{dc("driving this one")}</span>}
+                        {vehicle.isActive && <Badge variant="success" className="ml-2 normal-case">{dc("driving this one")}</Badge>}
                     </h4>
                     {forVehicle(vehicle.id).length === 0
                         ? <p className="text-sm text-ink-muted py-2">{dc("Nothing uploaded for this car yet.")}</p>
@@ -420,11 +422,11 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
             <section className="w-full mt-6 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
                 <h4 className="font-medium text-ink">{dc("Conduct")}</h4>
                 <div className="mt-2 flex flex-wrap gap-2">
-                    <span className={`${plainChip} ${data.conduct.cancellationCount30Days >= 5 ? "bg-red-500/10 text-red-700" : data.conduct.cancellationCount30Days >= 3 ? "bg-amber-500/10 text-amber-700" : "bg-surface-muted text-ink-muted"}`}>
+                    <span className={`${plainChip} ${data.conduct.cancellationCount30Days >= 5 ? "bg-status-danger/10 text-status-danger" : data.conduct.cancellationCount30Days >= 3 ? "bg-status-warning/10 text-status-warning" : "bg-surface-muted text-ink-muted"}`}>
                         {data.conduct.cancellationCount30Days}{" " + dc("cancellations · 30 days")}</span>
                     {data.conduct.benefitRestrictedUntil && new Date(data.conduct.benefitRestrictedUntil) > new Date() && (
-                        <span className={`${plainChip} bg-amber-500/10 text-amber-700`}>{dc("Benefits restricted until") + " "}{shortDate(data.conduct.benefitRestrictedUntil)}
-                        </span>
+                        <Badge variant="warning">{dc("Benefits restricted until") + " "}{shortDate(data.conduct.benefitRestrictedUntil)}
+                        </Badge>
                     )}
                 </div>
 
@@ -438,7 +440,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                                 <p className="text-xs text-ink-muted">{complaint.booking.reference} · {shortDate(complaint.createdAt)}</p>
                                 <div className="mt-2 flex flex-wrap gap-1.5">
                                     {complaint.labels.map((label) => (
-                                        <span key={label} className={`${plainChip} bg-red-500/10 text-red-700`}>{label}</span>
+                                        <span key={label} className={`${plainChip} bg-status-danger/10 text-status-danger`}>{label}</span>
                                     ))}
                                 </div>
                             </div>
@@ -473,17 +475,16 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                         {/* One click each way, and no confirmation: the move is
                             reversible by the button that replaces this one, and it
                             changes queue order rather than whether he can work. */}
-                        <ActionControl
+                        <ReviewButton variant="outline" size="sm" className="mt-3"
                             disabled={groupBusy}
                             onClick={() => moveGroup(data.driver.group === "rcs" ? "partner" : "rcs")}
-                            className="mt-3 rounded-xl border border-border text-ink hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors duration-300"
                         >
                             {groupBusy
                                 ? dc("Saving…")
                                 : data.driver.group === "rcs"
                                     ? dc("Move to partner captains")
                                     : dc("Move to RCS fleet")}
-                        </ActionControl>
+                        </ReviewButton>
                     </>
                 )}
             </section>
@@ -494,49 +495,46 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
             <section className="w-full mt-6 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
                 {data.driver.suspendedAt ? (
                     <>
-                        <h4 className="font-medium text-red-600">{dc("Suspended") + " "}{shortDate(data.driver.suspendedAt)}</h4>
+                        <h4 className="font-medium text-status-danger">{dc("Suspended") + " "}{shortDate(data.driver.suspendedAt)}</h4>
                         {data.driver.suspensionReason && (
                             <p className="text-sm text-ink-muted mt-0.5">{data.driver.suspensionReason}</p>
                         )}
-                        <ActionControl
+                        <ReviewButton variant="default" size="sm" className="mt-3"
                             disabled={suspendBusy}
                             onClick={() => toggleSuspension(false)}
-                            className="mt-3 rounded-xl bg-primary text-on-primary font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity duration-300"
                         >
                             {suspendBusy ? dc("Saving…") : dc("Lift suspension")}
-                        </ActionControl>
+                        </ReviewButton>
                     </>
                 ) : suspendOpen ? (
                     <>
-                        <label htmlFor={`suspend-${driverId}`} className="text-sm text-ink-muted">{dc("Why is") + " "}{data.driver.name}{" " + dc("being suspended? He is shown this, and it is the only record of why.")}</label>
-                        <textarea
+                        <Label htmlFor={`suspend-${driverId}`} className="text-sm text-ink-muted">{dc("Why is") + " "}{data.driver.name}{" " + dc("being suspended? He is shown this, and it is the only record of why.")}</Label>
+                        <Textarea
                             id={`suspend-${driverId}`}
                             value={suspendReason}
                             onChange={(e) => setSuspendReason(e.target.value)}
                             rows={2}
+                            minLength={3}
                             maxLength={500}
                             placeholder={dc("e.g. Asked a rider for cash on top of the fare, 12 Aug")}
-                            className={`mt-1 ${textareaClass}`}
+                            className="mt-1"
                         />
                         <div className="flex gap-2 mt-2">
-                            <ActionControl
+                            <ReviewButton variant="negative" size="sm"
                                 disabled={suspendReason.trim().length < 3 || suspendBusy}
                                 onClick={() => toggleSuspension(true)}
-                                className=" rounded-xl bg-red-600 text-on-primary font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity duration-300"
                             >
                                 {suspendBusy ? dc("Saving…") : dc("Suspend captain")}
-                            </ActionControl>
-                            <ActionControl
+                            </ReviewButton>
+                            <ReviewButton variant="outline" size="sm"
                                 onClick={() => { setSuspendOpen(false); setSuspendReason("") }}
-                                className=" rounded-xl border border-border text-ink hover:bg-surface-muted transition-colors duration-300"
-                            >{dc("Cancel")}</ActionControl>
+                            >{dc("Cancel")}</ReviewButton>
                         </div>
                     </>
                 ) : (
-                    <ActionControl
+                    <ReviewButton variant="outline" size="sm" className="text-status-danger"
                         onClick={() => setSuspendOpen(true)}
-                        className="flex items-center gap-1.5 rounded-lg bg-red-500/10 font-medium text-red-600 hover:bg-red-500/15 active:scale-[0.98] transition-[transform,background-color] duration-150"
-                    >{dc("Suspend captain")}</ActionControl>
+                    >{dc("Suspend captain")}</ReviewButton>
                 )}
             </section>
         </div>

@@ -100,7 +100,7 @@ function CompactEventDetails({ value }) {
   const paragraphs = Object.entries(value).filter(([key, item]) => narrative.has(key) && typeof item === "string" && item.trim());
   const rest = Object.fromEntries(Object.entries(value).filter(([key]) => !(key === "actor" && actor) && !paragraphs.some(([field]) => field === key)));
   return <div className="min-w-0 space-y-2">
-    {actor && <Badge variant="outline" className="rounded-[0.625rem] border-status-info/20 bg-status-info/8 text-status-info" title="Person listed in this record"><span className="min-w-0 [overflow-wrap:anywhere]">By {actor}</span></Badge>}
+    {actor && <Badge variant="outline" className="record-badge border-status-info/20 bg-status-info/8 text-status-info" title="Person listed in this record"><span className="min-w-0 [overflow-wrap:anywhere]">By {actor}</span></Badge>}
     {paragraphs.map(([key, item]) => <p key={key} title={item} className="line-clamp-3 whitespace-pre-wrap break-words text-sm leading-5 [overflow-wrap:anywhere]">{recordLabel(key)}: {item}</p>)}
     {Object.keys(rest).length > 0 && <DataValue value={rest} depth={1} />}
     {!actor && !paragraphs.length && !Object.keys(rest).length && <DataValue value={value} depth={1} />}

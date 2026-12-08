@@ -1,14 +1,14 @@
-import * as React from "react";
 import { cn } from "@/components/responsibility/utils";
-import { inputFieldStyles } from "./input";
+import { textareaClass } from "../../ui/fieldStyles";
 
+/** @param {import("react").TextareaHTMLAttributes<HTMLTextAreaElement>} props */
 function Textarea({ className, ...props }) {
   return (
     <textarea
       data-slot="textarea"
       className={cn(
-        inputFieldStyles,
-        "flex field-sizing-content min-h-16 max-h-80 resize-y py-2 leading-6 md:leading-5",
+        textareaClass,
+        "field-sizing-content max-h-80 aria-invalid:border-status-danger aria-invalid:focus:border-status-danger",
         className,
       )}
       {...props}

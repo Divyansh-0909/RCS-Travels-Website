@@ -1,11 +1,12 @@
 import Icon from '@/components/icons/Icon.jsx';
 import { mdiAlertCircleOutline } from '@mdi/js';
 
-const InlineError = ({ children, className = '' }) => {
+const InlineError = ({ children, className = '', id = undefined }) => {
   if (!children) return null;
 
   return (
     <div
+      id={id}
       role="alert"
       aria-live="polite"
       className={`flex items-start gap-1.5 text-left text-sm text-status-danger ${className}`}

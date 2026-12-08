@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { useApi } from "../../hooks/useApi";
 import { useTheme } from "../../context/ThemeContext";
 import { useWebsiteCopy } from "../../hooks/useWebsiteCopy";
-import { fieldClass } from "./fieldStyles";
+import { Input } from "../responsibility/ui/input";
+import { Label } from "../responsibility/ui/label";
+import { Button as ReviewButton } from "../responsibility/ui/button";
 import { PLACE_ADDRESS_LIMIT, validPlaceCoordinates } from "../../lib/savedPlaceValidation";
 
 export default function SavedPlaceAddressField({ value, onChange, onResolve, onResolving, onCommit, onCancel, disabled, valid, placeholder, "aria-label": ariaLabel }) {
@@ -57,8 +59,8 @@ export default function SavedPlaceAddressField({ value, onChange, onResolve, onR
   }
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-xs leading-4 text-ink-muted">{ariaLabel}</label>
-      <input ref={input} id={id} autoFocus required type="text" role="combobox" aria-label={ariaLabel} aria-autocomplete="list" aria-expanded={open && !disabled} aria-controls={open && !disabled ? listId : undefined} aria-activedescendant={open && active >= 0 && items[active] ? listId + "-" + active : undefined} aria-busy={loading} aria-describedby={id + "-hint"} autoComplete="off" maxLength={PLACE_ADDRESS_LIMIT} value={value} disabled={disabled} placeholder={placeholder} className={`${fieldClass} disabled:opacity-60`}
+      <Label htmlFor={id} className="mb-1 text-xs font-normal text-ink-muted">{ariaLabel}</Label>
+      <Input ref={input} id={id} autoFocus required type="text" role="combobox" aria-label={ariaLabel} aria-autocomplete="list" aria-expanded={open && !disabled} aria-controls={open && !disabled ? listId : undefined} aria-activedescendant={open && active >= 0 && items[active] ? listId + "-" + active : undefined} aria-busy={loading} aria-describedby={id + "-hint"} autoComplete="off" maxLength={PLACE_ADDRESS_LIMIT} value={value} disabled={disabled} placeholder={placeholder} className="disabled:opacity-60"
         onChange={event => edit(event.target.value)} onFocus={() => { if (!valid) setOpen(true); }} onClick={() => { if (!valid) setOpen(true); }} onBlur={blur}
         onKeyDown={event => {
           if (event.nativeEvent.isComposing) return;
@@ -68,13 +70,13 @@ export default function SavedPlaceAddressField({ value, onChange, onResolve, onR
         }} />
       <p id={id + "-hint"} className="mt-1 text-xs leading-4 text-ink-muted">{value.trim().length > PLACE_ADDRESS_LIMIT ? tr("Address must be 200 characters or fewer.") : valid ? tr("Location selected") : tr("Choose an address suggestion.")}</p>
       {open && !disabled && position && createPortal(
-        <div ref={popup} onBlur={blur} style={{ position: "fixed", ...position, zIndex: 400 }} className="control-popover overflow-y-auto">
+        <div ref={popup} onBlur={blur} style={position} className="control-popover saved-place-suggestions fixed overflow-y-auto">
           <div id={listId} role="listbox" aria-label={tr("Address suggestions")} aria-busy={loading}>
             {items.map((item, index) => <button type="button" key={item.id} id={listId + "-" + index} role="option" aria-selected={index === active} tabIndex={-1} onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActive(index)} onClick={() => choose(item)} className={`block min-h-12 w-full cursor-pointer px-4 py-3 text-left text-base leading-6 hover:bg-surface-muted ${index === active ? "bg-surface-muted" : ""}`}>{item.label}</button>)}
           </div>
           {loading && <p role="status" className="px-4 py-3 text-sm">{tr("Finding places…")}</p>}
           {!loading && !items.length && <p role="status" className="px-4 py-3 text-sm">{error || tr(value.trim().length < 3 ? "Type at least 3 characters." : "No matching places.")}</p>}
-          {error && <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => { chosen.current = ""; setRetry(count => count + 1); input.current?.focus(); }} className="mx-4 mb-3 min-h-11 rounded-lg px-3 text-sm text-primary underline underline-offset-2">{tr("Try again")}</button>}
+          {error && <ReviewButton variant="link" size="sm" onMouseDown={event => event.preventDefault()} onClick={() => { chosen.current = ""; setRetry(count => count + 1); input.current?.focus(); }} className="mx-4 mb-3 underline">{tr("Try again")}</ReviewButton>}
           {items.length > 0 && <p translate="no" className="border-t border-border px-4 py-2 font-normal whitespace-nowrap" style={{ color: resolvedTheme === "dark" ? "#fff" : "#5e5e5e", fontFamily: "Arial, sans-serif", fontSize: 12 }}>Google Maps</p>}
         </div>, document.body)}
     </div>

@@ -37,6 +37,8 @@ const colors = {
   'info-light': '#93B4FF',
   // The circle fill in the booking confirmation's Success.json animation.
   'booking-success': '#16A34A',
+  // Opaque success surfaces pair with on-primary in either appearance.
+  'success-fill': approvedPalette['status.success'],
   negative: '#B91C1C',
   'negative-dark': '#7A0F0F',
   'negative-light': '#E86A6A',

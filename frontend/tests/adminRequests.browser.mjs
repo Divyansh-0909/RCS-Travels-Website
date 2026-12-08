@@ -38,6 +38,10 @@ const bundle = await build({
             export const useAuth = () => { const account = window.account; return { getToken: async () => account }; };
             export const useClerk = () => ({ signOut: async () => {} });
         ` }));
+    } }, { name: 'fixture-vite-icons', setup(plugin) {
+        // The standalone request harness uses esbuild without Vite's SVG glob transform.
+        plugin.onResolve({ filter: /components\/icons\/Icon\.jsx$/ }, () => ({ path: 'icon', namespace: 'fixture-icon' }));
+        plugin.onLoad({ filter: /.*/, namespace: 'fixture-icon' }, () => ({ contents: 'export default function Icon() { return null; }' }));
     } }],
 });
 const server = createServer((req, res) => {
