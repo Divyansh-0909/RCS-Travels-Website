@@ -116,7 +116,8 @@ const vehicleOptions = VEHICLE_CLASS_NAMES.map(cls => ({ value: cls as VehicleCl
 // Same values ManageAccount writes, so the filter matches what's stored
 const genderOptions = ["Male", "Female", "Others", "Rather not say"].map(g => ({ value: g, label: g }))
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ previewBooking }: { previewBooking?: Booking }) => {
+    const preview = import.meta.env.DEV ? previewBooking : undefined
     useCopyLanguage();
     const [selected, setSelected] = useState(0)
     const [loading, setLoading] = useState(false)
@@ -141,10 +142,10 @@ const AdminDashboard = () => {
     const [page, setPage] = useState(1) // (page - 1) * limit. If you send page=0, that's skip: -20,
     const [pageInput, setPageInput] = useState("1")
     const [limit] = useState(10)
-    const [totalBookings, setTotalBookings] = useState<number | null>(null)
+    const [totalBookings, setTotalBookings] = useState<number | null>(preview ? 1 : null)
     const [totalDrivers, setTotalDrivers] = useState<number | null>(null)
     const [totalUsers, setTotalUsers] = useState<number | null>(null)
-    const [bookings, setBookings] = useState<Booking[]>([])
+    const [bookings, setBookings] = useState<Booking[]>(() => preview ? [preview] : [])
     const [drivers, setDrivers] = useState<Driver[]>([])
     const [users, setUsers] = useState<User[]>([])
     const [copied, setCopied] = useState(false)
@@ -161,8 +162,8 @@ const AdminDashboard = () => {
     const api = useApi()
 
     // Retain the selected record until the sheet finishes closing.
-    const [detail, setDetail] = useState<DetailTarget | null>(null)
-    const [detailOpen, setDetailOpen] = useState(false)
+    const [detail, setDetail] = useState<DetailTarget | null>(() => preview ? { kind: "booking", id: preview.id } : null)
+    const [detailOpen, setDetailOpen] = useState(Boolean(preview))
     const detailTrigger = useRef<HTMLButtonElement | null>(null)
 
     function openDetail(target: DetailTarget, event: MouseEvent<HTMLButtonElement>) {
@@ -222,6 +223,7 @@ const AdminDashboard = () => {
 
     async function searchBooking(e?: { preventDefault: () => void } | null, overrides: Record<string, unknown> = {}) {
         e?.preventDefault();
+        if (preview) return
         const id = ++reqRef.current
         setError(null)
         setLoading(true)
@@ -513,6 +515,7 @@ const AdminDashboard = () => {
             selected={selected}
             onSelect={(i : number) => { setSelected(i); setPage(1); setDetailOpen(false) }}
             title={dc("Admin Dashboard")}
+            startOnContent={Boolean(preview)}
             // The review link comes last, so it keeps the toolbar's right edge in every
             // section, including Edit Fares, which has no sort, filter or search.
             headerActions={<div className="account-pane__toolbar">{headerActions}<ReviewButton variant="outline" className="account-pane__tool account-pane__review-link" asChild><Link to="/dashboard/responsibility" viewTransition>{dc("Responsibility review")}</Link></ReviewButton></div>}
@@ -528,7 +531,7 @@ const AdminDashboard = () => {
                 }}
             >
             {activeBooking && (
-                <DetailSheet title={dc("Ride details")} restoreFocus={restoreDetailFocus} copied={copied}>
+                <DetailSheet admin title={dc("Ride details")} restoreFocus={restoreDetailFocus} copied={copied}>
                     <RideDetailOverview ride={activeBooking} onCopy={copyId} source={activeBooking.source} isOutstation={activeBooking.isOutstation} />
                     <DetailSection title={dc("People")}>
                         <DetailCard>
@@ -560,7 +563,7 @@ const AdminDashboard = () => {
             )}
 
             {activeDriver && (
-                <DetailSheet title={dc("Driver details")} restoreFocus={restoreDetailFocus} copied={copied}>
+                <DetailSheet admin title={dc("Driver details")} restoreFocus={restoreDetailFocus} copied={copied}>
                     <DetailSection title={dc("Captain")} meta={
                         <div className="flex flex-wrap justify-end gap-2">
                             <span className="record-card__status" data-status={activeDriver.verificationStatus}>{activeDriver.verificationStatus.replace(/_/g, " ")}</span>
@@ -605,7 +608,7 @@ const AdminDashboard = () => {
             )}
 
             {activeUser && (
-                <DetailSheet title={dc("User details")} restoreFocus={restoreDetailFocus} copied={copied}>
+                <DetailSheet admin title={dc("User details")} restoreFocus={restoreDetailFocus} copied={copied}>
                     <DetailSection title={dc("Account info")} meta={activeUser.deletedAt ? <span className="record-card__status" data-status="deleted">{dc("Deleted")}</span> : null}>
                         <DetailCard>
                             <DetailHero title={activeUser.name ?? "—"}>

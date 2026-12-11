@@ -231,6 +231,13 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 .record-sheet-content .control-field[data-slot=textarea] { min-height: 4.25rem; padding-block: .5rem; }
 .record-sheet-content [data-slot=button] { max-width: 100%; overflow-wrap: anywhere; }
 
+.review-sheet [data-slot="dialog-body"] .record-trace-card
+  :is([data-slot="trace-collapsible-trigger"], [data-slot="accordion-trigger"]),
+.review-sheet [data-admin-record-sheet] .sheet-panel .record-sheet-inset-button,
+.review-sheet .record-sheet-content button.control-inset-button {
+  border-radius: max(6px, calc(var(--sheet-panel-radius) - 1rem));
+}
+
 /* Match the account toolbar, including outline actions rendered as links. */
 :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline] {
   border-color: var(--border);

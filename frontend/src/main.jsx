@@ -22,7 +22,7 @@ const HelpPage = lazy(() => import('./pages/HelpPage'))
 const Outstation = lazy(() => import('./pages/Outstation'))
 import RideCancelledToast from './components/ui/RideCancelledToast';
 import RefreshNotice from './components/ui/RefreshNotice';
-const DevPreview = lazy(() => import('./pages/DevPreview'))
+const DevPreview = import.meta.env.DEV ? lazy(() => import('./pages/DevPreview')) : null
 import PageMeta from './components/PageMeta';
 import NotFound from './pages/NotFound';
 const OpenDriverApp = lazy(() => import('./pages/OpenDriverApp'))

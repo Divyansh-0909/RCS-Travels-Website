@@ -494,7 +494,7 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
               data-timing-dialog-control
               aria-pressed={selected}
               onClick={() => onSelect(option.value)}
-              className={`min-h-16 w-full gap-3 rounded-2xl bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--ink)]/10 ${isMobile ? "control-focus-inset" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary focus-visible:ring-0" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
+              className={`control-inset-button min-h-16 w-full gap-3 bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--ink)]/10 ${isMobile ? "control-focus-inset" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary focus-visible:ring-0" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--background-primary)] text-[var(--text)]">
                 <Icon path={option.icon} size={0.95} aria-hidden="true" />
@@ -528,13 +528,13 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
           show={!anim.closing}
           duration={420}
           contentKey={timing}
-          className="z-50 flex flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-6 text-left"
+          className="timing-choice-sheet z-50 flex flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-6 text-left"
         >
           <IconButton type="button" data-timing-dialog-control onClick={onClose} aria-label={dc("Close timing options")} compact className="absolute z-20 -top-14 right-4"><Icon path={mdiClose} size={0.8} aria-hidden="true" /></IconButton>
           {dialogContent}
         </BackgroundPanel>
       ) : (
-        <div className={`control-dialog-surface absolute left-1/2 top-1/2 z-50 max-h-[calc(100dvh-48px)] w-[min(22.5rem,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain px-5 py-6 ${anim.closing ? "animate-datetime-out pointer-events-none" : "animate-datetime"} motion-reduce:animate-none`}>
+        <div className={`control-dialog-surface timing-choice-dialog absolute left-1/2 top-1/2 z-50 max-h-[calc(100dvh-48px)] w-[min(22.5rem,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain px-5 py-6 ${anim.closing ? "animate-datetime-out pointer-events-none" : "animate-datetime"} motion-reduce:animate-none`}>
           {dialogContent}
         </div>
       )}
@@ -1404,7 +1404,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                         bg: expandCalendar ? "var(--background-primary)" : "var(--background-muted)",
                         error: error === "No Scheduled Time",
                       }}
-                      className="relative my-0!"
+                      className="relative rounded-full my-0!"
                     >
                       <div
 

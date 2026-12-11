@@ -94,7 +94,8 @@ const SearchingProgressBar = ({ startedAt }) => {
     );
 };
 
-const TrackingPage = () => {
+const TrackingPage = ({ preview } = {}) => {
+    const mock = import.meta.env.DEV ? preview : null;
     useCopyLanguage();
     const tr = useWebsiteCopy();
     const phone = useData(state => state.phone)
@@ -215,9 +216,9 @@ const TrackingPage = () => {
     // Dev-only seed: the /dev/tracking previews set no bookingId, so nothing polls
     // and every one of them would render a driverless screen. Any preview gets the
     // card's fields; ?driver=1 additionally gives him a position, which is what
-    // puts a puck on the map. A real /booking/:id carries no query string, so it
-    // still starts null even in dev.
-    const devParams = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    // puts a puck on the map. Real bookings always use the status endpoint.
+    const devParams = import.meta.env.DEV && window.location.pathname === "/dev/tracking"
+        ? new URLSearchParams(window.location.search) : null;
     const [bookingReference, setBookingReference] = useState(activeBooking?.reference ?? null);
     const [paymentPhase, setPaymentPhase] = useState(() => {
         const preview = devParams?.get("payment");
@@ -230,13 +231,13 @@ const TrackingPage = () => {
     const [driverCancellationOpen, setDriverCancellationOpen] = useState(
         Boolean(devDriverCancellation && ["pending", "confirmed"].includes(devParams?.get("status"))),
     );
-    const devDriverDelayed = devParams?.get("delayed") === "1";
+    const devDriverDelayed = Boolean(mock?.delayed);
     const [driverDelayed, setDriverDelayed] = useState(devDriverDelayed);
     const [driverDelayEligibleAt, setDriverDelayEligibleAt] = useState(
         devDriverDelayed ? new Date().toISOString() : null,
     );
-    const [driverDelayOpen, setDriverDelayOpen] = useState(devDriverDelayed);
-    const [reassignmentConfirmOpen, setReassignmentConfirmOpen] = useState(false);
+    const [driverDelayOpen, setDriverDelayOpen] = useState(devDriverDelayed && !mock?.reassignment);
+    const [reassignmentConfirmOpen, setReassignmentConfirmOpen] = useState(Boolean(mock?.reassignment));
     const [reassignmentBusy, setReassignmentBusy] = useState(false);
     const [reassignmentSearching, setReassignmentSearching] = useState(false);
     const [reassignmentStartedAt, setReassignmentStartedAt] = useState(null);
@@ -675,7 +676,7 @@ const TrackingPage = () => {
     // same way callSupport does. Guarded because the button stays on screen (and
     // disabled) on a ride with nobody to call, so its layout doesn't move.
     const callDriver = () => {
-        if (driver?.phone) window.location.href = `tel:${driver.phone}`;
+        if (!mock?.delayed && driver?.phone) window.location.href = `tel:${driver.phone}`;
     };
 
     // "Follow my ride". Asks the server for the link — the same one every time
@@ -690,7 +691,8 @@ const TrackingPage = () => {
     // fetch first and the share immediately after, never in a .then chain.
     const [shareBusy, setShareBusy] = useState(false);
     const [shareNote, setShareNote] = useState("");
-    const [shareSheetOpen, setShareSheetOpen] = useState(() => devParams?.get("share") === "1");
+    const canShareTrip = Boolean(bookingId || mock?.shareUrl);
+    const [shareSheetOpen, setShareSheetOpen] = useState(Boolean(mock?.shareUrl));
     // Same mount-through-exit treatment as the booking flow's Ride options
     // sheet, so the scrim and panel leave as one surface instead of vanishing.
     const { mounted: shareSheetMounted, closing: shareSheetClosing } = useExitAnim(shareSheetOpen, 420);
@@ -726,11 +728,11 @@ const TrackingPage = () => {
     };
 
     const shareTrip = async () => {
-        if (shareBusy || !bookingId) return;
+        if (shareBusy || !canShareTrip) return;
         setShareBusy(true);
         setShareNote("");
         try {
-            const data = await api.shareBooking(bookingId);
+            const data = mock?.shareUrl ? { url: mock.shareUrl } : await api.shareBooking(bookingId);
             if (data?.error) {
                 setShareNote(data.error);
                 return;
@@ -748,7 +750,7 @@ const TrackingPage = () => {
                 }
             }
             await navigator.clipboard.writeText(data.url);
-        setShareNote(dc("Link copied"));
+            setShareNote(dc("Link copied"));
             setShareSheetOpen(false);
         } catch {
             setShareNote("Couldn't create a link");
@@ -1107,7 +1109,7 @@ const TrackingPage = () => {
                                 </p>
                             </div>
                             <div className={`mt-2 ${COL}`}>
-                                <Button onClick={dismissDriverCancellation} prop={{ size: "action", width: "100%" }}>
+                                <Button onClick={dismissDriverCancellation} className="booking-dialog-action" prop={{ size: "action", width: "100%" }}>
                                     <span className="text-base">
                                         {bookingScheduledAt != null ? dc("View booking") : dc("Continue search")}
                                     </span>
@@ -1133,7 +1135,7 @@ const TrackingPage = () => {
                         dialog
                         show={driverDelayOpen}
                         duration={420}
-                        className="z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
+                        className="booking-dialog-inset z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
                     >
                         <div role="dialog" aria-modal="true" aria-labelledby="driver-delayed-title" className="mx-auto flex w-full max-w-md flex-col gap-5">
                             <div className="flex flex-col gap-1.5">
@@ -1141,13 +1143,13 @@ const TrackingPage = () => {
                                 <p className="text-base leading-snug text-[var(--text-muted)]">{tr("Call your driver to check the situation, or ask us to find another one.")}</p>
                             </div>
                             <div className="flex flex-col gap-2">
-                                <Button onClick={callDriver} prop={{ size: "action", width: "100%", disabled: !driver?.phone, innerClassName: "flex gap-2 items-center justify-center text-base" }}>
+                                <Button onClick={callDriver} className="control-inset-button" prop={{ size: "action", width: "100%", disabled: !driver?.phone, innerClassName: "flex gap-2 items-center justify-center text-base" }}>
                                     <Icon path={mdiPhone} size={0.8} aria-hidden="true" />{dc("Call driver")}
                                 </Button>
-                                <Button onClick={openReassignmentConfirmation} className="my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)", border: false }}>
+                                <Button onClick={openReassignmentConfirmation} className="control-inset-button my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "var(--background-muted)", border: false }}>
                                     <span className="text-base">{tr("Find another driver")}</span>
                                 </Button>
-                                <Button onClick={dismissDriverDelay} className="my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "transparent", border: false }}>
+                                <Button onClick={dismissDriverDelay} className="control-inset-button my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "transparent", border: false }}>
                                     <span className="text-base">{tr("Keep waiting")}</span>
                                 </Button>
                             </div>
@@ -1170,7 +1172,7 @@ const TrackingPage = () => {
                     dialog
                     show={reassignmentConfirmOpen}
                     duration={420}
-                    className="z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
+                    className="booking-dialog-inset z-1 flex flex-col gap-5 px-[7vw] pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left sm:!bottom-8 sm:!left-1/2 sm:!-ml-[260px] sm:!h-auto sm:!w-[520px] sm:!rounded-3xl sm:px-8 sm:pb-8"
                 >
                     <div role="dialog" aria-modal="true" aria-labelledby="reassignment-title" className="mx-auto flex w-full max-w-md flex-col gap-5">
                         <div className="flex flex-col gap-1.5">
@@ -1178,10 +1180,10 @@ const TrackingPage = () => {
                             <p className="text-base leading-snug text-[var(--text-muted)]">{tr("We'll release this driver and start searching again. This can take a few minutes.")}</p>
                         </div>
                         <div className="flex flex-col gap-2">
-                            <Button onClick={requestAnotherDriver} prop={{ size: "action", width: "100%", disabled: reassignmentBusy }}>
+                            <Button onClick={requestAnotherDriver} className="control-inset-button" prop={{ size: "action", width: "100%", disabled: reassignmentBusy }}>
                                 <span className="text-base">{reassignmentBusy ? tr("Finding another driver…") : tr("Find another driver")}</span>
                             </Button>
-                            <Button onClick={() => setReassignmentConfirmOpen(false)} className="my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "transparent", border: false, disabled: reassignmentBusy }}>
+                            <Button onClick={() => setReassignmentConfirmOpen(false)} className="control-inset-button my-0!" prop={{ size: "action", variant: "input", width: "100%", bg: "transparent", border: false, disabled: reassignmentBusy }}>
                                 <span className="text-base">{tr("Go back")}</span>
                             </Button>
                         </div>
@@ -1457,7 +1459,7 @@ const TrackingPage = () => {
                             {backArrow}
                             <Button
                                 onClick={() => setShareSheetOpen(true)}
-                                prop={{ size: "pill", variant: "input", bg: "var(--ride-background)", rounded: "999px", disabled: shareBusy || !bookingId }}
+                                prop={{ size: "pill", variant: "input", bg: "var(--ride-background)", rounded: "999px", disabled: shareBusy || !canShareTrip }}
                                 className='absolute z-20 -top-12 right-4 px-3 sm:hidden block shadow-[0_4px_20px_2px_rgba(0,0,0,0.5)]'
                             >
                                 <div className="flex gap-1.5 items-center justify-center">
@@ -1494,7 +1496,7 @@ const TrackingPage = () => {
                                     )}
                                     <Button
                                         onClick={() => setShareSheetOpen(true)}
-                                        prop={{ size: "pill", variant: "input", bg: "var(--ride-background)", rounded: "999px", disabled: shareBusy || !bookingId }}
+                                        prop={{ size: "pill", variant: "input", bg: "var(--ride-background)", rounded: "999px", disabled: shareBusy || !canShareTrip }}
                                         className="mt-2 px-3 hidden sm:block"
                                     >
                                         <div className="flex gap-1.5 items-center justify-center">
@@ -1598,7 +1600,7 @@ const TrackingPage = () => {
                         show={shareSheetOpen}
                         duration={420}
                         contentKey={`${!!driver}-${shareBusy}`}
-                        className="z-50 sm:!h-auto sm:!rounded-t-4xl flex flex-col gap-4 px-[7vw] sm:px-8 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 text-left"
+                        className="booking-dialog-inset z-50 sm:!h-auto sm:!rounded-t-4xl flex flex-col gap-4 px-[7vw] sm:px-8 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 text-left"
                     >
                         <IconButton type="button" onClick={() => setShareSheetOpen(false)} aria-label={dc("Close share options")} compact className="absolute z-20 -top-12 right-4 my-1 flex sm:hidden"><Icon path={mdiClose} size={0.8} aria-hidden="true" /></IconButton>
                         <div data-sheet-scroll className="min-h-0 flex-1 flex flex-col gap-4">
@@ -1613,7 +1615,7 @@ const TrackingPage = () => {
                                     type="button"
                                     onClick={shareDriverDetails}
                                     disabled={shareBusy || !driver}
-                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="group flex w-full items-center gap-4 control-inset-button py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
                                 >
                                     <Icon path={mdiAccountOutline} size={1} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                                     <span className="flex flex-col">
@@ -1624,8 +1626,8 @@ const TrackingPage = () => {
                                 <button
                                     type="button"
                                     onClick={shareTrip}
-                                    disabled={shareBusy || !bookingId}
-                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
+                                    disabled={shareBusy || !canShareTrip}
+                                    className="group flex w-full items-center gap-4 control-inset-button py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
                                 >
                                     <Icon path={mdiMapMarkerRadius} size={1} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                                     <span className="flex flex-col">

@@ -10,6 +10,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 999px;
+  corner-shape: round;
   color: var(--ink-muted);
   transition: background-color var(--duration-feedback) var(--ease-feedback), color var(--duration-feedback) var(--ease-feedback);
 }

@@ -310,6 +310,7 @@ export function DateTimeSelector({ onClick, onChange, onConfirm, initial, page =
             disabled={!combined || isTooSoon}
             className={cn(
               "control-button-frame w-full justify-center font-medium transition-colors",
+              !page && "control-inset-button",
               combined && !isTooSoon
                 ? `${buttonColors.default} cursor-pointer`
                 : "bg-[var(--input-disabled-background,var(--input-background))] text-[var(--input-placeholder)]"

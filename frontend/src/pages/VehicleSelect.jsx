@@ -130,7 +130,8 @@ const Illustration = ({ children }) => (
     </div>
 );
 
-const VehicleSelect = () => {
+const VehicleSelect = ({ previewCoupons } = {}) => {
+    const couponPreview = import.meta.env.DEV ? previewCoupons : null;
     useCopyLanguage();
     const tr = useWebsiteCopy();
     const phone = useData(state => state.phone)
@@ -174,6 +175,7 @@ const VehicleSelect = () => {
     const setActiveBooking = useData(state => state.setActiveBooking);
     const location = useLocation();
     const initialEstimateRef = useRef((() => {
+        if (couponPreview) return couponPreview.estimate(null);
         const prefetch = location.state?.fareEstimate;
         const matchesRoute = prefetch?.pickupLocation === pickupLocation
             && prefetch?.dropLocation === dropLocation
@@ -217,7 +219,7 @@ const VehicleSelect = () => {
     const [estimateError, setEstimateError] = useState(null);
     const [scheduledCheckout, setScheduledCheckout] = useState(null);
     const [scheduledFinancials, setScheduledFinancials] = useState(null);
-    const [offers, setOffers] = useState(null);
+    const [offers, setOffers] = useState(() => couponPreview?.offers ?? null);
     const [selectedCouponId, setSelectedCouponId] = useState(null);
 
     // Dev-only: /dev/vehicle?step=|?panel=|?safe= force internal states for previews.
@@ -287,6 +289,7 @@ const VehicleSelect = () => {
     const [nearbyEta, setNearbyEta] = useState(null);
 
     useEffect(() => {
+        if (couponPreview) return;
         api.getOffers().then((data) => setOffers(data)).catch(() => setOffers(null));
     }, []);
 
@@ -361,7 +364,9 @@ const VehicleSelect = () => {
         // estimateFare can throw, and either leaving `pricing` stuck true would
         // strand the cards on skeletons forever.
         try {
-            const data = await api.estimateFare(pickupLocation, dropLocation, vehicleClass ?? "hatchback", pickupCoords, dropCoords, safeRoute, needsCarrier, couponId);
+            const data = couponPreview
+                ? couponPreview.estimate(couponId)
+                : await api.estimateFare(pickupLocation, dropLocation, vehicleClass ?? "hatchback", pickupCoords, dropCoords, safeRoute, needsCarrier, couponId);
             if (!current()) return null;
             if (data?.error) {
                 // These prices are what the booking is created with, so a failed
@@ -569,7 +574,7 @@ const VehicleSelect = () => {
         let timer = null;
         let needsInitialFrame = true;
 
-        if (scheduledTime || step !== "vehicleType" || !vehicleClass) {
+        if (couponPreview || scheduledTime || step !== "vehicleType" || !vehicleClass) {
             setNearbyVehicles([]);
             setNearbyFramePoints([]);
             setNearbyEta(null);
@@ -809,6 +814,7 @@ const VehicleSelect = () => {
     const routeUnpriced = hasRoute && !pricing && !estimateError && anyFare == null;
 
     async function confirmBooking(freshMetrics) {
+        if (couponPreview) return;
         if (!isDevPreview && needsScheduledTime) {
             navigate('/book', { replace: true, state: { stage: 'timing' } });
             return;
@@ -1209,7 +1215,8 @@ const VehicleSelect = () => {
                         <button
                             key={coupon.id}
                             type="button"
-                            className="block w-full text-left py-1"
+                            className="control-inset-button block w-full text-left py-1"
+                            aria-pressed={selectedCouponId === coupon.id}
                             onClick={() => {
                                 const nextCouponId = selectedCouponId === coupon.id ? null : coupon.id;
                                 setSelectedCouponId(nextCouponId);
@@ -1231,7 +1238,7 @@ const VehicleSelect = () => {
                     loading,
                     width: "100%",
                     // no price yet = nothing legitimate to charge
-                    disabled: !vehicleClass || fareFor(vehicleClass) == null,
+                    disabled: Boolean(couponPreview) || !vehicleClass || fareFor(vehicleClass) == null,
                 }}
                 className="my-0!"
             >

@@ -105,7 +105,7 @@ const RideCancelledToast = ({ outcome: outcomeOverride, dismissAfterMs = DISMISS
                     </div>
 
                     <div className="mt-3 w-[min(86vw,100%)] sm:w-[377px]">
-                        <Button onClick={dismiss} prop={{ size: "action", width: "100%" }}>
+                        <Button onClick={dismiss} className="booking-dialog-action" prop={{ size: "action", width: "100%" }}>
                             <span className="text-base">{dc("Okay")}</span>
                         </Button>
                     </div>

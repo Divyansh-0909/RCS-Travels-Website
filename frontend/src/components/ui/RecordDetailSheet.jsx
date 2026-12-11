@@ -7,11 +7,11 @@ import { DialogContent } from "../responsibility/story/ui/motion-dialog";
 
 export { DetailCard, DetailSection, DetailHero, DetailFieldList, DetailField, FactPill } from "./RecordDetailParts";
 
-export default function RecordDetailSheet({ title, description = undefined, restoreFocus, copied, children }) {
+export default function RecordDetailSheet({ title, description = undefined, restoreFocus, copied, admin = false, children }) {
     useTranslation();
     return (
         <DialogContent variant="sheet" title={title} description={description} restoreFocus={restoreFocus}>
-            <div className="record-sheet-content flex min-w-0 flex-col gap-3">{children}</div>
+            <div data-admin-record-sheet={admin ? "" : undefined} className="record-sheet-content flex min-w-0 flex-col gap-3">{children}</div>
             {copied && (
                 <NoticePill role="status" className="record-copy-notice pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 font-semibold">
                     <Icon path={mdiContentCopy} size={0.7} aria-hidden="true" />

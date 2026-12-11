@@ -42,7 +42,7 @@ const OptionRow = ({ label, note, on, onToggle, disabled = false }) => (
         aria-checked={on}
         disabled={disabled}
         onClick={onToggle}
-        className={`group w-full justify-between gap-4 text-left rounded-lg transition-opacity duration-150 focus-visible:outline-[var(--ink)]/70 ${disabled ? "opacity-45 cursor-not-allowed" : "cursor-pointer active:opacity-80"}`}
+        className={`group w-full justify-between gap-4 text-left control-inset-button transition-opacity duration-150 focus-visible:outline-[var(--ink)]/70 ${disabled ? "opacity-45 cursor-not-allowed" : "cursor-pointer active:opacity-80"}`}
     >
         <span className="min-w-0 flex-1 flex flex-col gap-0.5">
             <span className="text-base font-medium leading-6 text-[var(--text)]">{label}</span>
@@ -242,7 +242,7 @@ export const RideOptionsSheet = ({ options, open, onClose }) => {
                 // -mt-4 is what eats that padding there, and it can't here.
                 // The inner content owns scrolling so the close button can sit
                 // above the sheet without being clipped by its overflow.
-                className="z-6 flex max-h-[calc(100dvh-64px)] flex-col gap-4 px-[7vw] pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left"
+                className="booking-dialog-inset z-6 flex max-h-[calc(100dvh-64px)] flex-col gap-4 px-[7vw] pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-left"
             >
                 <IconButton type="button" onClick={onClose} aria-label={tr("Close ride options")} compact className="absolute z-20 -top-14 right-4"><Icon path={mdiClose} size={0.8} aria-hidden="true" /></IconButton>
                 <div data-sheet-scroll className="min-h-0 flex-1 flex flex-col gap-4 overflow-y-auto overscroll-contain">

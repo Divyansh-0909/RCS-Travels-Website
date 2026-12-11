@@ -47,6 +47,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useData } from "../hooks/useData";
+import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
 import OnBoarding from "./OnBoarding";
 import VehicleSelect from "./VehicleSelect";
 import TrackingPage from "./TrackingPage";
@@ -92,6 +93,37 @@ const MOCK = {
     scheduledAt: null,
 };
 
+const previewOffers = { coupons: [{ id: "dev-credit-50", amount: 50 }, { id: "dev-credit-100", amount: 100 }] };
+const couponPreview = {
+    offers: previewOffers,
+    estimate(couponId) {
+        const discount = previewOffers.coupons.find(coupon => coupon.id === couponId)?.amount ?? 0;
+        return {
+            fares: Object.fromEntries(VEHICLE_CLASS_NAMES.map((vehicle, index) => {
+                const solo = MOCK.fare + index * 50 - discount;
+                return [vehicle, { solo, sharing: solo - 25 }];
+            })),
+            distanceKm: MOCK.distanceKm,
+            durationMin: MOCK.durationMin,
+        };
+    },
+};
+
+const adminBookingPreview = {
+    ...MOCK,
+    status: "completed",
+    vehicleClass: "sedan",
+    source: "website",
+    sharing: true,
+    isOutstation: false,
+    scheduledAt: "2026-12-10T12:00:00Z",
+    createdAt: "2026-12-10T09:00:00Z",
+    user: { name: "Sample rider" },
+    customerPhone: "+910000000001",
+    driver: { name: "Sample captain", phone: "+910000000002" },
+    coRiders: [{ name: "Sample co-rider", phone: "+910000000003" }],
+};
+
 // The whole flow, in the order a rider walks through it.
 const PREVIEWS = [
     ["/dev/loading", "LoadingScreen: loads, runs to 100%, collapses upwards"],
@@ -99,6 +131,7 @@ const PREVIEWS = [
     ["/dev/booking-story", "Booking story: original SVG views and scroll preview"],
     ["/dev/home", "OnBoarding: fresh booking form"],
     ["/dev/vehicle", "VehicleSelect: choose a ride"],
+    ["/dev/vehicle?coupons=1", "VehicleSelect: eligible coupons with sample fares"],
     ["/dev/vehicle?fare=formula", "VehicleSelect: choose a ride, per-km (tolls pill)"],
     ["/dev/vehicle?safe=1", "VehicleSelect: safer route offered, off"],
     ["/dev/vehicle?options=1", "VehicleSelect: ride options open (popover / sheet)"],
@@ -114,6 +147,9 @@ const PREVIEWS = [
     ["/dev/cancellation?charge=150", "Ride cancellation: settlement bottom sheet"],
     ["/dev/vehicle?panel=confirmed&scheduled=1", "VehicleSelect: scheduled booking confirmed"],
     ["/dev/tracking?status=assigned", "TrackingPage: driver assigned"],
+    ["/dev/tracking?status=en_route&share=1", "TrackingPage: open share sheet with a sample live link"],
+    ["/dev/tracking?status=en_route&delayed=1", "TrackingPage: driver delayed"],
+    ["/dev/tracking?status=en_route&delayed=1&reassignment=1", "TrackingPage: reassignment confirmation"],
     ["/dev/tracking?status=pending&driverCancelled=1", "TrackingPage: Ride Now driver cancelled"],
     ["/dev/tracking?status=en_route&driver=1", "TrackingPage: live map with driver puck"],
     ["/dev/tracking?status=en_route", "TrackingPage: driver arriving (OTP visible)"],
@@ -148,6 +184,7 @@ const PREVIEWS = [
     ["/dev/help", "HelpPage: FAQ, contact, cancellation (also public at /help)"],
     ["/dev/services", "Landing page: Services scroll scene"],
     ["/dev/admin", "AdminDashboard: bookings, drivers, users (empty / failure via API)"],
+    ["/dev/admin?record=booking", "AdminDashboard: populated booking record sheet"],
     ["/dev/crash", "ErrorBoundary: deliberate render throw"],
 ];
 
@@ -403,7 +440,8 @@ const DevPreview = () => {
             </div>
         );
     }
-    if (view === "admin") return <AdminDashboard key={search} />;
+    const params = new URLSearchParams(search);
+    if (view === "admin") return <AdminDashboard key={search} previewBooking={params.get("record") === "booking" ? adminBookingPreview : undefined} />;
     if (view === "cancellation") {
         const charge = Number(new URLSearchParams(search).get("charge")) || 0;
         return (
@@ -414,8 +452,17 @@ const DevPreview = () => {
         );
     }
     if (view === "home" || view === "trip") return <OnBoarding key={view + search} />;
-    if (view === "vehicle") return <VehicleSelect key={search} />;
-    if (view === "tracking") return <TrackingPage key={search} />;
+    if (view === "vehicle") return <VehicleSelect key={search} previewCoupons={params.get("coupons") === "1" ? couponPreview : undefined} />;
+    if (view === "tracking") {
+        const delayed = params.get("delayed") === "1";
+        return <TrackingPage key={search} preview={{
+            delayed,
+            reassignment: delayed && params.get("reassignment") === "1",
+            shareUrl: params.get("share") === "1"
+                ? new URL("/dev/tracking?status=started&driver=1", window.location.origin).href
+                : undefined,
+        }} />;
+    }
 
     // The map has to come with it, exactly as TrackingPage and VehicleSelect mount
     // it — desktop map beside the column, land-coloured one under the mobile sheet.

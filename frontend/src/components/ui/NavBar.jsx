@@ -71,7 +71,7 @@ const RideMenu = ({ currentRide, scheduledRide, onOpenRide, onOpenRideHistory, t
                         <button
                             type="button"
                             onClick={() => onOpenRide(booking.id)}
-                            className="flex w-full items-center gap-3 rounded-xl bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]"
+                            className="flex w-full items-center gap-3 control-inset-button bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]"
                         >
                             <span className="min-w-0 flex-1">
                                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -103,7 +103,7 @@ const RideMenu = ({ currentRide, scheduledRide, onOpenRide, onOpenRideHistory, t
                 <button
                     type="button"
                     onClick={onOpenRideHistory}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-base font-semibold text-ink outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset"
+                    className="flex w-full items-center justify-between control-inset-button px-3 py-2.5 text-left text-base font-semibold text-ink outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset"
                 >
                     <span>{t("nav.rideHistory")}</span>
                     <Icon path={mdiChevronRight} size={0.8} aria-hidden="true" />
@@ -548,12 +548,12 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
     // Keep the destination rail independent of the shell's animated width/padding.
     const destinationWidth = "w-[calc(89vw-2px)] sm:w-[min(620px,calc(100vw-42px))]"
 
-    const desktopSecondaryButton = `${hero ? "hero-nav-secondary" : ""} cursor-pointer rounded-xl px-3 py-2 text-base font-medium outline-none transition-colors duration-200 ${invert
+    const desktopSecondaryButton = `${hero ? "hero-nav-secondary" : ""} cursor-pointer rounded-full px-3 py-2 text-base font-medium outline-none transition-colors duration-200 ${invert
         ? "bg-[var(--foreground)]/10 text-[var(--text)] hover:bg-[var(--foreground)]/15 active:bg-[var(--foreground)]/20"
         : "bg-[var(--background)]/10 text-[var(--text-foreground)] hover:bg-[var(--background)]/20 active:bg-[var(--background)]/15"
         }`
 
-    const desktopPrimaryButton = "cursor-pointer rounded-xl bg-primary px-3 py-2 text-base font-medium text-white outline-none transition-opacity duration-200 hover:opacity-90 active:opacity-80"
+    const desktopPrimaryButton = "cursor-pointer rounded-full bg-primary px-3 py-2 text-base font-medium text-white outline-none transition-opacity duration-200 hover:opacity-90 active:opacity-80"
 
     const drawer = (
         <div ref={drawerRef} id="mobile-navigation"
@@ -579,7 +579,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                     aria-expanded={mobileAccountOpen}
                                     aria-controls="mobile-account-menu"
                                     onClick={() => setMobileAccountOpen(open => !open)}
-                                    className={`flex w-full items-center gap-3 bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-[border-radius] duration-200 control-focus-inset [--focus-color:var(--text-foreground)] motion-reduce:transition-none ${mobileAccountOpen ? 'rounded-t-3xl rounded-b-sm' : 'rounded-3xl'}`}
+                                    className={`flex w-full items-center gap-3 bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-[border-radius] duration-200 control-focus-inset [--focus-color:var(--text-foreground)] motion-reduce:transition-none ${mobileAccountOpen ? 'rounded-t-3xl rounded-b-[6px]' : 'rounded-3xl'}`}
                                 >
                                     <Avatar themed initial={user?.name?.charAt(0)} box='h-12 w-12 shrink-0' text={"text-2xl"} />
                                     <span className='min-w-0 flex-1'>
@@ -608,7 +608,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                                     type="button"
                                                     tabIndex={mobileAccountOpen ? 0 : -1}
                                                     onClick={() => go(() => navigate(`${item[2]}`))}
-                                                    className={`flex w-full items-center gap-3 rounded-sm bg-[var(--foreground)] px-4 py-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 control-focus-inset [--focus-color:var(--text-foreground)] hover:opacity-80 active:opacity-70`}
+                                                    className={`flex w-full items-center gap-3 control-inset-button bg-[var(--foreground)] px-4 py-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 control-focus-inset [--focus-color:var(--text-foreground)] hover:opacity-80 active:opacity-70`}
                                                 >
                                                     <span className='shrink-0'>{cloneElement(item[0], { size: 1 })}</span>
                                                     <span className={mobileAccountLabel}>{item[1]}</span>
@@ -620,7 +620,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                                 type="button"
                                                 tabIndex={mobileAccountOpen ? 0 : -1}
                                                 onClick={handleSignOut}
-                                                className={`flex w-full items-center gap-3 rounded-t-sm rounded-b-2xl bg-[var(--foreground)] px-4 py-3 text-left text-status-danger outline-none transition-colors duration-200 control-focus-inset [--focus-color:var(--text-foreground)] hover:opacity-80 active:opacity-70`}
+                                                className={`flex w-full items-center gap-3 nav-account-menu-last rounded-b-2xl bg-[var(--foreground)] px-4 py-3 text-left text-status-danger outline-none transition-colors duration-200 control-focus-inset [--focus-color:var(--text-foreground)] hover:opacity-80 active:opacity-70`}
                                             >
                                                 <Icon path={mdiLogout} size={1} className='shrink-0' />
                                                 <span className={mobileAccountLabel}>{t("nav.signout")}</span>
@@ -819,7 +819,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                         type="button"
                                         aria-expanded="true"
                                         onClick={() => setExpand(false)}
-                                        className='flex w-full items-center gap-3 rounded-xl bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
+                                        className='flex w-full items-center gap-3 control-inset-button bg-[var(--foreground)] p-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
                                     >
                                         <Avatar themed initial={user?.name?.charAt(0)} box='h-12 w-12 shrink-0' text={"text-2xl"} />
                                         <span className='min-w-0 flex-1'>
@@ -835,7 +835,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                                     type="button"
                                                     role="menuitem"
                                                     onClick={() => go(() => navigate(`${item[2]}`))}
-                                                    className='flex w-full items-center gap-3 rounded-xl bg-[var(--foreground)] px-4 py-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
+                                                    className='flex w-full items-center gap-3 control-inset-button bg-[var(--foreground)] px-4 py-3 text-left text-[var(--text-foreground)] outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
                                                 >
                                                     <span className='shrink-0'>{cloneElement(item[0], { size: 1 })}</span>
                                                     <span className={mobileAccountLabel}>{item[1]}</span>
@@ -847,7 +847,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                                                 type="button"
                                                 role="menuitem"
                                                 onClick={handleSignOut}
-                                                className='flex w-full items-center gap-3 rounded-xl bg-[var(--foreground)] px-4 py-3 text-left text-status-danger outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
+                                                className='flex w-full items-center gap-3 control-inset-button bg-[var(--foreground)] px-4 py-3 text-left text-status-danger outline-none transition-colors duration-200 hover:bg-surface-muted/60 active:bg-surface-muted/60 control-focus-inset [--focus-color:var(--text-foreground)]'
                                             >
                                                 <Icon path={mdiLogout} size={1} className='shrink-0' />
                                                 <span className={mobileAccountLabel}>{t("nav.signout")}</span>
@@ -864,7 +864,7 @@ const NavBar = ({ invert = false, hideExpanded = false, hideDestinationInput = f
                             ref={ridesMenuRef}
                             role="dialog"
                             aria-label={t("nav.myRides")}
-                            className='control-popover fixed z-[1010] w-[360px] max-w-[calc(100vw-2rem)] p-3 text-ink legacy:border-border legacy:bg-surface animate-dropdown motion-reduce:animate-none'
+                            className='control-popover nav-rides-popover fixed z-[1010] w-[360px] max-w-[calc(100vw-2rem)] p-3 text-ink legacy:border-border legacy:bg-surface animate-dropdown motion-reduce:animate-none'
                             style={ridesMenuPosition}
                         >
                             <RideMenu

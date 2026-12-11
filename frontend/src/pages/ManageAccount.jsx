@@ -614,13 +614,13 @@ const ManageAccount = () => {
                                                 <h4 className="text-sm font-medium text-ink">{tr("Why are you cancelling?")}</h4>
                                                 <p className="mt-0.5 text-sm text-ink-muted">{tr("Listed valid reasons waive the cancellation fee. Choose Other / none of these if none applies.")}</p>
                                             </div>
-                                            <HoverLabel label={tr("Keep ride")} delay={400}><ReviewButton variant="outline" size="icon" onClick={keepRide} aria-label={tr("Keep ride")}><Icon path={mdiClose} size={0.9} aria-hidden="true" /></ReviewButton></HoverLabel>
+                                            <HoverLabel label={tr("Keep ride")} delay={400}><ReviewButton variant="outline" size="icon" className="rounded-full" onClick={keepRide} aria-label={tr("Keep ride")}><Icon path={mdiClose} size={0.9} aria-hidden="true" /></ReviewButton></HoverLabel>
                                         </div>
                                         <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={tr("Why are you cancelling?")}>
                                             {[...CUSTOMER_CANCELLATION_REASONS, { value: OTHER_CANCELLATION_REASON, label: "Other / none of these" }].map(reason => (
                                                 <ReviewButton key={reason.value} variant={cancelConfirmation.reasonChoice === reason.value ? "secondary" : "outline"}
                                                     size="sm" aria-pressed={cancelConfirmation.reasonChoice === reason.value}
-                                                    className="justify-start text-start aria-pressed:font-semibold"
+                                                    className="control-inset-button justify-start text-start aria-pressed:font-semibold"
                                                     onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: reason.value }))}>
                                                     {tr(reason.label)}
                                                 </ReviewButton>
@@ -645,7 +645,7 @@ const ManageAccount = () => {
                                                 const selectedReason = complaintReasons.includes(option.value)
                                                 return (
                                                     <ReviewButton key={option.value} variant={selectedReason ? "secondary" : "outline"} size="sm" aria-pressed={selectedReason}
-                                                        className="justify-start text-start aria-pressed:font-semibold" onClick={() => toggleComplaintReason(option.value)}>
+                                                        className="rounded-full justify-start text-start aria-pressed:font-semibold" onClick={() => toggleComplaintReason(option.value)}>
                                                         {option.label}
                                                     </ReviewButton>
                                                 )

@@ -134,7 +134,7 @@ const RideDetails = ({ prop }) => {
                                     key={reason.value}
                                     type="button"
                                     onClick={() => setCancellationReasonChoice(reason.value)}
-                                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${selected ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
+                                    className={`control-inset-button border px-3 py-2.5 text-left text-sm transition-colors ${selected ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
                                 >
                                     {tr(reason.label)}
                                 </button>
@@ -143,7 +143,7 @@ const RideDetails = ({ prop }) => {
                         <button
                             type="button"
                             onClick={() => setCancellationReasonChoice(OTHER_CANCELLATION_REASON)}
-                            className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${cancellationReasonChoice === OTHER_CANCELLATION_REASON ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
+                            className={`control-inset-button border px-3 py-2.5 text-left text-sm transition-colors ${cancellationReasonChoice === OTHER_CANCELLATION_REASON ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
                         >
                             {tr("Other / none of these")}
                         </button>
