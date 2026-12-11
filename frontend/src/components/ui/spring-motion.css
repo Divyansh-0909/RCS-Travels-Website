@@ -1,0 +1,170 @@
+/* Spring motion for the account pages and Responsibility review.
+   The springs are those of the Liquid Glass UI kit, sampled into CSS linear() curves:
+   - press: omega 16, zeta 0.6 (stiffness 256, damping 19.2). Lands ~9% past and settles in ~0.65 s.
+     The kit uses it for a dialog rising from 92% and for a control springing back after a press.
+   - slide: omega 14, zeta 0.75. A selection lens sliding to the newly chosen option.
+   - quick: stiffness 545, damping 35 (zeta 0.75). Its "quick" tempo for an accordion: ~3% past, in place by 250 ms.
+   Only transform, scale and opacity move, plus the height of a disclosure and of the one
+   indicator element. The look stays RCS: no glass, no new colors or surfaces.
+   Keyboard input and reduced motion keep the existing still behaviour (all rules below are
+   gated on pointer input and no-preference). `html:root` lifts specificity above story.css,
+   whose load order relative to this file differs between pages. */
+
+:root {
+    --spring-press: linear(0, 0.078, 0.256, 0.469, 0.672, 0.839, 0.962, 1.041, 1.082, 1.095, 1.089, 1.072, 1.052, 1.033, 1.017, 1.005, 0.997, 0.992, 0.991, 0.991, 0.993, 0.995, 0.997, 0.998, 1);
+    --spring-press-time: 647ms;
+    --spring-slide: linear(0, 0.07, 0.224, 0.405, 0.577, 0.723, 0.836, 0.918, 0.972, 1.004, 1.021, 1.028, 1.028, 1.024, 1.019, 1.014, 1.01, 1.006, 1.003, 1.001, 1);
+    --spring-slide-time: 592ms;
+    --spring-quick: linear(0, 0.103, 0.314, 0.536, 0.723, 0.859, 0.948, 0.998, 1.021, 1.028, 1.026, 1.021, 1.014, 1.009, 1.005, 1.002, 1);
+    --spring-quick-time: 355ms;
+    /* The kit's label swap and its quick content arrival. */
+    --ease-swap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Account sidebar: one indicator slides to the chosen section ---------- */
+
+.account-section-indicator {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--surface-muted);
+    border-radius: .625rem;
+    opacity: 0;
+}
+
+@supports (corner-shape: squircle) {
+    .account-section-indicator { border-radius: 1.125rem; corner-shape: squircle; }
+}
+
+.account-section-indicator[data-ready] { opacity: 1; }
+
+.account-section-list[data-indicator] .account-squircle-control {
+    position: relative;
+    z-index: 1;
+}
+
+/* The indicator carries the selected fill; hover only brightens the label, never fills the item. */
+.account-section-list[data-indicator] .account-squircle-control[data-active] { background-color: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html:root[data-input-mode="pointer"] .account-section-indicator[data-ready] {
+        transition:
+            transform var(--spring-slide-time) var(--spring-slide),
+            height var(--spring-slide-time) var(--spring-slide);
+    }
+
+    /* Press: in quickly, out on the press spring so the control settles back with a small give. */
+    html:root[data-input-mode="pointer"] :is(.account-sidebar, .account-pane__section-menu) .account-squircle-control {
+        transition:
+            scale var(--spring-press-time) var(--spring-press),
+            transform var(--spring-press-time) var(--spring-press),
+            background-color 150ms var(--ease-feedback);
+    }
+
+    html:root[data-input-mode="pointer"] :is(.account-sidebar, .account-pane__section-menu) .account-squircle-control:active,
+    html:root[data-input-mode="pointer"] .account-pane .account-pane__tool:not(:disabled):active {
+        transition-duration: var(--duration-feedback);
+        transition-timing-function: var(--ease-feedback);
+    }
+
+    html:root[data-input-mode="pointer"] .account-pane .account-pane__tool {
+        transition:
+            transform var(--spring-press-time) var(--spring-press),
+            background-color var(--duration-feedback) var(--ease-feedback);
+    }
+
+    /* ---------- Help FAQ: the card grows on the quick spring, its answer rises in after ---------- */
+
+    html:root[data-input-mode="pointer"] .help-faq-answer[data-state="open"] {
+        animation: help-faq-open var(--spring-quick-time) var(--spring-quick);
+    }
+
+    html:root[data-input-mode="pointer"] .help-faq-answer[data-state="closed"] {
+        animation: help-faq-close 250ms var(--ease-feedback);
+    }
+
+    html:root[data-input-mode="pointer"] .help-faq-answer[data-state="open"] > * {
+        animation: spring-content-rise 200ms var(--ease-feedback) 100ms both;
+    }
+}
+
+@keyframes spring-content-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsibility review ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Buttons spring back after a press. */
+    html:root[data-input-mode="pointer"] :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=button], button.record-action, .chapter-actions-inner > button, [data-motion-press]):not(.responsibility-input-action) {
+        transition:
+            color var(--duration-feedback) var(--ease-feedback),
+            background-color var(--duration-feedback) var(--ease-feedback),
+            border-color var(--duration-feedback) var(--ease-feedback),
+            box-shadow var(--duration-feedback) var(--ease-feedback),
+            opacity var(--duration-feedback) var(--ease-feedback),
+            transform var(--spring-press-time) var(--spring-press);
+    }
+
+    html:root[data-input-mode="pointer"] :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=button], button.record-action, .chapter-actions-inner > button, [data-motion-press]):not(.responsibility-input-action):not(:disabled):active {
+        transition-duration: var(--duration-feedback);
+        transition-timing-function: var(--ease-feedback);
+    }
+
+    /* Record dialog: rises from 92% on the press spring and fades in over 200 ms; leaves quickly. */
+    html:root[data-input-mode="pointer"] .responsibility-story-layer.review-dialog:not(.review-sheet) {
+        transition:
+            opacity 200ms ease-out,
+            transform var(--spring-press-time) var(--spring-press);
+    }
+
+    html:root[data-input-mode="pointer"] .responsibility-story-layer.review-dialog:not(.review-sheet)[data-starting-style] {
+        transform: scale(.92);
+    }
+
+    html:root[data-input-mode="pointer"] .responsibility-story-layer.review-dialog:not(.review-sheet)[data-ending-style] {
+        transform: scale(.97);
+        transition:
+            opacity 140ms var(--ease-feedback),
+            transform 140ms var(--ease-feedback);
+    }
+
+    /* Menus and popovers grow from their trigger on the press spring; closing stays a quick ease-out. */
+    html:root[data-input-mode="pointer"] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup):not([data-ending-style]) {
+        transition:
+            opacity 150ms ease-out,
+            transform var(--spring-press-time) var(--spring-press);
+    }
+
+    html:root[data-input-mode="pointer"] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup)[data-starting-style] {
+        transform: translateY(-6px) scale(.95);
+    }
+
+    html:root[data-input-mode="pointer"] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup)[data-side=top][data-starting-style] {
+        transform: translateY(6px) scale(.95);
+    }
+
+    html:root[data-input-mode="pointer"] :is(.responsibility-story .responsibility-select-content, .responsibility-story-layer.responsibility-select-content, .responsibility-story-layer .responsibility-select-content)[data-state=open] {
+        animation-name: spring-menu-in;
+        animation-duration: var(--spring-press-time);
+        animation-timing-function: var(--spring-press);
+    }
+
+    html:root[data-input-mode="pointer"] :is(.responsibility-story .responsibility-select-content, .responsibility-story-layer.responsibility-select-content, .responsibility-story-layer .responsibility-select-content)[data-side=top][data-state=open] {
+        animation-name: spring-menu-top-in;
+    }
+}
+
+/* One segment, so the spring curve runs across the whole move (opacity past 1 is clamped). */
+@keyframes spring-menu-in {
+    from { opacity: 0; transform: translateY(-6px) scale(.95); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes spring-menu-top-in {
+    from { opacity: 0; transform: translateY(6px) scale(.95); }
+    to   { opacity: 1; transform: none; }
+}

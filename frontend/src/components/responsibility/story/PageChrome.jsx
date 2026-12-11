@@ -5,6 +5,7 @@ import { Moon, RefreshCw, Sun, LoaderCircle, MenuIcon } from './ui/icons';
 import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from './ui/breadcrumb';
 import { Button } from '@/components/responsibility/ui/button';
 import { CaseSearch, CaseFilters } from './CaseBrowser';
+import HoverLabel from '@/components/ui/HoverLabel';
 
 // The theme switch is a development aid; production follows the app-wide theme setting.
 const SHOW_THEME_TOGGLE = import.meta.env.DEV;
@@ -23,14 +24,14 @@ function ReviewBreadcrumb({ caseId }) {
 function AppNavButton() {
   const [open,setOpen]=useState(false),button=useRef(null);
   if(!useAppNavAvailable())return null;
-  return <><Button ref={button} type="button" variant="outline" size="icon" className="review-nav-toggle review-icon-action compact-icon-action md:hidden" aria-label="Open menu" aria-expanded={open} aria-haspopup="dialog" title="Menu" onClick={()=>setOpen(true)}><MenuIcon aria-hidden="true"/></Button><AppNavMenu open={open} onOpenChange={setOpen} anchorRef={button}/></>;
+  return <><Button ref={button} type="button" variant="outline" size="icon" className="review-nav-toggle review-icon-action compact-icon-action md:hidden" aria-label="Open menu" aria-expanded={open} aria-haspopup="dialog" onClick={()=>setOpen(true)}><MenuIcon aria-hidden="true"/></Button><AppNavMenu open={open} onOpenChange={setOpen} anchorRef={button}/></>;
 }
 
 export function ReviewTopBar({ theme, setTheme, caseId }) {
   return <header className="review-topbar" data-testid="original-topbar">
     <div className="review-topbar-lead"><ReviewBreadcrumb caseId={caseId} /></div>
     <div className="review-topbar-actions">
-    {SHOW_THEME_TOGGLE && <Button type="button" variant="outline" size="icon-sm" className="review-theme-toggle compact-icon-action" aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button>}<AppNavButton /></div>
+    {SHOW_THEME_TOGGLE && <HoverLabel label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} side="bottom" delay={400}><Button type="button" variant="outline" size="icon-sm" className="review-theme-toggle compact-icon-action" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button></HoverLabel>}<AppNavButton /></div>
   </header>;
 }
 
@@ -38,9 +39,9 @@ export function CaseHeader({ input, setInput, cases, onSelect, clearCase, refres
   // The heading and its filter, refresh and search controls share one row, in that order.
   return <div className="case-header-row" data-testid="original-case-header">
     <h1 className="text-3xl font-bold tracking-tight">Responsibility review</h1>
-    <div className="case-toolbar control-search-expand" data-case-open={caseOpen}>
+    <div className="case-toolbar" data-case-open={caseOpen}>
       {!caseOpen && <CaseFilters value={filters} onApply={onFilter} />}
-      <Button type="button" variant="outline" aria-label={refreshing ? 'Refreshing cases' : 'Refresh cases'} disabled={refreshing} aria-busy={refreshing} onClick={refreshCase} title="Refresh cases" size="icon" className="case-refresh review-icon-action compact-icon-action">{refreshing ? <LoaderCircle className="icon-spin" /> : <RefreshCw />}</Button>
+      <HoverLabel label={refreshing ? 'Refreshing cases' : 'Refresh cases'} delay={400}><Button type="button" variant="outline" aria-label={refreshing ? 'Refreshing cases' : 'Refresh cases'} disabled={refreshing} aria-busy={refreshing} onClick={refreshCase} size="icon" className="case-refresh review-icon-action compact-icon-action">{refreshing ? <LoaderCircle className="icon-spin" /> : <RefreshCw />}</Button></HoverLabel>
       <CaseSearch cases={cases} input={input} setInput={setInput} onSelect={onSelect} clearCase={clearCase} loading={searchLoading} error={searchError} onOpenId={onOpenId} />
     </div>
   </div>;

@@ -2,17 +2,17 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import ListFilterPopover from "@/components/ui/ListFilterPopover";
 import EmptyState from "@/components/ui/EmptyState";
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { ChevronRight, Copy, ListFilter, Search, X, CalendarDays, Users, SourceIcon, CaseStatusIcon, LoaderCircle, Check, CircleAlert, SearchX, RefreshCw } from './ui/icons';
+import { Copy, ListFilter, CalendarDays, Users, SourceIcon, CaseStatusIcon, LoaderCircle, Check, CircleAlert, RefreshCw } from './ui/icons';
 import { Feedback } from './ui/feedback';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { Button, buttonVariants } from '@/components/responsibility/ui/button';
+import { Button } from '@/components/responsibility/ui/button';
 import { Badge } from '@/components/responsibility/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/responsibility/ui/avatar';
-import { Label } from '@/components/responsibility/ui/label';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { Combobox, ComboboxClear, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxEmpty } from './ui/case-combobox';
+import SearchSuggest from '@/components/ui/SearchSuggest';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from './ui/table';
-import { Bone, CaseRowsSkeleton, SuggestionsSkeleton } from './ReviewSkeletons';
+import { Bone, CaseRowsSkeleton } from './ReviewSkeletons';
+import { AccountPagination } from '@/components/ui/AccountListControls';
 
 export const DEFAULT_FILTERS = { status: 'all', reporter: 'all', period: 'all' };
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
@@ -48,24 +48,23 @@ function CaseReporter({ reporter, reporterInitial }) {
 }
 
 export function CaseSearch({ cases, input, setInput, onSelect, clearCase, loading = false, error = false, onOpenId }) {
-  const [open, setOpen] = useState(false), [selected, setSelected] = useState(null);
   // Phones get a placeholder short enough to show in full beside the filter and refresh buttons.
   const isMobile = useIsMobile();
-  return <Combobox items={cases} value={input ? selected : null} inputValue={input}
-    onInputValueChange={setInput} onValueChange={item => { setSelected(item); if (item) { onSelect(item); setOpen(false); } }}
-    itemToStringLabel={item => item.id} autoHighlight open={open && !!input.trim()} onOpenChange={setOpen}
-    filter={null}>
-    <div className="case-search relative min-w-0">
-      <Label htmlFor="responsibility-case-id" className="sr-only">Search cases</Label>
-      <ComboboxInput id="responsibility-case-id" aria-label="Search cases" placeholder={isMobile ? "Case or booking ID" : "Search case or booking ID"} autoComplete="off" maxLength={200} onKeyDown={event => { if (event.key === "Enter" && !cases.length && !loading && !error && input.trim()) { event.preventDefault(); onOpenId?.(input.trim()); setOpen(false); } }} className="case-search-field review-squircle-field" />
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-      {input && <ComboboxClear keepMounted type="button" aria-label="Clear search" onClick={() => { clearCase(); setOpen(false); }} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'responsibility-input-action absolute right-0 top-1/2 size-11 -translate-y-1/2 opacity-80 hover:bg-transparent hover:text-inherit hover:opacity-100 dark:hover:bg-transparent' })}><X aria-hidden="true" /></ComboboxClear>}
-    </div>
-    <ComboboxContent><ComboboxEmpty className={loading ? "text-sm empty:hidden" : undefined}>{loading ? <SuggestionsSkeleton /> : <span className="option-label"><SearchX size={16} />{error ? "Search is unavailable. Try refreshing." : "No matching open cases. Enter a full case ID to open it."}</span>}</ComboboxEmpty><ComboboxList>{item => <ComboboxItem key={item.id} value={item}>
-      <span className="flex w-full items-center justify-between gap-3"><span className="font-medium">{item.id}</span><ChevronRight aria-hidden="true" size={14} /></span>
-      <span className="text-xs text-ink-muted">{item.booking} · {item.status}</span>
-    </ComboboxItem>}</ComboboxList></ComboboxContent>
-  </Combobox>;
+  return <SearchSuggest className="case-search" id="responsibility-case-id" label="Search cases"
+    placeholder={isMobile ? "Case or booking ID" : "Search case or booking ID"}
+    value={input} onValueChange={setInput} onClear={clearCase}
+    items={cases} getItemTitle={item => item.id} getItemMeta={item => `${item.booking} · ${item.status}`}
+    onSelect={item => onSelect(item)}
+    // Enter opens the exact match, else the first suggestion, else the typed ID as a case.
+    onSubmit={text => {
+      if (!text || loading) return;
+      const match = cases.find(item => item.id === text) ?? cases[0];
+      if (match) onSelect(match);
+      else if (!error) onOpenId?.(text);
+    }}
+    loading={loading} loadingLabel="Searching cases…"
+    emptyTitle={error ? "Search is unavailable" : "No matching open cases"}
+    emptyMessage={error ? "Refresh the list and try again." : "Enter a full case ID and press Enter to open it."} />;
 }
 
 export function CaseFilters({ value, onApply }) {
@@ -172,7 +171,8 @@ function CasePagination({ footerRef, loading, error, cases, total, pageIndex, pa
   return (<div ref={footerRef} className="case-table-footer" role="group" aria-label="Case list pagination">
     <div className="chapter-actions-frame"><div className="chapter-actions-inner case-table-footer-content">
       <div className="flex flex-wrap items-center gap-3"><p>{loading ? <Bone w="9rem" /> : error ? 'Cases unavailable' : <><span className="hidden sm:inline">{`${cases.length ? pageIndex * pageSize + 1 : 0}-${Math.min(pageIndex * pageSize + cases.length, total)} of `} {total} open cases</span></>}</p></div>
-      <div className="case-pagination-controls flex flex-wrap items-center gap-2"><span>{loading ? <Bone w="5rem" /> : <>Page {pageIndex + 1} of {Math.max(1, pageCount)}</>}</span><Button variant="outline" size="sm" className="compact-action" onClick={onPrevious} disabled={loading || !!error || pageIndex === 0}>Previous</Button><Button size="sm" className="primary-action compact-action" onClick={onNext} disabled={loading || !!error || !hasNext}>Next</Button></div>
+      <AccountPagination className="case-pagination-controls" label="Case list pages" page={pageIndex + 1} totalPages={Math.max(1, pageCount)} hasNext={hasNext} disabled={loading || !!error}
+        onPageChange={next => (next > pageIndex + 1 ? onNext() : onPrevious())} />
     </div></div>
   </div>);
 }

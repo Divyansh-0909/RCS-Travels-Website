@@ -4,16 +4,12 @@ import { useTheme } from "../context/ThemeContext";
 import { useInputMode } from "../hooks/useInputMode";
 
 const legacyPaths = new Set(["/", "/outstation"]);
-const legacyBookingPaths = new Set(["/book"]);
-const legacyBookingPrefixes = ["/booking/", "/t/"];
 
-const usesLegacyTheme = (pathname) => legacyPaths.has(pathname)
-  || legacyBookingPaths.has(pathname)
-  || legacyBookingPrefixes.some((prefix) => pathname.startsWith(prefix));
+const usesLegacyTheme = (pathname) => legacyPaths.has(pathname);
 
-// Marketing and the complete customer booking/tracking journey deliberately
-// retain their established dark treatment. Account/application routes receive
-// the resolved preference (light or dark).
+// Only the marketing pages keep their established dark treatment. The booking
+// and tracking journey (/book, /booking/:id, /t/:token) follows the resolved
+// preference (light or dark), like the account pages and Responsibility Review.
 export default function ThemeRouteSync() {
   const { pathname } = useLocation();
   const { resolvedTheme } = useTheme();

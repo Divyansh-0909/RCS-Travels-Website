@@ -12,6 +12,7 @@ import {
 import { websiteCopy as dc } from "../../i18nCopy";
 import { legalPaths, legalDocs } from "../../constants/legal";
 import { ADMIN_SECTIONS, MANAGE_ACCOUNT_SECTIONS, SETTINGS_SECTION_KEYS, SAFETY_SECTIONS, HELP_SECTIONS } from "../../constants/accountSections";
+import HoverLabel, { HoverLabelGroup } from "./HoverLabel";
 import "./account-pane.css";
 
 // The signed-in app's main navigation: one icon per destination, filled when it is
@@ -35,11 +36,11 @@ function RailLink({ item, pathname, labelled = false, onNavigate }) {
   const label = dc(item.label);
   return (
     <li>
+      <HoverLabel label={labelled ? null : label} side="right" sideOffset={10}>
       <Link
         to={item.to}
         viewTransition
         aria-label={labelled ? undefined : label}
-        title={labelled ? undefined : label}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         data-active={active || undefined}
@@ -53,6 +54,7 @@ function RailLink({ item, pathname, labelled = false, onNavigate }) {
         />
         {labelled && <span className="min-w-0 truncate opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[active]:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out">{label}</span>}
       </Link>
+      </HoverLabel>
     </li>
   );
 }
@@ -73,11 +75,13 @@ export default function AppRail() {
   const isAdmin = user?.publicMetadata?.role === "admin";
   return (
     <nav aria-label={dc("Main navigation")} className="app-rail sticky top-0 z-40 hidden h-[100dvh] md:flex w-13 shrink-0 flex-col items-center bg-surface-muted pt-[calc(var(--app-rail-first-center,1.75rem)_-_1.125rem)] pb-2.5">
+      <HoverLabelGroup>
       <ul className="flex flex-col items-center gap-4">
         <RailLink item={homeItem} pathname={pathname} />
         {isAdmin && adminItems.map(item => <RailLink key={item.to} item={item} pathname={pathname} />)}
         {accountItems.map(item => <RailLink key={item.to} item={item} pathname={pathname} />)}
       </ul>
+      </HoverLabelGroup>
     </nav>
   );
 }

@@ -139,7 +139,7 @@ const CustomerPaymentPanel = ({
                         ) : (
                             <>
                                 <AmountRow label={tr("Advance paid")} value={financials.advancePaid} />
-                                <div className="my-1 h-px w-full bg-[var(--foreground)]/10" />
+                                <div className="my-1 h-px w-full bg-[var(--ink)]/10" />
                                 <AmountRow label={tr("Amount due")} value={financials.remaining} strong />
                             </>
                         )}

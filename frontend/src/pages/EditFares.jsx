@@ -598,7 +598,7 @@ const EditFares = () => {
                             <h4 className="text-base font-semibold tracking-tight text-ink">{dc("Kiraya zones")}</h4>
                             <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-muted">{dc("Area chunein, rate edit karein, phir changes live karein.")}</p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-ink-muted">
+                        <span className="min-w-[4.25rem] shrink-0 rounded-full bg-surface px-2.5 py-1 text-center text-xs font-semibold tabular-nums text-ink-muted">
                             {zonesRef.current.length} {dc("areas")}
                         </span>
                     </div>
@@ -792,10 +792,10 @@ const EditFares = () => {
                 )}
 
                 <div className="px-5 py-3 border-t border-border/60 bg-surface/50">
-                    <p className="text-xs text-ink-muted leading-relaxed">{status}</p>
-                    {savedAt && (
-                        <p className="text-xs text-ink-muted opacity-75 mt-1">{dc("Aakhri baar live kiya:") + " "}{savedAt}</p>
-                    )}
+                    {/* Three lines reserved for the message and one for the last-live time: messages run one to three
+                        lines and the time arrives after the rate card, and the bar's top edge would jump with each. */}
+                    <p className="min-h-[3lh] text-xs text-ink-muted leading-relaxed">{status}</p>
+                    <p className="mt-1 min-h-[1lh] text-xs text-ink-muted opacity-75">{savedAt ? dc("Aakhri baar live kiya:") + " " + savedAt : null}</p>
                 </div>
             </aside>
 

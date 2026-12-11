@@ -234,7 +234,7 @@ const SharedTrip = () => {
             {isMobile && mapVisible && (
                 <>
                     <div className="absolute inset-0 z-0" style={{ background: MAP_LAND_COLOR }} />
-                    <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className="absolute inset-0 z-0" />
+                    <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className="absolute inset-0 z-0" />
                 </>
             )}
 
@@ -246,7 +246,7 @@ const SharedTrip = () => {
                 className={"py-6 max-sm:pb-0 sm:overflow-hidden justify-center items-center flex flex-col sm:flex-row sm:justify-center lg:justify-between text-left sm:px-[9%] md:px-[5%] xl:px-[13%]"}
             >
                 {!isMobile && mapVisible && (
-                    <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                    <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                 )}
 
                 <div className="w-full flex-1 min-h-0 flex flex-col items-center sm:contents">
@@ -323,12 +323,12 @@ const SharedTrip = () => {
                                     no other way to see them, and no Ride details
                                     panel to open. */}
                                 {!loading && (
-                                    <div className="w-full rounded-xl border border-[var(--foreground)]/30 bg-[var(--background-muted)] px-4 py-3 text-left flex flex-col gap-2.5">
+                                    <div className="w-full rounded-xl border border-[var(--ink)]/30 bg-[var(--background-muted)] px-4 py-3 text-left flex flex-col gap-2.5">
                                         <div>
                                             <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-tight">{dc("Pickup")}</p>
                                             <p className="text-sm sm:text-base leading-snug">{trip.pickupAddress}</p>
                                         </div>
-                                        <div className="w-full h-px bg-[var(--foreground)]/10" />
+                                        <div className="w-full h-px bg-[var(--ink)]/10" />
                                         <div>
                                             <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-tight">{dc("Drop")}</p>
                                             <p className="text-sm sm:text-base leading-snug">{trip.dropAddress}</p>

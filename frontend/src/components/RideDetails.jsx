@@ -134,7 +134,7 @@ const RideDetails = ({ prop }) => {
                                     key={reason.value}
                                     type="button"
                                     onClick={() => setCancellationReasonChoice(reason.value)}
-                                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${selected ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background-primary)]" : "border-[var(--foreground)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--foreground)]/35"}`}
+                                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${selected ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
                                 >
                                     {tr(reason.label)}
                                 </button>
@@ -143,7 +143,7 @@ const RideDetails = ({ prop }) => {
                         <button
                             type="button"
                             onClick={() => setCancellationReasonChoice(OTHER_CANCELLATION_REASON)}
-                            className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${cancellationReasonChoice === OTHER_CANCELLATION_REASON ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background-primary)]" : "border-[var(--foreground)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--foreground)]/35"}`}
+                            className={`rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${cancellationReasonChoice === OTHER_CANCELLATION_REASON ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--background-primary)]" : "border-[var(--ink)]/15 bg-[var(--background-primary)] text-[var(--text)] hover:border-[var(--ink)]/35"}`}
                         >
                             {tr("Other / none of these")}
                         </button>
@@ -155,7 +155,7 @@ const RideDetails = ({ prop }) => {
                         <span className={FARE_LINE}>{tr("Cancellation charge")}</span>
                         <span className="text-xl font-semibold">₹{confirmedCharge}</span>
                     </div>
-                    <div className="h-px w-full bg-[var(--foreground)]/10" />
+                    <div className="h-px w-full bg-[var(--ink)]/10" />
                     <p className="text-sm leading-snug text-[var(--text-muted)] sm:text-base">
                         {hasValidReason
                             ? dc("This listed reason qualifies for fee-free cancellation. If you paid an advance, its refund will be started after cancellation.")
@@ -238,7 +238,7 @@ const RideDetails = ({ prop }) => {
                         )}
                     </div>
 
-                    <div className="h-px w-full bg-[var(--foreground)]/10" />
+                    <div className="h-px w-full bg-[var(--ink)]/10" />
 
                     <div className="flex items-center justify-between gap-3">
                         <span className="text-xl font-semibold">{tr("Total")}</span>

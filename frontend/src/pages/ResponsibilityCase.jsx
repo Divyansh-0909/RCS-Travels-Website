@@ -17,6 +17,7 @@ import {RefreshCw,ArrowLeft} from '../components/responsibility/story/ui/icons';
 import {Button} from '../components/responsibility/ui/button';
 import '../components/responsibility/appearance.css';
 import '../components/responsibility/story/story.css';
+import '../components/ui/spring-motion.css';
 
 // The step a saved draft of this case was on, so its loading skeleton matches what opens.
 function draftStep(drafts,caseId){

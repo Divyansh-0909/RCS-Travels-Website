@@ -6,7 +6,7 @@ import { websiteCopy as dc } from "../i18nCopy";
 import AccountLayout from "../components/ui/AccountLayout"
 import { Button as ReviewButton } from "../components/responsibility/ui/button";
 import { Dialog } from "../components/responsibility/story/ui/motion-dialog";
-import DetailSheet, { DetailCard, DetailLabel, FactPill } from "../components/ui/RecordDetailSheet";
+import DetailSheet, { DetailCard, DetailField, DetailFieldList, DetailHero, DetailSection } from "../components/ui/RecordDetailSheet";
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from "react"
 import Icon from '@/components/icons/Icon.jsx';
 import { mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
@@ -14,12 +14,13 @@ import { useApi } from "../hooks/useApi";
 import AdminDashboardSkeleton from "../components/AdminDashboardSkeleton";
 import DriverReview from "../components/DriverReview";
 import DriverFinancePanel from "../components/DriverFinancePanel";
-import { vehicleLabel, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
+import { vehicleLabel, CopyValue, PhoneValue, RideDetailOverview } from "../components/ui/bookingDisplay";
 import { RecordCard, RecordCardName, RideRecordCard } from "../components/ui/RecordCard";
 import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import { Link } from "react-router-dom";
 import ListFilterPopover, { ALL as FILTER_ALL } from "../components/ui/ListFilterPopover";
+import HoverLabel from "../components/ui/HoverLabel";
 import { VerificationStatus, BookingStatus, CancelledBy, BookingSource, VehicleClass, DriverGroup } from "../types/enums";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
 
@@ -106,6 +107,8 @@ type DetailTarget = {
     id: string
 }
 
+type SearchSuggestion = DetailTarget & { title: string, meta: string }
+
 // One chip per car.
 // constants/vehicles.js is plain JS, so its keys widen to string — the cast puts
 // them back on the enum the filter state and the API both expect.
@@ -148,6 +151,9 @@ const AdminDashboard = () => {
     const [order, setOrder] = useState(true)
     const [search, setSearch] = useState("")
     const searchInit = useRef(true)
+    // The text the list below was last searched for: until the debounced search runs, its
+    // suggestions are stale, so the search panel shows a loading state instead.
+    const [searchedFor, setSearchedFor] = useState("")
     const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const reqRef = useRef(0)
 
@@ -161,6 +167,14 @@ const AdminDashboard = () => {
 
     function openDetail(target: DetailTarget, event: MouseEvent<HTMLButtonElement>) {
         detailTrigger.current = event.currentTarget
+        setCopied(false)
+        setDetail(target)
+        setDetailOpen(true)
+    }
+
+    // A search suggestion opens the same sheet; focus goes back to the search field.
+    function openDetailFrom(target: DetailTarget, trigger: HTMLElement | null) {
+        detailTrigger.current = trigger as HTMLButtonElement | null
         setCopied(false)
         setDetail(target)
         setDetailOpen(true)
@@ -318,6 +332,15 @@ const AdminDashboard = () => {
 
     const entity = selected === 0 ? "bookings" : selected === 1 ? "drivers" : "users"
 
+    // Search suggestions: the first results of the current search, from the page already loaded.
+    const firstPart = (address: string) => (address || "").split(",")[0].trim()
+    const searchSuggestions: SearchSuggestion[] = (selected === 0
+        ? bookings.map((booking): SearchSuggestion => ({ kind: "booking", id: booking.id, title: booking.reference, meta: `${firstPart(booking.pickupAddress)} → ${firstPart(booking.dropAddress)}` }))
+        : selected === 1
+            ? drivers.map((driver): SearchSuggestion => ({ kind: "driver", id: driver.id, title: driver.name, meta: [driver.phone, driver.vehicleNumber].filter(Boolean).join(" · ") }))
+            : users.map((user): SearchSuggestion => ({ kind: "user", id: user.id, title: user.name || user.phone, meta: [user.phone, user.bookingCode].filter(Boolean).join(" · ") }))
+    ).slice(0, 6)
+
     // Copy follows whichever narrowed the list, so a search-only miss isn't told
     // to "drop a filter" it never set. Defined once — all three tabs share it.
     const emptyCopy = tabFiltersActive
@@ -338,7 +361,7 @@ const AdminDashboard = () => {
         }
         if (search.trim().length === 1) return
         clearTimeout(debounceRef.current)
-        debounceRef.current = setTimeout(runSearch, 400)
+        debounceRef.current = setTimeout(() => { setSearchedFor(search.trim()); runSearch() }, 400)
         return () => clearTimeout(debounceRef.current)
     }, [search])
 
@@ -453,9 +476,11 @@ const AdminDashboard = () => {
     // and phone.
     const headerActions = selected === FARES_TAB ? null : (
         <>
-            <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleSortOrder} aria-label={order ? dc("Sort oldest first") : dc("Sort newest first")} title={order ? dc("Sort oldest first") : dc("Sort newest first")}>
+            <HoverLabel label={order ? dc("Sort oldest first") : dc("Sort newest first")} delay={400}>
+            <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleSortOrder} aria-label={order ? dc("Sort oldest first") : dc("Sort newest first")}>
                 <Icon path={order ? mdiSortCalendarDescending : mdiSortCalendarAscending} size={0.85} aria-hidden="true" />
             </ReviewButton>
+            </HoverLabel>
             <ListFilterPopover
                 key={selected}
                 idPrefix={`admin-filter-${entity}`}
@@ -472,8 +497,13 @@ const AdminDashboard = () => {
                 onApply={applyFilterValues}
             />
             <AccountListSearch value={search} onChange={setSearch} name={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"} id={selected === 0 ? "booking" : selected === 1 ? "driver" : "user"} label={dc("Search")}
-                className="account-pane__search-form--expandable control-search-expand"
-                onSubmit={() => { clearTimeout(debounceRef.current); runSearch() }} />
+                className="account-pane__search-form--expandable"
+                onSubmit={() => { clearTimeout(debounceRef.current); setSearchedFor(search.trim()); runSearch() }}
+                minLength={2} items={searchSuggestions} loading={loading || search.trim() !== searchedFor}
+                getItemTitle={(item: SearchSuggestion) => item.title} getItemMeta={(item: SearchSuggestion) => item.meta}
+                onSelect={(item: SearchSuggestion, input: HTMLInputElement | null) => openDetailFrom({ kind: item.kind, id: item.id }, input)}
+                emptyTitle={dc("No {{value0}} match your search", { value0: entity })}
+                emptyMessage={dc("Check the spelling, or try a phone number or ID instead.")} />
         </>
     )
 
@@ -483,7 +513,9 @@ const AdminDashboard = () => {
             selected={selected}
             onSelect={(i : number) => { setSelected(i); setPage(1); setDetailOpen(false) }}
             title={dc("Admin Dashboard")}
-            headerActions={<div className="account-pane__toolbar"><ReviewButton variant="outline" className="account-pane__tool account-pane__review-link" asChild><Link to="/dashboard/responsibility" viewTransition>{dc("Responsibility review")}</Link></ReviewButton>{headerActions}</div>}
+            // The review link comes last, so it keeps the toolbar's right edge in every
+            // section, including Edit Fares, which has no sort, filter or search.
+            headerActions={<div className="account-pane__toolbar">{headerActions}<ReviewButton variant="outline" className="account-pane__tool account-pane__review-link" asChild><Link to="/dashboard/responsibility" viewTransition>{dc("Responsibility review")}</Link></ReviewButton></div>}
         >
             <Dialog
                 open={detailOpen && Boolean(activeBooking || activeDriver || activeUser)}
@@ -497,192 +529,96 @@ const AdminDashboard = () => {
             >
             {activeBooking && (
                 <DetailSheet title={dc("Ride details")} restoreFocus={restoreDetailFocus} copied={copied}>
-                    <div className="sheet-panel min-w-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <div className="border-b border-border/50 px-4 py-2 text-center">
-                            <span className="record-card__status" data-status={activeBooking.status}>{activeBooking.status.replace(/_/g, " ")}</span>
-                        </div>
-                        <div className="p-4 sm:p-5">
-                            <div className="min-w-0">
-                                <h3 className="text-2xl font-semibold tracking-tight text-ink">{vehicleLabel(activeBooking.vehicleClass)} {dc("Ride")}</h3>
-                                <p className="mt-1 text-sm text-ink-muted">{formatDateTime(activeBooking.scheduledAt ?? activeBooking.createdAt)}</p>
-                                <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">₹{activeBooking.fare}</p>
-                            </div>
-
-                            <div className="my-4 h-px w-full bg-border/50" />
-
-                            <div>
-                                <DetailLabel>{dc("Ride ID")}</DetailLabel>
-                                <div className="mt-1 flex items-center gap-2 px-1">
-                                    <p className="text-sm font-semibold text-ink">{activeBooking.reference}</p>
-                                    <CopyBtn value={activeBooking.reference} onCopy={copyId} />
-                                </div>
-                            </div>
-
-                            <div className="mt-5 flex flex-col gap-4">
-                                <div className="flex items-start gap-3">
-                                    <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-strong" />
-                                    <div className="min-w-0">
-                                        <DetailLabel>{dc("Pickup")}</DetailLabel>
-                                        <p className="mt-1 break-words px-1 text-base font-medium text-ink">{activeBooking.pickupAddress}</p>
+                    <RideDetailOverview ride={activeBooking} onCopy={copyId} source={activeBooking.source} isOutstation={activeBooking.isOutstation} />
+                    <DetailSection title={dc("People")}>
+                        <DetailCard>
+                            <DetailFieldList>
+                                <DetailField label={dc("Customer")}>
+                                    <div className="flex flex-wrap items-center gap-x-3">
+                                        <span className="text-base font-semibold wrap-anywhere">{activeBooking.user?.name ?? "—"}</span>
+                                        <PhoneValue value={activeBooking.customerPhone} onCopy={copyId} className="min-w-0 max-w-full text-ink-muted" />
                                     </div>
-                                </div>
-                                <div className="flex items-start gap-3">
-                                    <span className="relative mt-1.5 h-3 w-3 shrink-0 rounded-full bg-primary"><span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-on-strong" /></span>
-                                    <div className="min-w-0">
-                                        <DetailLabel>{dc("Drop")}</DetailLabel>
-                                        <p className="mt-1 break-words px-1 text-base font-medium text-ink">{activeBooking.dropAddress}</p>
+                                </DetailField>
+                                {activeBooking.sharing && activeBooking.coRiders?.map((rider, index) => (
+                                    <DetailField key={`${rider.phone}-${index}`} label={dc("Co-rider")}>
+                                        <div className="flex flex-wrap items-center gap-x-3">
+                                            <span className="text-base font-semibold wrap-anywhere">{rider.name ?? "—"}</span>
+                                            <PhoneValue value={rider.phone} onCopy={copyId} className="min-w-0 max-w-full text-ink-muted" />
+                                        </div>
+                                    </DetailField>
+                                ))}
+                                <DetailField label={dc("Driver")}>
+                                    <div className="flex flex-wrap items-center gap-x-3">
+                                        <span className="text-base font-semibold wrap-anywhere">{activeBooking.driver?.name ?? (activeBooking.status === "cancelled" ? "—" : new Date(activeBooking.scheduledAt ?? activeBooking.createdAt) > new Date() ? dc("Yet to be assigned") : dc("Couldn't be assigned"))}</span>
+                                        {activeBooking.driver && <PhoneValue value={activeBooking.driver.phone} onCopy={copyId} className="min-w-0 max-w-full text-ink-muted" />}
                                     </div>
-                                </div>
-                            </div>
-
-                            <div className="mt-5 flex flex-wrap gap-2 pl-6">
-                                <FactPill>{activeBooking.source.charAt(0).toUpperCase() + activeBooking.source.slice(1)}</FactPill>
-                                {activeBooking.isOutstation && <FactPill>{dc("Outstation")}</FactPill>}
-                                {activeBooking.sharing && <FactPill>{dc("Sharing")}</FactPill>}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <h3 className="text-sm font-medium text-ink">{dc("People")}</h3>
-                        <DetailCard className="flex flex-col gap-4">
-                            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                                <div>
-                                    <DetailLabel>{dc("Customer")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{activeBooking.user?.name ?? "—"}</p>
-                                </div>
-                                <div className="flex items-center gap-2 px-1 text-sm text-ink-muted">
-                                    <PhoneValue value={activeBooking.customerPhone} onCopy={copyId} />
-                                </div>
-                            </div>
-
-                            {activeBooking.sharing && activeBooking.coRiders?.map((rider, index) => (
-                                <div key={`${rider.phone}-${index}`} className="border-t border-border/50 pt-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                                    <div>
-                                        <DetailLabel>{dc("Co-rider")}</DetailLabel>
-                                        <p className="mt-1 px-1 font-medium text-ink">{rider.name ?? "—"}</p>
-                                    </div>
-                                    <div className="mt-1 flex items-center gap-2 px-1 text-sm text-ink-muted sm:mt-0">
-                                        <PhoneValue value={rider.phone} onCopy={copyId} />
-                                    </div>
-                                </div>
-                            ))}
-
-                            <div className="border-t border-border/50 pt-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                                <div>
-                                    <DetailLabel>{dc("Driver")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">
-                                        {activeBooking.driver?.name ?? (activeBooking.status === "cancelled" ? "—" : new Date(activeBooking.scheduledAt ?? activeBooking.createdAt) > new Date() ? dc("Yet to be assigned") : dc("Couldn't be assigned"))}
-                                    </p>
-                                </div>
-                                {activeBooking.driver && (
-                                    <div className="mt-1 flex items-center gap-2 px-1 text-sm text-ink-muted sm:mt-0">
-                                        <PhoneValue value={activeBooking.driver.phone} onCopy={copyId} />
-                                    </div>
-                                )}
-                            </div>
+                                </DetailField>
+                            </DetailFieldList>
                         </DetailCard>
-                    </div>
+                    </DetailSection>
                 </DetailSheet>
             )}
 
             {activeDriver && (
                 <DetailSheet title={dc("Driver details")} restoreFocus={restoreDetailFocus} copied={copied}>
-                    <div className="sheet-panel min-w-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <div className="border-b border-border/50 px-4 py-2 text-center">
+                    <DetailSection title={dc("Captain")} meta={
+                        <div className="flex flex-wrap justify-end gap-2">
                             <span className="record-card__status" data-status={activeDriver.verificationStatus}>{activeDriver.verificationStatus.replace(/_/g, " ")}</span>
+                            {activeDriver.suspendedAt && <span className="record-card__status" data-status="suspended">{dc("Suspended")}</span>}
                         </div>
-                        <div className="p-4 sm:p-5">
-                            <div className="flex items-start justify-between gap-4">
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="text-2xl font-semibold tracking-tight text-ink wrap-anywhere">{activeDriver.name}</h3>
-                                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeDriver.isOnline ? "bg-status-success" : "bg-border"}`} />
-                                    </div>
-                                    <div className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
-                                        <PhoneValue value={activeDriver.phone} onCopy={copyId} />
-                                    </div>
-                                </div>
-                                {activeDriver.suspendedAt && <span className="record-card__status shrink-0" data-status="suspended">{dc("Suspended")}</span>}
-                            </div>
-
-                            <div className="my-4 h-px w-full bg-border/50" />
-
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div>
-                                    <DetailLabel>{dc("Vehicle")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{vehicleLabel(activeDriver.vehicleClass)}</p>
-                                    <p className="px-1 text-sm text-ink-muted">{activeDriver.vehicleNumber}</p>
-                                </div>
-                                <div>
-                                    <DetailLabel>{dc("Fleet")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{driverGroupLabel(activeDriver.group)}</p>
-                                    <p className="px-1 text-sm text-ink-muted">{dc("Joined") + " "}{new Date(activeDriver.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
-                                </div>
-                            </div>
-
+                    }>
+                        <DetailCard>
+                            <DetailHero title={activeDriver.name} aside={
+                                <span className="mt-1.5 inline-flex shrink-0 items-center gap-1.5 self-start text-sm text-ink-muted">
+                                    <span className={`size-2 shrink-0 rounded-full ${activeDriver.isOnline ? "bg-status-success" : "bg-ink-muted"}`} aria-hidden="true" />
+                                    {activeDriver.isOnline ? dc("Online") : dc("Offline")}
+                                </span>
+                            }>
+                                <PhoneValue value={activeDriver.phone} onCopy={copyId} className="text-sm text-ink-muted" />
+                            </DetailHero>
+                            <DetailFieldList columns={3}>
+                                <DetailField label={dc("Vehicle")}>
+                                    {vehicleLabel(activeDriver.vehicleClass)}
+                                    <span className="block text-sm font-normal text-ink-muted">{activeDriver.vehicleNumber}</span>
+                                </DetailField>
+                                <DetailField label={dc("Fleet")}>{driverGroupLabel(activeDriver.group)}</DetailField>
+                                <DetailField label={dc("Joined")}>{new Date(activeDriver.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</DetailField>
+                            </DetailFieldList>
                             {activeDriver.suspensionReason && (
-                                <InlineError className="mt-4">{activeDriver.suspensionReason}</InlineError>
+                                <div className="border-t border-border">
+                                    <DetailFieldList>
+                                        <DetailField label={dc("Suspension reason")}>
+                                            <InlineError>{activeDriver.suspensionReason}</InlineError>
+                                        </DetailField>
+                                    </DetailFieldList>
+                                </div>
                             )}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <h3 className="text-sm font-medium text-ink">{dc("Wallet, payouts and reconciliation")}</h3>
-                        <DetailCard>
-                            <DriverFinancePanel driverId={activeDriver.id} />
                         </DetailCard>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <h3 className="text-sm font-medium text-ink">{dc("Paperwork and captain review")}</h3>
-                        <DetailCard>
-                            <DriverReview
-                                driverId={activeDriver.id}
-                                onVerificationChange={(status) => setDrivers((current) => current.map((driver) => driver.id === activeDriver.id ? { ...driver, verificationStatus: status } : driver))}
-                                onGroupChange={(group) => setDrivers((current) => current.map((driver) => driver.id === activeDriver.id ? { ...driver, group } : driver))}
-                            />
-                        </DetailCard>
-                    </div>
+                    </DetailSection>
+                    <DriverFinancePanel driverId={activeDriver.id} />
+                    <DriverReview
+                        driverId={activeDriver.id}
+                        onVerificationChange={(status) => setDrivers((current) => current.map((driver) => driver.id === activeDriver.id ? { ...driver, verificationStatus: status } : driver))}
+                        onGroupChange={(group) => setDrivers((current) => current.map((driver) => driver.id === activeDriver.id ? { ...driver, group } : driver))}
+                    />
                 </DetailSheet>
             )}
 
             {activeUser && (
                 <DetailSheet title={dc("User details")} restoreFocus={restoreDetailFocus} copied={copied}>
-                    <div className="sheet-panel min-w-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <div className="flex w-full items-center justify-center gap-2 border-b border-border/50 py-2 text-center text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                            <span>{dc("Booking code")}: {activeUser.bookingCode}</span>
-                            <CopyBtn value={activeUser.bookingCode} onCopy={copyId} />
-                        </div>
-                        <div className="p-4 sm:p-5">
-                            <div className="flex items-start justify-between gap-4">
-                                <div className="min-w-0">
-                                    <h3 className="text-2xl font-semibold tracking-tight text-ink wrap-anywhere">{activeUser.name ?? "—"}</h3>
-                                    <div className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
-                                        <PhoneValue value={activeUser.phone} onCopy={copyId} />
-                                    </div>
-                                </div>
-                                {activeUser.deletedAt && <span className="record-card__status shrink-0" data-status="deleted">{dc("Deleted")}</span>}
-                            </div>
-
-                            <div className="my-4 h-px w-full bg-border/50" />
-
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <div>
-                                    <DetailLabel>{dc("Gender")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{activeUser.gender ?? "—"}</p>
-                                </div>
-                                <div>
-                                    <DetailLabel>{dc("Rides")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{activeUser._count.bookings}</p>
-                                </div>
-                                <div>
-                                    <DetailLabel>{dc("Joined")}</DetailLabel>
-                                    <p className="mt-1 px-1 font-semibold text-ink">{new Date(activeUser.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <DetailSection title={dc("Account info")} meta={activeUser.deletedAt ? <span className="record-card__status" data-status="deleted">{dc("Deleted")}</span> : null}>
+                        <DetailCard>
+                            <DetailHero title={activeUser.name ?? "—"}>
+                                <PhoneValue value={activeUser.phone} onCopy={copyId} className="text-sm text-ink-muted" />
+                            </DetailHero>
+                            <DetailFieldList columns={2}>
+                                <DetailField label={dc("Booking code")}><CopyValue value={activeUser.bookingCode} onCopy={copyId} /></DetailField>
+                                <DetailField label={dc("Rides")}>{activeUser._count.bookings}</DetailField>
+                                <DetailField label={dc("Gender")}>{activeUser.gender ?? "—"}</DetailField>
+                                <DetailField label={dc("Joined")}>{new Date(activeUser.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</DetailField>
+                            </DetailFieldList>
+                        </DetailCard>
+                    </DetailSection>
                 </DetailSheet>
             )}
             </Dialog>

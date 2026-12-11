@@ -1,0 +1,56 @@
+/* HoverLabel: the name of an icon-only control, in the outline Badge's pill
+   (page background, --border edge, xs medium ink).
+   It springs out of the control it names: transform-origin is the side facing the trigger
+   (Base UI's --transform-origin), so the pill grows from the button and settles with a
+   small give (the kit's "quick" spring, ~3% past, in place by ~250 ms). Leaving is a
+   short, plain fade. Moving between neighbouring controls swaps the label instantly. */
+
+.hover-label {
+  --hover-label-spring: linear(0, 0.103, 0.314, 0.536, 0.723, 0.859, 0.948, 0.998, 1.021, 1.028, 1.026, 1.021, 1.014, 1.009, 1.005, 1.002, 1);
+  display: inline-flex;
+  min-height: 1.5rem;
+  max-width: 16rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--canvas);
+  color: var(--ink);
+  padding: .1875rem .625rem;
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 6px 16px -6px rgb(0 0 0 / .14);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease-out;
+}
+
+.hover-label[data-starting-style],
+.hover-label[data-ending-style] { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-input-mode="pointer"] .hover-label {
+    transition:
+      transform 355ms var(--hover-label-spring),
+      opacity 140ms ease-out;
+  }
+
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style] { transform: scale(.86); }
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="right"],
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="inline-end"] { transform: translateX(-6px) scale(.86); }
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="left"],
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="inline-start"] { transform: translateX(6px) scale(.86); }
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="top"] { transform: translateY(4px) scale(.86); }
+  html:root[data-input-mode="pointer"] .hover-label[data-starting-style][data-side="bottom"] { transform: translateY(-4px) scale(.86); }
+
+  html:root[data-input-mode="pointer"] .hover-label[data-ending-style] {
+    transform: scale(.96);
+    transition: transform 120ms ease-in, opacity 120ms ease-in;
+  }
+}
+
+/* Gliding from one control to the next: the new label just appears. */
+.hover-label[data-instant] { transition: none !important; }

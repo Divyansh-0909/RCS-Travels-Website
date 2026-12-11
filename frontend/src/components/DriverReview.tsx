@@ -1,4 +1,5 @@
 import { Badge } from "./responsibility/ui/badge";
+import { DetailCard, DetailField, DetailFieldList, DetailSection } from "./ui/RecordDetailParts";
 import { Button as ReviewButton } from "./responsibility/ui/button";
 import { Textarea } from "./responsibility/ui/textarea";
 import { Label } from "./responsibility/ui/label";
@@ -85,12 +86,12 @@ type Payload = {
 
 const scanChip = (scan: Document["scanStatus"]) =>
     scan === "clean" ? "text-status-success bg-status-success/10"
-        : scan === "failed" ? "text-status-danger bg-status-danger/10"
+        : scan === "failed" ? "text-status-danger bg-status-danger/10 dark:bg-status-danger/5"
             : "text-status-info bg-status-info/10"
 
 const statusChipFor = (status: Document["status"]) =>
     status === "approved" ? "text-status-success bg-status-success/10"
-        : status === "rejected" ? "text-status-danger bg-status-danger/10"
+        : status === "rejected" ? "text-status-danger bg-status-danger/10 dark:bg-status-danger/5"
             : "text-status-warning bg-status-warning/10"
 
 // The group's own words. Never the raw key: "partner" on its own reads as a
@@ -115,31 +116,21 @@ const chip = `${plainChip} capitalize`
 const shortDate = (value: string) =>
     new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
-// Keep the loading state shaped like the finished review. Showing the panel
-// structure while documents arrive avoids a sudden layout jump.
+// Keep the loading state in the same tray section as the documents.
 const PaperworkSkeleton = () => (
-    <div className="w-full animate-pulse space-y-4" aria-label="Loading paperwork">
-        {[0, 1, 2].map((section) => (
-            <section key={section} className="rounded-2xl bg-surface p-4 sm:p-5">
-                <div className="h-3 w-36 rounded bg-surface-muted" />
+    <DetailSection title={dc("Paperwork and captain review")}>
+        <DetailCard>
+            <div className="motion-safe:animate-pulse divide-y divide-border" role="status" aria-label="Loading paperwork">
                 {[0, 1].map((row) => (
-                    <div key={row} className="mt-4 rounded-lg bg-surface-muted/30 p-3">
-                        <div className="flex items-start justify-between gap-4">
-                            <div className="space-y-2">
-                                <div className="h-4 w-40 rounded bg-surface-muted" />
-                                <div className="h-3 w-44 rounded bg-surface-muted" />
-                            </div>
-                            <div className="h-6 w-16 rounded-full bg-surface-muted" />
-                        </div>
-                        <div className="mt-4 flex gap-2">
-                            <div className="h-8 w-24 rounded-xl bg-surface-muted" />
-                            <div className="h-8 w-20 rounded-xl bg-surface-muted" />
-                        </div>
+                    <div key={row} className="grid gap-2 py-3" aria-hidden="true">
+                        <div className="h-4 w-40 rounded bg-surface" />
+                        <div className="h-3 w-44 rounded bg-surface" />
+                        <div className="h-8 w-24 rounded-xl bg-surface" />
                     </div>
                 ))}
-            </section>
-        ))}
-    </div>
+            </div>
+        </DetailCard>
+    </DetailSection>
 )
 
 // An expiry is a date on a piece of paper, so it is compared by date and not by
@@ -241,60 +232,54 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
     if (loading) return <PaperworkSkeleton />
 
     if (error && !data) return (
-        <div className="w-full py-4">
-            <InlineError>{error}</InlineError>
-            <ReviewButton variant="outline" size="sm" onClick={load} className="mt-2">{dc("Try again")}</ReviewButton>
-        </div>
+        <DetailSection title={dc("Paperwork and captain review")}>
+            <DetailCard>
+                <div className="py-3">
+                    <InlineError>{error}</InlineError>
+                    <ReviewButton variant="outline" size="sm" onClick={load} className="mt-2">{dc("Try again")}</ReviewButton>
+                </div>
+            </DetailCard>
+        </DetailSection>
     )
 
     if (!data) return null
 
     const driverOwned = data.documents.filter((d) => d.vehicleId === null)
-    const forVehicle = (id: string) => data.documents.filter((d) => d.vehicleId === id)
 
     const row = (document: Document) => {
         const lapsed = hasLapsed(document.expiresAt)
         const isBusy = busyId === document.id
 
         return (
-            <div key={document.id} className="w-full rounded-xl bg-surface-muted/40 p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3">
+            <div key={document.id} className="py-3 last:pb-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                        <h4 className="text-base font-semibold leading-6 text-ink">{document.label}</h4>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <h5 className="text-base font-semibold text-ink wrap-anywhere">{document.label}</h5>
+                        <div className="mt-1 flex flex-wrap gap-1">
                             {document.isReplacement && (
                                 <Badge variant="info">{dc("Renewal")}</Badge>
                             )}
                             <span className={`${chip} ${scanChip(document.scanStatus)}`}>
                                 {document.scanStatus === "clean" ? dc("file ok") : dc("scan {{value0}}", {value0: (document.scanStatus)})}
                             </span>
-                            {lapsed && <Badge variant="danger">{dc("Expired")}</Badge>}
+                            {lapsed && <Badge variant="danger" className="dark:bg-status-danger/5">{dc("Expired")}</Badge>}
                         </div>
                     </div>
                     <span className={`${chip} ${statusChipFor(document.status)} capitalize`}>{document.status}</span>
                 </div>
 
-                <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-                    {document.number && (
-                        <div className="min-w-0">
-                            <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Document number")}</dt>
-                            <dd className="mt-0.5 break-words text-sm font-medium leading-5 text-ink">{document.number}</dd>
-                        </div>
-                    )}
+                <DetailFieldList>
+                    {document.number && <DetailField label={dc("Document number")}><span className="font-semibold wrap-anywhere">{document.number}</span></DetailField>}
                     {document.expiresAt && (
-                        <div>
-                            <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Expires")}</dt>
-                            <dd className={`mt-0.5 text-sm font-medium leading-5 ${lapsed ? "text-status-danger" : "text-ink"}`}>{shortDate(document.expiresAt)}</dd>
-                        </div>
+                        <DetailField label={dc("Expires")}>
+                            <span className={`font-semibold ${lapsed ? "text-status-danger" : ""}`}>{shortDate(document.expiresAt)}</span>
+                        </DetailField>
                     )}
-                    <div>
-                        <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{dc("Uploaded")}</dt>
-                        <dd className="mt-0.5 text-sm font-medium leading-5 text-ink">{shortDate(document.uploadedAt)}</dd>
-                    </div>
-                </dl>
+                    <DetailField label={dc("Uploaded")}><span className="font-semibold">{shortDate(document.uploadedAt)}</span></DetailField>
+                </DetailFieldList>
 
                 {document.status === "rejected" && document.rejectionReason && (
-                    <p className="text-sm text-status-danger mt-1">{dc("Rejected:") + " "}{document.rejectionReason}</p>
+                    <p className="mt-1 text-sm text-status-danger wrap-anywhere"><span className="font-semibold">{dc("Rejected:")}</span> {document.rejectionReason}</p>
                 )}
 
                 {/* The file check failed or has not finished. No link exists, so no
@@ -313,7 +298,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                 )}
 
                 {document.reviewable && (
-                    <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                         <ReviewButton asChild variant="outline" size="sm"><a
                             href={document.url ?? undefined}
                             target="_blank"
@@ -349,7 +334,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                     "Photo is blurry" tells him what to do; a rejection with no
                     reason gets the same file uploaded again. */}
                 {rejecting === document.id && (
-                    <div id={`reject-${document.id}`} className="mt-3 w-full">
+                    <div id={`reject-${document.id}`} className="mt-2 w-full">
                         <Label htmlFor={`reason-${document.id}`} className="text-sm text-ink-muted">{dc("Why are you rejecting this? The captain sees this message.")}</Label>
                         <Textarea
                             id={`reason-${document.id}`}
@@ -361,7 +346,7 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
                             placeholder={dc("e.g. The photo is too blurry to read the licence number")}
                             className="mt-1"
                         />
-                        <div className="flex gap-2 mt-2">
+                        <div className="mt-2 flex flex-wrap gap-2">
                             <ReviewButton variant="negative" size="sm"
                                 disabled={reason.trim().length < 3 || isBusy}
                                 onClick={() => review(document, "rejected")}
@@ -384,160 +369,151 @@ const DriverReview = ({ driverId, onVerificationChange, onGroupChange }: {
         <p className="text-sm text-status-warning mt-2">{dc("Still to upload:") + " "}{missing.join(", ")}</p>
     )
 
+    const { cancellationCount30Days, benefitRestrictedUntil, complaints } = data.conduct
+
     return (
-        <div className="w-full">
-            <InlineError className="mb-3">{error}</InlineError>
-
-            <section className="w-full rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
-                <div className="flex items-center justify-between gap-3 mb-3">
-                    <h4 className="text-sm font-semibold text-ink">{dc("The captain")}</h4>
-                    <span className="text-xs text-ink-muted">{driverOwned.length} documents</span>
-                </div>
-                {driverOwned.length === 0
-                    ? <p className="text-sm text-ink-muted py-2">{dc("Nothing uploaded yet.")}</p>
-                    : <div className="space-y-3">{driverOwned.map((document) => row(document))}</div>}
-                {missingNote(data.missing)}
-            </section>
-
-            {/* One section per car, because the same document type is simultaneously
-                present on one and absent on another. `isActive` is called out
-                because approving paperwork on a car he is not driving changes
-                nothing about whether he can work today. */}
-            {data.vehicles.map((vehicle) => (
-                <section key={vehicle.id} className="w-full mt-4 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
-                    <h4 className="flex items-center text-sm font-semibold text-ink mb-3">
-                        {/* labelOf, not the raw class. Cars added before the model
-                            was required have none, and the fallback was printing
-                            the wire value — "suv_premium" — into a heading. */}
-                        {vehicle.number} · {vehicle.model || labelOf(vehicle.class)}
-                        {vehicle.isActive && <Badge variant="success" className="ml-2 normal-case">{dc("driving this one")}</Badge>}
-                    </h4>
-                    {forVehicle(vehicle.id).length === 0
-                        ? <p className="text-sm text-ink-muted py-2">{dc("Nothing uploaded for this car yet.")}</p>
-                        : <div className="space-y-3">{forVehicle(vehicle.id).map((document) => row(document))}</div>}
-                    {missingNote(vehicle.missing)}
-                </section>
-            ))}
-
-            <section className="w-full mt-6 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
-                <h4 className="font-medium text-ink">{dc("Conduct")}</h4>
-                <div className="mt-2 flex flex-wrap gap-2">
-                    <span className={`${plainChip} ${data.conduct.cancellationCount30Days >= 5 ? "bg-status-danger/10 text-status-danger" : data.conduct.cancellationCount30Days >= 3 ? "bg-status-warning/10 text-status-warning" : "bg-surface-muted text-ink-muted"}`}>
-                        {data.conduct.cancellationCount30Days}{" " + dc("cancellations · 30 days")}</span>
-                    {data.conduct.benefitRestrictedUntil && new Date(data.conduct.benefitRestrictedUntil) > new Date() && (
-                        <Badge variant="warning">{dc("Benefits restricted until") + " "}{shortDate(data.conduct.benefitRestrictedUntil)}
-                        </Badge>
-                    )}
-                </div>
-
-                <h5 className="mt-4 text-xs uppercase tracking-wide text-ink-muted">{dc("Customer complaints")}</h5>
-                {data.conduct.complaints.length === 0 ? (
-                    <p className="mt-1 text-sm text-ink-muted">{dc("No complaints recorded.")}</p>
-                ) : (
-                    <div className="mt-2 flex flex-col gap-3">
-                        {data.conduct.complaints.map((complaint) => (
-                            <div key={complaint.id} className="rounded-xl bg-surface-muted p-3">
-                                <p className="text-xs text-ink-muted">{complaint.booking.reference} · {shortDate(complaint.createdAt)}</p>
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                    {complaint.labels.map((label) => (
-                                        <span key={label} className={`${plainChip} bg-status-danger/10 text-status-danger`}>{label}</span>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
+        <>
+            <DetailSection title={dc("Paperwork and captain review")} meta={dc("{{value0}} documents", { value0: data.documents.length })}>
+                <DetailCard className="divide-y divide-border">
+                    {error && <InlineError className="py-3">{error}</InlineError>}
+                    <div className="py-3">
+                        <h4 className="text-base font-semibold">{dc("The captain")}</h4>
+                        {driverOwned.length === 0
+                            ? <p className="mt-2 text-ink-muted">{dc("Nothing uploaded yet.")}</p>
+                            : <div className="divide-y divide-border">{driverOwned.map(row)}</div>}
+                        {missingNote(data.missing)}
                     </div>
-                )}
-            </section>
 
-            {/* Which side of the fleet he drives on. Above suspension so the
-                destructive action stays last on the screen, and separated from the
-                paperwork because it is not a fact about his papers: a partner
-                captain is not a captain with something missing. */}
-            <section className="w-full mt-6 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-medium text-ink">{dc("Fleet")}</h4>
-                    <span className={`${plainChip} ${groupChipFor(data.driver.group)}`}>
-                        {GROUP_LABELS[data.driver.group]}
-                    </span>
-                </div>
+                    {/* Keep each car's paperwork together and identify the active vehicle. */}
+                    {data.vehicles.map((vehicle) => {
+                        const documents = data.documents.filter((document) => document.vehicleId === vehicle.id)
+                        return (
+                            <div key={vehicle.id} className="py-3">
+                                <h4 className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                                    <span className="min-w-0 wrap-anywhere">{vehicle.number} · {vehicle.model || labelOf(vehicle.class)}</span>
+                                    {vehicle.isActive && <Badge variant="success">{dc("driving this one")}</Badge>}
+                                </h4>
+                                {documents.length === 0
+                                    ? <p className="mt-2 text-ink-muted">{dc("Nothing uploaded for this car yet.")}</p>
+                                    : <div className="divide-y divide-border">{documents.map(row)}</div>}
+                                {missingNote(vehicle.missing)}
+                            </div>
+                        )
+                    })}
+                </DetailCard>
+            </DetailSection>
 
-                {/* The owner's own row. The server refuses to move it, so the button
-                    is not offered — an admin should not find that out from a 409. */}
-                {data.driver.group === "admin" ? (
-                    <p className="text-sm text-ink-muted mt-1">{dc("Every scheduled ride is held for him before it reaches the fleet, so this row can't be moved from here.")}</p>
-                ) : (
-                    <>
-                        <p className="text-sm text-ink-muted mt-1">
-                            {data.driver.group === "rcs"
-                                ? dc("Offered scheduled rides before partner captains, and ranked ahead of them on ride-now.")
-                                : dc("Offered scheduled rides only once the RCS fleet has passed on them.")}
-                        </p>
-                        {/* One click each way, and no confirmation: the move is
-                            reversible by the button that replaces this one, and it
-                            changes queue order rather than whether he can work. */}
-                        <ReviewButton variant="outline" size="sm" className="mt-3"
-                            disabled={groupBusy}
-                            onClick={() => moveGroup(data.driver.group === "rcs" ? "partner" : "rcs")}
-                        >
-                            {groupBusy
-                                ? dc("Saving…")
-                                : data.driver.group === "rcs"
-                                    ? dc("Move to partner captains")
-                                    : dc("Move to RCS fleet")}
-                        </ReviewButton>
-                    </>
-                )}
-            </section>
-
-            {/* Suspension sits apart from the documents on purpose. It is a
-                judgement about conduct, not about paperwork, and a captain can be
-                fully approved and suspended at the same time. */}
-            <section className="w-full mt-6 rounded-2xl border border-border/40 bg-surface p-4 sm:p-5 shadow-sm">
-                {data.driver.suspendedAt ? (
-                    <>
-                        <h4 className="font-medium text-status-danger">{dc("Suspended") + " "}{shortDate(data.driver.suspendedAt)}</h4>
-                        {data.driver.suspensionReason && (
-                            <p className="text-sm text-ink-muted mt-0.5">{data.driver.suspensionReason}</p>
+            <DetailSection title={dc("Conduct")}>
+                <DetailCard>
+                    <DetailFieldList>
+                        <DetailField label={dc("cancellations · 30 days")}>
+                            <span className={`text-lg font-semibold tabular-nums ${cancellationCount30Days >= 5 ? "text-status-danger" : cancellationCount30Days >= 3 ? "text-status-warning" : "text-ink"}`}>{cancellationCount30Days}</span>
+                        </DetailField>
+                        {benefitRestrictedUntil && new Date(benefitRestrictedUntil) > new Date() && (
+                            <DetailField label={dc("Benefits restricted until")}>
+                                <span className="font-semibold text-status-warning">{shortDate(benefitRestrictedUntil)}</span>
+                            </DetailField>
                         )}
-                        <ReviewButton variant="default" size="sm" className="mt-3"
-                            disabled={suspendBusy}
-                            onClick={() => toggleSuspension(false)}
-                        >
-                            {suspendBusy ? dc("Saving…") : dc("Lift suspension")}
-                        </ReviewButton>
-                    </>
-                ) : suspendOpen ? (
-                    <>
-                        <Label htmlFor={`suspend-${driverId}`} className="text-sm text-ink-muted">{dc("Why is") + " "}{data.driver.name}{" " + dc("being suspended? He is shown this, and it is the only record of why.")}</Label>
-                        <Textarea
-                            id={`suspend-${driverId}`}
-                            value={suspendReason}
-                            onChange={(e) => setSuspendReason(e.target.value)}
-                            rows={2}
-                            minLength={3}
-                            maxLength={500}
-                            placeholder={dc("e.g. Asked a rider for cash on top of the fare, 12 Aug")}
-                            className="mt-1"
-                        />
-                        <div className="flex gap-2 mt-2">
-                            <ReviewButton variant="negative" size="sm"
-                                disabled={suspendReason.trim().length < 3 || suspendBusy}
-                                onClick={() => toggleSuspension(true)}
-                            >
-                                {suspendBusy ? dc("Saving…") : dc("Suspend captain")}
-                            </ReviewButton>
-                            <ReviewButton variant="outline" size="sm"
-                                onClick={() => { setSuspendOpen(false); setSuspendReason("") }}
-                            >{dc("Cancel")}</ReviewButton>
-                        </div>
-                    </>
-                ) : (
-                    <ReviewButton variant="outline" size="sm" className="text-status-danger"
-                        onClick={() => setSuspendOpen(true)}
-                    >{dc("Suspend captain")}</ReviewButton>
-                )}
-            </section>
-        </div>
+                        <DetailField label={dc("Customer complaints")}>
+                            {complaints.length === 0
+                                ? <span className="text-ink-muted">{dc("No complaints recorded.")}</span>
+                                : <ul className="divide-y divide-border">
+                                    {complaints.map((complaint) => (
+                                        <li key={complaint.id} className="grid gap-2 py-2 first:pt-0 last:pb-0">
+                                            <p className="text-sm text-ink-muted"><span className="font-semibold text-ink wrap-anywhere">{complaint.booking.reference}</span> · {shortDate(complaint.createdAt)}</p>
+                                            <div className="flex flex-wrap gap-2">
+                                                {complaint.labels.map((label) => <Badge key={label} variant="danger" className="dark:bg-status-danger/5">{label}</Badge>)}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>}
+                        </DetailField>
+                    </DetailFieldList>
+                </DetailCard>
+            </DetailSection>
+
+            <DetailSection title={dc("Fleet")} meta={<span className={`${plainChip} ${groupChipFor(data.driver.group)}`}>{GROUP_LABELS[data.driver.group]}</span>}>
+                <DetailCard>
+                    <div className="grid gap-2 py-3">
+                        {/* The owner's own row. The server refuses to move it, so the button
+                            is not offered — an admin should not find that out from a 409. */}
+                        {data.driver.group === "admin" ? (
+                            <p className="text-sm text-ink-muted">{dc("Every scheduled ride is held for him before it reaches the fleet, so this row can't be moved from here.")}</p>
+                        ) : (
+                            <>
+                                <p className="text-sm text-ink-muted">
+                                    {data.driver.group === "rcs"
+                                        ? dc("Offered scheduled rides before partner captains, and ranked ahead of them on ride-now.")
+                                        : dc("Offered scheduled rides only once the RCS fleet has passed on them.")}
+                                </p>
+                                {/* One click each way, and no confirmation: the move is
+                                    reversible by the button that replaces this one, and it
+                                    changes queue order rather than whether he can work. */}
+                                <ReviewButton variant="outline" size="sm" className="justify-self-start"
+                                    disabled={groupBusy}
+                                    onClick={() => moveGroup(data.driver.group === "rcs" ? "partner" : "rcs")}
+                                >
+                                    {groupBusy
+                                        ? dc("Saving…")
+                                        : data.driver.group === "rcs"
+                                            ? dc("Move to partner captains")
+                                            : dc("Move to RCS fleet")}
+                                </ReviewButton>
+                            </>
+                        )}
+                    </div>
+                </DetailCard>
+            </DetailSection>
+
+            <DetailSection title={dc("Suspension")}>
+                <DetailCard>
+                    <div className="grid gap-2 py-3">
+                        {data.driver.suspendedAt ? (
+                            <>
+                                <DetailFieldList>
+                                    <DetailField label={dc("Suspended")}><span className="font-semibold text-status-danger">{shortDate(data.driver.suspendedAt)}</span></DetailField>
+                                    {data.driver.suspensionReason && <DetailField label={dc("Suspension reason")}><span className="text-base font-medium wrap-anywhere">{data.driver.suspensionReason}</span></DetailField>}
+                                </DetailFieldList>
+                                <ReviewButton variant="default" size="sm" className="justify-self-start"
+                                    disabled={suspendBusy}
+                                    onClick={() => toggleSuspension(false)}
+                                >
+                                    {suspendBusy ? dc("Saving…") : dc("Lift suspension")}
+                                </ReviewButton>
+                            </>
+                        ) : suspendOpen ? (
+                            <>
+                                <Label htmlFor={`suspend-${driverId}`} className="text-sm text-ink-muted">{dc("Why is") + " "}{data.driver.name}{" " + dc("being suspended? He is shown this, and it is the only record of why.")}</Label>
+                                <Textarea
+                                    id={`suspend-${driverId}`}
+                                    value={suspendReason}
+                                    onChange={(e) => setSuspendReason(e.target.value)}
+                                    rows={2}
+                                    minLength={3}
+                                    maxLength={500}
+                                    placeholder={dc("e.g. Asked a rider for cash on top of the fare, 12 Aug")}
+                                />
+                                <div className="flex flex-wrap gap-2">
+                                    <ReviewButton variant="negative" size="sm"
+                                        disabled={suspendReason.trim().length < 3 || suspendBusy}
+                                        onClick={() => toggleSuspension(true)}
+                                    >
+                                        {suspendBusy ? dc("Saving…") : dc("Suspend captain")}
+                                    </ReviewButton>
+                                    <ReviewButton variant="outline" size="sm"
+                                        onClick={() => { setSuspendOpen(false); setSuspendReason("") }}
+                                    >{dc("Cancel")}</ReviewButton>
+                                </div>
+                            </>
+                        ) : (
+                            <ReviewButton variant="outline" size="sm" className="justify-self-start text-status-danger"
+                                onClick={() => setSuspendOpen(true)}
+                            >{dc("Suspend captain")}</ReviewButton>
+                        )}
+                    </div>
+                </DetailCard>
+            </DetailSection>
+        </>
     )
 }
 

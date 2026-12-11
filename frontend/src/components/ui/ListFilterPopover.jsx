@@ -14,25 +14,32 @@ import { format, parseISO } from 'date-fns';
 import '@/components/responsibility/appearance.css';
 import '@/components/responsibility/story/story.css';
 import './list-filter.css';
+import HoverLabel from './HoverLabel';
 
 export const ALL = 'all';
 
 const toDate = value => (value ? parseISO(value) : undefined);
 const toValue = date => (date ? format(date, 'yyyy-MM-dd') : '');
 
-// Below 1024px (phone and tablet) the calendar opens above its field, so it never
-// runs off the bottom of the filter panel or the screen.
-function useOpensUpward() {
-  const query = '(max-width: 1023px)';
-  const [upward, setUpward] = useState(() => window.matchMedia(query).matches);
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
     const media = window.matchMedia(query);
-    const onChange = event => setUpward(event.matches);
+    setMatches(media.matches);
+    const onChange = event => setMatches(event.matches);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
-  }, []);
-  return upward;
+  }, [query]);
+  return matches;
 }
+
+// Below 1024px (phone and tablet) the calendar opens above its field, so it never
+// runs off the bottom of the filter panel or the screen.
+const useOpensUpward = () => useMediaQuery('(max-width: 1023px)');
+
+// From tablet width up the filter panel opens leftward from its button (right edges
+// aligned); on phones it keeps opening rightward.
+const useOpensLeftward = () => useMediaQuery('(min-width: 768px)');
 
 // Values are YYYY-MM-DD strings ('' = unset). A single date lets a list
 // keep either boundary optional while using the same calendar as a date range.
@@ -47,7 +54,7 @@ function DateField({ id, from, to, onChange, range = false, placeholder = range 
       <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 truncate">{text ?? placeholder}</span>
     </PopoverTrigger>
-    <PopoverContent side={upward ? 'top' : 'bottom'} align="start" className="list-filter-calendar w-auto gap-0 p-0">
+    <PopoverContent morph side={upward ? 'top' : 'bottom'} align="start" className="list-filter-calendar w-auto gap-0 p-0">
       {range
         ? <Calendar mode="range" numberOfMonths={1} defaultMonth={start ?? end} selected={start || end ? { from: start, to: end } : undefined} onSelect={next => onChange(toValue(next?.from), toValue(next?.to))} />
         : <Calendar mode="single" defaultMonth={start} selected={start} onSelect={next => onChange(toValue(next))} />}
@@ -67,6 +74,7 @@ function DateField({ id, from, to, onChange, range = false, placeholder = range 
  */
 export default function ListFilterPopover({ title, description, fields, value, defaults, onApply, count = 0, triggerLabel, resetLabel = 'Reset', applyLabel = 'Apply', triggerClassName, idPrefix = 'list-filter' }) {
   const [open, setOpen] = useState(false), [draft, setDraft] = useState(value);
+  const leftward = useOpensLeftward();
   const openSelectsRef = useRef(new Set());
   const suppressOutsideDismissRef = useRef(false);
   const suppressEscapeDismissRef = useRef(false);
@@ -119,8 +127,8 @@ export default function ListFilterPopover({ title, description, fields, value, d
     if (next) setDraft(value);
     setOpen(next);
   }}>
-    <PopoverTrigger data-slot="button" data-variant="outline" aria-label={label} title={triggerLabel} className={cn(buttonVariants({ variant: 'outline', className: triggerClassName }), count > 0 ? 'list-filter-count' : 'list-filter-icon')}><ListFilter aria-hidden="true" />{count > 0 && <Badge variant="secondary">{count}</Badge>}</PopoverTrigger>
-    <PopoverContent align="start" className="case-filter-popover gap-0 p-0">
+    <HoverLabel label={label} delay={400}><PopoverTrigger data-slot="button" data-variant="outline" aria-label={label} className={cn(buttonVariants({ variant: 'outline', className: triggerClassName }), count > 0 ? 'list-filter-count' : 'list-filter-icon')}><ListFilter aria-hidden="true" />{count > 0 && <Badge variant="secondary">{count}</Badge>}</PopoverTrigger></HoverLabel>
+    <PopoverContent morph align={leftward ? 'end' : 'start'} className="case-filter-popover gap-0 p-0">
       <div className="case-filter-body flex flex-col gap-4 p-2.5 pb-5">
         <PopoverHeader><PopoverTitle>{title}</PopoverTitle>{description && <PopoverDescription>{description}</PopoverDescription>}</PopoverHeader>
         {fields.map(field => {

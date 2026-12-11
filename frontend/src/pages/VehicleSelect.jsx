@@ -1337,7 +1337,6 @@ const VehicleSelect = () => {
                         bottom-sheet panels sit over it (OnBoarding layering) */}
                 {isMobile && (
                     <GoogleMap
-                        appearance="dark"
                         center={pickupPoint}
                         zoom={12}
                         onMapReady={setMapApi}
@@ -1397,7 +1396,7 @@ const VehicleSelect = () => {
                 <BackgroundPanel show={searchingVisible && detialsVisibility === false} className={`z-3 sm:z-2 sm:overflow-hidden py-6 text-left sm:px-[9%] md:px-[5%] xl:px-[13%] flex flex-col sm:flex-row sm:justify-center lg:justify-between items-center`}>
                     {/* Back to the zoomed-out full-route view while searching */}
                     {!isMobile && searchingVisible && detialsVisibility === false && (
-                        <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                        <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                     )}
 
                     <div className={`relative z-10 sm:order-1 flex flex-col justify-end sm:justify-center items-center sm:items-start ${STACK} w-full sm:w-auto h-full sm:h-auto`}>
@@ -1459,7 +1458,7 @@ const VehicleSelect = () => {
                     {/* same split as every other desktop panel: content
                             left, the booked route on the right */}
                     {!isMobile && detialsVisibility && (
-                        <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={`${MAP_CLASSES} max-lg:hidden`} />
+                        <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={`${MAP_CLASSES} max-lg:hidden`} />
                     )}
                     <RideDetails prop={{ bookingId, setLoading, setError, setDetialsVisibility }} />
                 </BackgroundPanel>
@@ -1472,7 +1471,6 @@ const VehicleSelect = () => {
                 <BackgroundPanel show={step === "confirmLocation"} className={`z-1 sm:z-0 sm:overflow-hidden py-6 text-left flex flex-col sm:flex-row sm:px-[9%] md:px-[5%] xl:px-[13%] sm:justify-center lg:justify-between items-center`}>
                     {!isMobile && step === "confirmLocation" && (
                         <GoogleMap
-                            appearance="dark"
                             center={confirmTarget === "pickup" ? pickupPoint : dropPoint}
                             zoom={19}
                             onMapReady={setMapApi}
@@ -1508,7 +1506,7 @@ const VehicleSelect = () => {
                                         vehicle the rider had not chosen. */}
                                 {vehicleClass && (
                                     <>
-                                        <div className="w-full h-px bg-[var(--foreground)]/10" />
+                                        <div className="w-full h-px bg-[var(--ink)]/10" />
                                         <div className="flex items-center justify-between w-full py-3 gap-3">
                                             {/* The car, not the category: at the
                                                     point of paying, "Sedan" is what
@@ -1590,7 +1588,7 @@ const VehicleSelect = () => {
                             adjust either endpoint. Guarded on `step` so the
                             singleton map moves out promptly on step change. */}
                     {!isMobile && step === "vehicleType" && (
-                        <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                        <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                     )}
 
                     {(!isMobile || sheetSnap !== "expanded") && (
@@ -1822,7 +1820,7 @@ const VehicleSelect = () => {
                 {pinBookBar && (
                     <div
                         ref={bookBarRef}
-                        className="absolute inset-x-0 bottom-0 z-2 flex justify-center border-t border-[var(--foreground)]/10 bg-immersive px-[7vw] pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+                        className="absolute inset-x-0 bottom-0 z-2 flex justify-center border-t border-[var(--ink)]/10 bg-immersive px-[7vw] pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
                     >
                         <div className={COL}>{bookAction}</div>
                     </div>

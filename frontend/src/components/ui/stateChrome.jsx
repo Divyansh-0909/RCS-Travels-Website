@@ -36,5 +36,5 @@ export const alignOf = (align) => ALIGN[align] ?? ALIGN.center;
 
 
 export function StateAction({ tone, variant = "default", ...props }) {
-    return <ReviewButton variant={variant} className={`w-60 max-w-full ${variant === "outline" ? toneOf(tone).secondary ?? "" : ""}`} {...props} />;
+    return <ReviewButton variant={variant} className={`max-w-full ${variant === "outline" ? toneOf(tone).secondary ?? "" : ""}`} {...props} />;
 }

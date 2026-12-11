@@ -89,7 +89,10 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet :is(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure):nth-child(n+4) { transition-delay: 72ms; }
 html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-sheet[data-starting-style] :where(.record-summary, .record-data > .record-trace, .record-difference-groups > .record-difference-group, .record-disclosure) { opacity: 0; transform: translateY(6px); transition-delay: 0ms; }
 .review-sheet .review-dialog-header [data-slot] { color: inherit; }
-.review-sheet .review-dialog-header [id] + p, .review-sheet .review-dialog-header > div > p { color: var(--ink-muted); }
+.review-sheet .review-dialog-header [id] + p,
+.review-sheet .review-dialog-header > div > p,
+.review-sheet .record-disclosure > button,
+.review-sheet .sheet-section-meta { color: color-mix(in srgb, var(--ink) 25%, var(--ink-muted)); }
 .review-sheet [data-slot=dialog-body] { --border: var(--input-border); background: var(--frame-tray); }
 /* Ghost close button: clear until hovered, never the legacy near-black fill. */
 :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet button.review-dialog-close[data-variant=ghost] { background-color: transparent; border-color: transparent; color: var(--ink-muted); }
@@ -131,11 +134,13 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 .record-details-dialog .record-trace-branch { margin-left: 0; padding-left: 0; border-left: 0; }
 :root[data-theme] .responsibility-story-layer.review-dialog.record-details-dialog button.record-trace-trigger[data-slot=trace-collapsible-trigger] { min-height: 2.5rem; padding: .5rem 0; gap: .5rem; }
 .record-details-dialog .record-trace-trigger [data-slot=trace-title] { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
-.record-details-dialog .record-trace-card { padding: .25rem 1rem; border-radius: .75rem; }
-.record-details-dialog .record-trace-card > .record-fields > .record-field, .record-details-dialog .record-contradiction .record-field { padding-block: .75rem; border-top: 1px solid var(--border); }
-.record-details-dialog .record-trace-card > .record-fields > .record-field:first-child, .record-details-dialog .record-contradiction .record-field:first-child { border-top: 0; }
-.record-details-dialog .record-trace-card > .record-fields > .record-field:first-child { padding-top: .75rem; }
-.record-details-dialog .record-trace-card > .record-fields > .record-field:last-child { padding-bottom: .75rem; }
+:is(.record-details-dialog .record-trace-card, .review-sheet .sheet-panel) { padding: .25rem 1rem; }
+.review-sheet .sheet-panel { background: var(--frame-panel); }
+:is(.record-details-dialog .record-trace-card > .record-fields, .review-sheet .sheet-panel .record-fields) > .record-field,
+.record-details-dialog .record-contradiction .record-field { padding-block: .75rem; }
+:is(.record-details-dialog .record-trace-card > .record-fields, .review-sheet .sheet-panel .record-fields) > .record-field + .record-field,
+.record-details-dialog .record-contradiction .record-field + .record-field { border-top: 1px solid var(--border); }
+.review-sheet .sheet-panel .record-field:has(.record-copy-value) { align-items: center; padding-block: .25rem; }
 .review-sheet .record-field { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 1rem; row-gap: .25rem; }
 .review-sheet .record-field > dt, .review-sheet .record-contradiction .record-field > dt { font-size: .75rem; line-height: 1.25rem; font-weight: 400; color: var(--ink-muted); }
 .review-sheet .record-field > dd { font-size: .875rem; line-height: 1.25rem; color: var(--ink); }
@@ -154,14 +159,16 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
 .record-details-dialog .record-trace-card [data-slot=trace-collapsible-content] > div { border-left-color: var(--border); }
 .record-details-dialog .record-summary { font-size: .9375rem; line-height: 1.5rem; }
 .record-details-dialog .record-disclosure > button { font-size: .8125rem; }
-@media (max-width: 639px) { .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 639px) {
+  .review-sheet .record-field { grid-template-columns: minmax(0, 1fr); }
+  .review-sheet .sheet-panel .record-field:has(.record-copy-value) { padding-top: .75rem; }
+}
 
 /* Sheet corners follow the case table's frame: the sheet's open (left) side takes
    the table's outer radius and the panels inside take its inner radius (outer
    minus the table's 8px inset). Squircles where corner-shape is drawn (40px /
    32px, like .case-table-frame), plain 16px / 8px rounding elsewhere. Phones
-   show the sheet full width, so its corners stay square there. Admin Dashboard
-   sheets mark their panels with .sheet-panel. */
+   show the sheet full width, so its corners stay square there. */
 .responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 1rem; --sheet-panel-radius: .5rem; }
 @supports (corner-shape: squircle) {
   .responsibility-story-layer.review-dialog.review-sheet { --sheet-radius: 2.5rem; --sheet-panel-radius: 2rem; }
@@ -170,5 +177,78 @@ html[data-input-mode=pointer] .responsibility-story-layer.review-dialog.review-s
   :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet { border-top-left-radius: var(--sheet-radius); border-bottom-left-radius: var(--sheet-radius); corner-shape: squircle; }
 }
 .responsibility-story-layer.review-dialog.review-sheet :is(.record-trace-card, .record-technical, .sheet-panel) { border-radius: var(--sheet-panel-radius); corner-shape: squircle; }
+
+:root[data-theme="light"] .responsibility-story-layer.review-dialog.review-sheet { --input-background: var(--frame-tray); }
+
+.record-sheet-content .ride-detail-route { display: grid; gap: .75rem; }
+.ride-detail-stop { position: relative; min-width: 0; padding-inline-start: 1.5rem; }
+.ride-detail-stop::before {
+  position: absolute;
+  inset-block-start: .25rem;
+  inset-inline-start: 0;
+  z-index: 1;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+.ride-detail-stop:first-child::after {
+  position: absolute;
+  inset-block: .625rem -1.375rem;
+  inset-inline-start: calc(.375rem - .5px);
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+.ride-detail-stop:last-child::before { border: 3px solid var(--primary); background: var(--frame-panel); }
+.ride-detail-stop > dt { color: var(--ink-muted); font-size: .75rem; line-height: 1.25rem; }
+.ride-detail-stop > dd { color: var(--ink); font-size: 1rem; line-height: 1.375rem; font-weight: 500; overflow-wrap: anywhere; }
+
+.review-sheet .sheet-panel .record-fields[data-summary-columns] { display: grid; column-gap: .75rem; }
+.review-sheet .record-fields[data-summary-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.review-sheet .record-fields[data-summary-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.review-sheet .sheet-panel .record-fields[data-summary-columns] > .record-field {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .125rem;
+  padding-block: .625rem;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.review-sheet .sheet-panel .record-fields[data-summary-columns="2"] > .record-field:nth-child(n+3) { border-top: 1px solid var(--border); }
+.review-sheet .record-fields[data-summary-columns] > .record-field > dd { font-size: 1rem; line-height: 1.375rem; font-weight: 600; }
+.review-sheet .record-fields[data-summary-columns] .record-copy-value { margin-block: -.625rem; }
+.review-sheet .sheet-panel .record-wallet-metrics[data-summary-columns] { column-gap: 0; }
+.review-sheet .sheet-panel .record-wallet-metrics > .record-field { padding-inline: .75rem; }
+.review-sheet .sheet-panel .record-wallet-metrics > .record-field:first-child { padding-inline-start: 0; }
+.review-sheet .sheet-panel .record-wallet-metrics > .record-field:last-child { padding-inline-end: 0; }
+.review-sheet .sheet-panel .record-wallet-metrics > .record-field + .record-field { border-inline-start: 1px solid var(--border); }
+.review-sheet .record-wallet-metrics[data-summary-columns] > .record-field > dd { font-size: 1.125rem; line-height: 1.5rem; font-variant-numeric: tabular-nums; }
+
+.record-sheet-content { --input-placeholder: color-mix(in srgb, var(--ink) 12%, var(--ink-muted)); }
+.record-sheet-content .control-field[data-slot=input] { height: 2.75rem; min-height: 2.75rem; padding-block: .5rem; }
+.record-sheet-content .control-field[data-slot=textarea] { min-height: 4.25rem; padding-block: .5rem; }
+.record-sheet-content [data-slot=button] { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Match the account toolbar, including outline actions rendered as links. */
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline] {
+  border-color: var(--border);
+  background: var(--strong);
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline].text-status-danger { color: var(--status-danger); }
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline]:focus-visible { border-color: var(--input-focus-border); }
+:root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline][aria-expanded=true].text-status-danger { border-color: var(--status-danger); }
+:root[data-theme] .review-sheet .record-sheet-content [data-slot=button][data-variant=negative] { background: var(--color-negative); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .responsibility-story-layer.review-dialog.review-sheet .record-sheet-content [data-slot=button][data-variant=outline]:not(:disabled):hover { background: var(--frame-tray); }
+  :root[data-theme] .review-sheet .record-sheet-content [data-slot=button][data-variant=negative]:not(:disabled):hover { background: color-mix(in srgb, var(--color-negative) 90%, var(--frame-panel)); }
+}
+.review-sheet .record-sheet-content [data-slot=button][aria-pressed=true] {
+  border: 1px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--frame-tray));
+}
 
 .review-dialog-scroll-content { min-width: 0; }

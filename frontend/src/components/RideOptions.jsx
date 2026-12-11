@@ -42,7 +42,7 @@ const OptionRow = ({ label, note, on, onToggle, disabled = false }) => (
         aria-checked={on}
         disabled={disabled}
         onClick={onToggle}
-        className={`group w-full justify-between gap-4 text-left rounded-lg transition-opacity duration-150 focus-visible:outline-[var(--foreground)]/70 ${disabled ? "opacity-45 cursor-not-allowed" : "cursor-pointer active:opacity-80"}`}
+        className={`group w-full justify-between gap-4 text-left rounded-lg transition-opacity duration-150 focus-visible:outline-[var(--ink)]/70 ${disabled ? "opacity-45 cursor-not-allowed" : "cursor-pointer active:opacity-80"}`}
     >
         <span className="min-w-0 flex-1 flex flex-col gap-0.5">
             <span className="text-base font-medium leading-6 text-[var(--text)]">{label}</span>
@@ -71,7 +71,7 @@ const OptionsBody = ({ options, onClose, titleId, showClose = true }) => {
         {/* Hairlines between rows, not around each one: this is one list of
             three settings, and three bordered cards would read as three
             unrelated controls that happen to be stacked. */}
-        <div className="flex flex-col divide-y divide-[var(--foreground)]/10">
+        <div className="flex flex-col divide-y divide-[var(--ink)]/10">
             {options.map(option => (
                 <OptionRow
                     key={option.key}
@@ -108,7 +108,7 @@ export const RideOptionsTrigger = ({ options, open, onClick, buttonRef }) => {
             onClick={onClick}
             aria-expanded={open}
             aria-haspopup="dialog"
-            className="group w-full justify-between gap-3 text-left cursor-pointer rounded-xl focus-visible:outline-[var(--foreground)]/70"
+            className="group w-full justify-between gap-3 text-left cursor-pointer rounded-xl focus-visible:outline-[var(--ink)]/70"
         >
             <span className="min-w-0 flex flex-col gap-0.5">
                 <span className="text-base font-medium leading-6 text-[var(--text)]">{tr("Ride options")}</span>

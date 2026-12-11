@@ -1,0 +1,58 @@
+/* SearchSuggest: the field shares .account-pane__search (account-pane.css); these are its extras. */
+
+.search-suggest__field { padding-inline-end: 6px; }
+.search-suggest__field:not(:has(.search-suggest__clear)) { padding-inline-end: 12px; }
+
+.search-suggest__clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  transition: background-color var(--duration-feedback) var(--ease-feedback), color var(--duration-feedback) var(--ease-feedback);
+}
+.search-suggest__clear:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .search-suggest__clear:hover { background-color: var(--surface-muted); color: var(--ink); }
+}
+
+/* Never narrower than a readable row: a compact toolbar field can be ~13rem wide. */
+.search-suggest__panel { width: max(var(--anchor-width), 18rem); max-width: calc(100vw - 2rem); }
+
+.search-suggest__item {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .25rem;
+  border-radius: .375rem;
+  padding: .5rem .75rem;
+  outline: none;
+}
+
+/* No match: an icon tile, what happened, and what to do instead. */
+.search-suggest__empty {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem;
+}
+.search-suggest__empty-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  background-color: var(--surface-muted);
+  color: var(--ink-muted);
+}
+@supports (corner-shape: squircle) {
+  .search-suggest__empty-icon { border-radius: .875rem; corner-shape: squircle; }
+}
+.search-suggest__empty-title { color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.25rem; }
+.search-suggest__empty-message { color: var(--ink-muted); font-size: .8125rem; line-height: 1.125rem; }

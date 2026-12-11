@@ -1194,7 +1194,7 @@ const TrackingPage = () => {
             {isMobile && mapVisible && (
                 <>
                     <div className="absolute inset-0 z-0" style={{ background: MAP_LAND_COLOR }} />
-                    <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className="absolute inset-0 z-0" />
+                    <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className="absolute inset-0 z-0" />
                 </>
             )}
 
@@ -1213,7 +1213,7 @@ const TrackingPage = () => {
                     >
                         {backArrow}
                         {!isMobile && mapVisible && (
-                            <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                            <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                         )}
                         <div className="w-full flex-1 min-h-0 flex flex-col items-center sm:contents">
                             <div className={`relative z-10 sm:order-1 flex flex-col justify-center items-center sm:items-start w-full sm:w-auto flex-1 min-h-0 sm:flex-initial sm:h-full ${STACK}`}>
@@ -1254,7 +1254,7 @@ const TrackingPage = () => {
                         {backArrow}
                         {/* Scheduled ride: zoomed-out full route, no driver yet */}
                         {!isMobile && mapVisible && (
-                            <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                            <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                         )}
                         {/* Bounds the column to the sheet's height on phones so the
                             scroll region inside it has something to be flex-1 of;
@@ -1373,7 +1373,7 @@ const TrackingPage = () => {
                                     <div className="hidden sm:flex w-full flex-col gap-2 mt-2">{completedActions}</div>
                                 </div>
 
-                                <div className="flex min-w-0 flex-col justify-center items-start gap-3 max-sm:w-[min(86vw,100%)] sm:w-1/2 sm:px-8 sm:py-10 sm:border-l sm:border-[var(--foreground)]/10">
+                                <div className="flex min-w-0 flex-col justify-center items-start gap-3 max-sm:w-[min(86vw,100%)] sm:w-1/2 sm:px-8 sm:py-10 sm:border-l sm:border-[var(--ink)]/10">
                                     {/* One receipt card: what it cost, broken down
                                         the same way Ride details breaks it down,
                                         and who drove. No route — the ride is over,
@@ -1408,7 +1408,7 @@ const TrackingPage = () => {
                                                 <h3 className={META}>{formatPaymentAmount(amount)}</h3>
                                             </div>
                                         ))}
-                                        <div className="w-full h-px bg-[var(--foreground)]/10 my-1" />
+                                        <div className="w-full h-px bg-[var(--ink)]/10 my-1" />
                                         <div className="flex items-center justify-between w-full">
                                             <h3 className="text-xl font-semibold">{tr("Total due")}</h3>
                                             <h3 className="text-xl font-semibold">{formatPaymentAmount(completedReceipt.totalDue)}</h3>
@@ -1448,7 +1448,7 @@ const TrackingPage = () => {
                         >
                             {/* Live ride: route + the driver's current position */}
                             {!isMobile && mapVisible && (
-                                <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
+                                <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={MAP_CLASSES} />
                             )}
                             {/* Floats over the map, a fixed gap above the sheet's
                                 top edge. Anchored to the panel, not the content
@@ -1580,7 +1580,7 @@ const TrackingPage = () => {
             {/* ride details */}
             <BackgroundPanel show={detialsVisibility === true} className={`z-3 sm:z-2 py-6 sm:overflow-hidden text-left flex flex-col sm:flex-row justify-center items-center sm:justify-center lg:justify-between sm:px-[9%] md:px-[5%] xl:px-[13%]`}>
                 {!isMobile && detialsVisibility && pickupPoint && dropPoint && (
-                    <GoogleMap appearance="dark" center={pickupPoint} zoom={12} onMapReady={setMapApi} className={`${MAP_CLASSES} max-lg:hidden`} />
+                    <GoogleMap center={pickupPoint} zoom={12} onMapReady={setMapApi} className={`${MAP_CLASSES} max-lg:hidden`} />
                 )}
                 <RideDetails prop={{bookingId, setLoading, setError, setDetialsVisibility }} />
             </BackgroundPanel>
@@ -1608,12 +1608,12 @@ const TrackingPage = () => {
                                 </div>
                                 <IconButton type="button" onClick={() => setShareSheetOpen(false)} aria-label={dc("Close share options")} className="hidden sm:flex shrink-0"><Icon path={mdiClose} size={0.9} aria-hidden="true" /></IconButton>
                             </div>
-                            <div className="flex flex-col divide-y divide-[var(--foreground)]/10">
+                            <div className="flex flex-col divide-y divide-[var(--ink)]/10">
                                 <button
                                     type="button"
                                     onClick={shareDriverDetails}
                                     disabled={shareBusy || !driver}
-                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70 disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
                                 >
                                     <Icon path={mdiAccountOutline} size={1} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                                     <span className="flex flex-col">
@@ -1625,7 +1625,7 @@ const TrackingPage = () => {
                                     type="button"
                                     onClick={shareTrip}
                                     disabled={shareBusy || !bookingId}
-                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70 disabled:cursor-not-allowed disabled:opacity-45"
+                                    className="group flex w-full items-center gap-4 rounded-lg py-3.5 text-left outline-none transition-opacity duration-300 cursor-pointer active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 disabled:cursor-not-allowed disabled:opacity-45"
                                 >
                                     <Icon path={mdiMapMarkerRadius} size={1} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                                     <span className="flex flex-col">

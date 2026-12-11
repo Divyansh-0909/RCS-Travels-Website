@@ -17,7 +17,8 @@ import palette from "../../../../shared/theme/final-palette.json";
 // OnBoarding's illustration).
 export const MAP_CLASSES = "absolute inset-0 z-0 sm:rounded-lg sm:relative sm:inset-auto sm:z-auto sm:order-2 sm:min-w-0 sm:shrink sm:ml-6 sm:w-[350px] sm:h-[380px] lg:w-[500px] lg:h-[550px] xl:w-[660px] xl:h-[570px]";
 
-// Same language on every map: white pin = pickup, primary donut pin = drop,
+// Same language on every map: ink pin = pickup (black on the light theme, white on
+// dark), primary donut pin = drop,
 // top-view car = driver. Endpoint SVG padding gives each pin room for its
 // shadow; the live car uses the existing raster artwork below.
 const MARKER_SHADOW = `<filter id="ms" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.6"/></filter>`;
@@ -28,7 +29,9 @@ const ENDPOINT_ICON_HEIGHT = 42;
 const ENDPOINT_X = 20;
 const ENDPOINT_CIRCLE_Y = 12;
 const ENDPOINT_TIP_Y = 32;
-const PICKUP_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="#ffffff"/></g></svg>`;
+const pickupMarkerSvg = (color) => `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="${color}" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="${color}"/></g></svg>`;
+// The theme's ink when the pin is drawn; white if the variable is missing.
+const themeInk = () => getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#ffffff";
 const DROP_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${ENDPOINT_ICON_WIDTH}" height="${ENDPOINT_ICON_HEIGHT}">${MARKER_SHADOW}<g filter="url(#ms)"><path d="M${ENDPOINT_X} ${ENDPOINT_CIRCLE_Y}V${ENDPOINT_TIP_Y}" stroke="#243AFB" stroke-width="2" stroke-linecap="round"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="8" fill="#243AFB"/><circle cx="${ENDPOINT_X}" cy="${ENDPOINT_CIRCLE_Y}" r="3" fill="${palette.colors['brand.3']}"/></g></svg>`;
 const LIVE_DRIVER_MARKER_SIZE = 72;
 const LIVE_VEHICLE_CLASSES = new Set(["hatchback", "sedan", "suv", "suv_premium"]);
@@ -112,12 +115,12 @@ const endpointIcon = (g, svg) => ({
 // exactly on the map centre while its stem rises into a compact location label.
 export const CenterPin = ({ target }) => (
     <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-0 w-0 drop-shadow-[0_2px_5px_rgba(0,0,0,0.65)]">
-        <div className={`absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold leading-none ${target === "pickup" ? "bg-[var(--foreground)] text-[var(--text-foreground)]" : "bg-primary text-[var(--foreground)]"}`}>
+        <div className={`absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold leading-none ${target === "pickup" ? "bg-[var(--ink)] text-[var(--canvas)]" : "bg-primary text-on-primary"}`}>
             {target === "pickup" ? dc("Pickup location") : dc("Drop location")}
         </div>
-        <div className={`absolute bottom-0 left-1/2 h-5 w-0.5 -translate-x-1/2 ${target === "pickup" ? "bg-[var(--foreground)]" : "bg-primary"}`} />
+        <div className={`absolute bottom-0 left-1/2 h-5 w-0.5 -translate-x-1/2 ${target === "pickup" ? "bg-[var(--ink)]" : "bg-primary"}`} />
         {target === "pickup"
-            ? <div className="absolute left-1/2 top-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--foreground)]"><div className="h-1.5 w-1.5 rounded-full bg-[var(--background)]" /></div>
+            ? <div className="absolute left-1/2 top-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--ink)]"><div className="h-1.5 w-1.5 rounded-full bg-[var(--background)]" /></div>
             : <div className="absolute left-1/2 top-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary"><div className="h-1.5 w-1.5 rounded-full bg-[var(--background)]" /></div>}
     </div>
 );
@@ -147,7 +150,7 @@ export function showRouteView(map, { pickupPoint, dropPoint, routePolyline, prog
         : routePath;
 
     const pickupMarker = pickupPoint
-        ? new g.Marker({ map, position: pickupPoint, icon: endpointIcon(g, PICKUP_MARKER_SVG) })
+        ? new g.Marker({ map, position: pickupPoint, icon: endpointIcon(g, pickupMarkerSvg(themeInk())) })
         : null;
     const dropMarker = dropPoint
         ? new g.Marker({ map, position: dropPoint, icon: endpointIcon(g, DROP_MARKER_SVG) })

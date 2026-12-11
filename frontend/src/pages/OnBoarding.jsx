@@ -367,13 +367,13 @@ export const SuggestionDropdown = ({ anim, items, onSelect, actions = [], above 
                 onClick={() => onSelect(item)}
                 disabled={item.isCurrentLocation && item.isLocatingCurrentLocation}
                 aria-busy={item.isCurrentLocation && item.isLocatingCurrentLocation ? "true" : undefined}
-                className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70 ${item.isCurrentLocation
-                  ? "bg-[var(--foreground)] text-[var(--text-foreground)] hover:bg-[var(--foreground)] active:bg-[var(--foreground)]/90"
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70 ${item.isCurrentLocation
+                  ? "bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--ink)] active:bg-[var(--ink)]/90"
                   : "hover:bg-[var(--background-primary)] active:bg-[var(--background-primary)]"
                 } ${item.isCurrentLocation && item.isLocatingCurrentLocation ? "cursor-wait" : ""}`}
               >
                 <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${item.isCurrentLocation
-                  ? "bg-[var(--background)]/10 text-[var(--text-foreground)]"
+                  ? "bg-[var(--background)]/10 text-[var(--canvas)]"
                   : "bg-[var(--background-muted)] text-[var(--text)]"
                 }`}>
                   {item.isCurrentLocation && item.isLocatingCurrentLocation ? (
@@ -391,7 +391,7 @@ export const SuggestionDropdown = ({ anim, items, onSelect, actions = [], above 
                 </span>
                 <div className="min-w-0">
                   <h4 className={`truncate text-left text-base ${inline ? "font-medium" : ""}`}>{mainLocation}</h4>
-                  <p className={`truncate text-left ${item.isCurrentLocation ? "text-[var(--text-foreground)]/70" : "text-[var(--text-muted)]"} ${inline ? "text-sm" : "text-xs"}`}>
+                  <p className={`truncate text-left ${item.isCurrentLocation ? "text-[var(--canvas)]/70" : "text-[var(--text-muted)]"} ${inline ? "text-sm" : "text-xs"}`}>
                     {item.isCurrentLocation
                       ? item.isLocatingCurrentLocation
                         ? dc("Getting your location...")
@@ -412,13 +412,13 @@ export const SuggestionDropdown = ({ anim, items, onSelect, actions = [], above 
               <button
                 type="button"
                 onClick={action.onClick}
-                className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 hover:bg-[var(--background-primary)] active:bg-[var(--background-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70"
+                className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 hover:bg-[var(--background-primary)] active:bg-[var(--background-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--background-muted)] text-[var(--text)]">
                   {action.pinTarget ? (
                     <span className="relative size-5" aria-hidden="true">
-                      <span className={`absolute bottom-0 left-1/2 h-3.5 w-0.5 -translate-x-1/2 rounded-full ${action.pinTarget === "pickup" ? "bg-[var(--foreground)]" : "bg-primary"}`} />
-                      <span className={`absolute left-1/2 top-0 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full ${action.pinTarget === "pickup" ? "bg-[var(--foreground)]" : "bg-primary"}`}>
+                      <span className={`absolute bottom-0 left-1/2 h-3.5 w-0.5 -translate-x-1/2 rounded-full ${action.pinTarget === "pickup" ? "bg-[var(--ink)]" : "bg-primary"}`} />
+                      <span className={`absolute left-1/2 top-0 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full ${action.pinTarget === "pickup" ? "bg-[var(--ink)]" : "bg-primary"}`}>
                         <span className="size-1.5 rounded-full bg-[var(--background-primary)]" />
                       </span>
                     </span>
@@ -494,7 +494,7 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
               data-timing-dialog-control
               aria-pressed={selected}
               onClick={() => onSelect(option.value)}
-              className={`min-h-16 w-full gap-3 rounded-2xl bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--foreground)]/10 ${isMobile ? "control-focus-inset" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary focus-visible:ring-0" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
+              className={`min-h-16 w-full gap-3 rounded-2xl bg-[var(--background-muted)] text-left text-[var(--text)] outline-primary transition-colors hover:bg-[var(--ink)]/10 ${isMobile ? "control-focus-inset" : "focus-visible:outline-2 focus-visible:outline-offset-2"} ${selected ? (isMobile ? "ring-2 ring-inset ring-primary focus-visible:ring-0" : "outline-2") : (isMobile ? "ring-0" : "outline-0")}`}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--background-primary)] text-[var(--text)]">
                 <Icon path={option.icon} size={0.95} aria-hidden="true" />
@@ -503,7 +503,7 @@ const TimingChoiceSheet = ({ anim, timing, onSelect, onClose, isMobile }) => {
                 <span className="block text-base font-semibold">{option.label}</span>
                 <span className="block text-sm leading-snug text-[var(--text-muted)]">{option.description}</span>
               </span>
-              <span className={`size-4 shrink-0 rounded-full border-2 border-[var(--foreground)]/30 ${selected ? "shadow-[inset_0_0_0_3px_var(--background-muted)] bg-primary" : ""}`} aria-hidden="true" />
+              <span className={`size-4 shrink-0 rounded-full border-2 border-[var(--ink)]/30 ${selected ? "shadow-[inset_0_0_0_3px_var(--background-muted)] bg-primary" : ""}`} aria-hidden="true" />
             </ActionControl>
           );
         })}
@@ -1217,9 +1217,9 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                         border: false,
                         rounded: "999px",
                         bg: highlightRideNow && timing === "Now"
-                          ? "var(--foreground)"
+                          ? "var(--ink)"
                           : expand ? "var(--background-primary)" : "var(--background-muted)",
-                        faceClassName: highlightRideNow && timing === "Now" ? "text-[var(--text-foreground)]" : "text-[var(--text)]",
+                        faceClassName: highlightRideNow && timing === "Now" ? "text-[var(--canvas)]" : "text-[var(--text)]",
                       }}
                       className="relative my-0!"
                     >
@@ -1284,7 +1284,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                       pickupAutocomplete.locatingCurrentLocation ? (
                         <Icon path={mdiCrosshairs} className="-ml-0.5 text-black" size={0.75} aria-hidden="true" />
                       ) : (
-                        <div className="w-3 h-3 flex justify-center items-center rounded-full bg-[var(--foreground)]">
+                        <div className="w-3 h-3 flex justify-center items-center rounded-full bg-[var(--ink)]">
                           <div className="w-1.5 h-1.5 rounded-full bg-[var(--background)]"/>
                         </div>
                       )
@@ -1297,7 +1297,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                           onClick={() => setPickup("")}
                           className="flex items-center justify-center cursor-pointer rounded-full
                             text-[var(--text-muted)] hover:text-[var(--text)] active:opacity-70
-                            outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70"
+                            outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70"
                         >
                           <Icon path={mdiClose} size={0.7} />
                         </button>
@@ -1366,7 +1366,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
                           onClick={() => setDrop("")}
                           className="flex items-center justify-center cursor-pointer rounded-full
                             text-[var(--text-muted)] hover:text-[var(--text)] active:opacity-70
-                            outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)]/70"
+                            outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]/70"
                         >
                           <Icon path={mdiClose} size={0.7} />
                         </button>
@@ -1519,7 +1519,7 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
       {pinPriceBar && (
         <div
           ref={priceBarRef}
-          className="absolute inset-x-0 bottom-0 z-20 flex justify-center border-t border-[var(--foreground)]/10 bg-immersive px-[7vw] pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+          className="absolute inset-x-0 bottom-0 z-20 flex justify-center border-t border-[var(--ink)]/10 bg-immersive px-[7vw] pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
         >
           <div className={COL}>{priceAction}</div>
         </div>
@@ -1531,7 +1531,6 @@ const OnBoarding = ({ bookingStage = false, timingStep = false, highlightRideNow
             host's framing/overlays, so the already-rendered map stays mounted
             and is the same map VehicleSelect adopts on the next booking step. */}
         <GoogleMap
-          appearance="dark"
           center={mapPickerTarget ? mapPickerCoords : pickupCoords ?? { lat: 28.6315, lng: 77.2167 }}
           zoom={mapPickerTarget ? 17 : 12}
           onIdle={mapPickerTarget ? setMapPickerCoords : undefined}

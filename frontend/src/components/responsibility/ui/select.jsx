@@ -25,7 +25,7 @@ function SelectTrigger({ className, size = "default", children, ...props }) {
       data-size={size}
       className={cn(
         "responsibility-select",
-        "flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-[var(--input-background)] px-4 py-3 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-focus focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-negative aria-invalid:ring-negative/20 data-[placeholder]:text-ink-muted data-[size=default]:min-h-12 data-[size=sm]:min-h-11 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2  dark:aria-invalid:ring-negative/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-ink-muted",
+        "flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-[var(--input-background)] px-3 py-0 text-base md:text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-focus focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-negative aria-invalid:ring-negative/20 data-[placeholder]:text-ink-muted min-h-(--control-compact-size) *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2  dark:aria-invalid:ring-negative/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-ink-muted",
         className,
       )}
       {...props}

@@ -101,7 +101,8 @@
 
 /* Tablet and phone: the search box takes the first toolbar row on its own, and
    the icon tools and the Responsibility review link share the row below it.
-   Desktop keeps the source order (review link, Sort, Filter, search). */
+   Desktop keeps the source order (Sort, Filter, search, review link); the review
+   link ends the row so it holds the right edge in every Admin section. */
 @media (max-width: 1023px) {
     .account-pane__actions:has(.account-pane__search-form) { width: 100%; }
     .account-pane__toolbar > .account-pane__search-form { order: -1; flex-basis: 100%; }
@@ -112,15 +113,12 @@
     .account-pane__actions:has(.account-pane__search-form--expandable) {
         margin-inline-start: auto;
     }
+}
 
-    .account-pane__search-form--expandable {
-        flex: 0 1 auto;
-        inline-size: 13rem;
-    }
-
-    .account-pane__search-form--expandable:focus-within {
-        inline-size: clamp(14.5rem, calc(25vw - 1.5rem), 19rem);
-    }
+/* Desktop: every search field is the Responsibility Review search's width and keeps
+   it when focused, so typing never moves the controls beside it. */
+@media (min-width: 1024px) {
+    .account-pane__search-form { flex: 0 1 var(--control-search-width); inline-size: var(--control-search-width); }
 }
 
 .account-pane__body {
@@ -158,9 +156,9 @@
     align-items: center;
     gap: 8px;
     min-width: min(13rem, 100%);
-    min-height: var(--control-target-size);
+    min-height: var(--control-compact-size);
     border: 1px solid var(--input-border);
-    padding: 6px 12px;
+    padding: 0 12px;
     background: var(--input-background);
     font-size: .875rem;
     line-height: 1.25rem;
@@ -178,12 +176,12 @@
     .account-pane__body { margin-top: 24px; }
 }
 
-/* The shared pane reserves the scrollbar gutter. Align the Admin header to
-   the card list's own 20px content inset on wider screens. */
+/* The header keeps one position in every section, list or not, so switching
+   sections never moves it. The Admin card list keeps its 20px inner inset (room
+   for card shadows and focus rings) and pulls its scroll box out by the same
+   20px, so the cards still line up with the header. */
 @media (min-width: 640px) {
-    .account-pane__inner:has(.account-pane__list-scroll) :is(.account-pane__top, .account-pane__titlebar) {
-        padding-inline: 20px;
-    }
+    .account-pane__inner .account-pane__list-scroll { width: calc(100% + 40px); max-width: none; margin-inline: -20px; }
 }
 
 @media (min-width: 640px) {

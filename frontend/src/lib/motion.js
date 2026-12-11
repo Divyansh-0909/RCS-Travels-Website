@@ -52,3 +52,44 @@ export function animateStageElement(
     { duration, easing, fill: "none" },
   );
 }
+
+/** The Liquid Glass kit's label swap curve: a gentle start that still lands softly. */
+export const SWAP_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+/**
+ * A label or block arriving after a change: it comes in from `y` px away,
+ * and optionally out of a `blur` px blur, after `delay` ms. `fill: "backwards"`
+ * holds the start state through the delay; nothing is held once it ends.
+ * Same input-mode and reduced-motion rules as animateStageElement.
+ */
+export function animateSwapElement(
+  element,
+  {
+    y = 8,
+    blur = 0,
+    duration = 300,
+    delay = 0,
+    easing = SWAP_EASE,
+    inputMode = getInputMode(),
+  } = {},
+) {
+  if (!element || typeof element.animate !== "function" || inputMode !== "pointer") {
+    return null;
+  }
+
+  if (prefersReducedMotion()) {
+    return element.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: REDUCED_FADE_MS, easing: "linear", fill: "none" },
+    );
+  }
+
+  const from = { opacity: 0, transform: y ? `translateY(${y}px)` : "none" };
+  const to = { opacity: 1, transform: "none" };
+  if (blur) {
+    from.filter = `blur(${blur}px)`;
+    to.filter = "blur(0px)";
+  }
+
+  return element.animate([from, to], { duration, delay, easing, fill: "backwards" });
+}

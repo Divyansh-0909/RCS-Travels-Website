@@ -5,6 +5,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- The three RCS Allo weights the first screen draws (body, headings, the
+         loading wordmark). Fetched with the page instead of after the CSS, so text
+         is not drawn in a fallback face first and re-laid out when the font swaps in. -->
+    <link rel="preload" href="/src/assets/fonts/RCSAllo-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/RCSAllo-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/RCSAllo-Bold.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- Home page metadata, duplicated from src/constants/pageMeta.js. usePageMeta
          rewrites these on every navigation, but link-preview crawlers (WhatsApp,
          Facebook) never run JS — they only ever see what's here. Keep the two in

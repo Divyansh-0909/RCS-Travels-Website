@@ -23,14 +23,16 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "min-h-12 px-5 py-3",
+        // Every text button shares the Responsibility Review face: 36px high, 12px
+        // inline padding, 14px medium label. control-surfaces.css keeps a 44px tap area.
+        default: "min-h-(--control-compact-size) gap-2 px-3 py-0 text-sm",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "min-h-11 gap-2 rounded-xl px-3 py-2 text-sm",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-11",
+        sm: "min-h-(--control-compact-size) gap-2 px-3 py-0 text-sm",
+        lg: "min-h-(--control-compact-size) gap-2 px-3 py-0 text-sm",
+        icon: "size-(--control-compact-size)",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        "icon-lg": "size-(--control-compact-size)",
       },
     },
     defaultVariants: {

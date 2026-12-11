@@ -8,6 +8,7 @@ import PillControl from "../components/ui/PillControl";
 import { useTranslation as useCopyLanguage } from "react-i18next";
 import { websiteCopy as dc } from "../i18nCopy";
 import { useState, useEffect, useRef } from "react"
+import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import Icon from '@/components/icons/Icon.jsx';
 import { mdiPlus, mdiClose, mdiLock, mdiTrayArrowDown, mdiCheck, mdiSortCalendarDescending, mdiSortCalendarAscending } from '@mdi/js';
@@ -22,10 +23,11 @@ import ErrorMark from "../components/illustrations/ErrorMark";
 import EmptyState from "../components/ui/EmptyState";
 import FailureState from "../components/ui/FailureState";
 import RideHistorySkeleton from "../components/RideHistorySkeleton";
+import HoverLabel from "../components/ui/HoverLabel";
 import { useRefreshNotice } from "../hooks/useRefreshNotice";
-import { vehicleLabel, formatDateTime, CopyBtn, PhoneValue } from "../components/ui/bookingDisplay";
+import { vehicleLabel, PhoneValue, RideDetailOverview, splitAddress } from "../components/ui/bookingDisplay";
 import { RideRecordCard } from "../components/ui/RecordCard";
-import RecordDetailSheet, { DetailCard, DetailLabel, FactPill } from "../components/ui/RecordDetailSheet";
+import RecordDetailSheet, { DetailCard, DetailField, DetailFieldList, DetailSection } from "../components/ui/RecordDetailSheet";
 import { VEHICLE_CLASS_NAMES } from "../constants/vehicles";
 import ListFilterPopover, { ALL } from "../components/ui/ListFilterPopover";
 import { Button as ReviewButton } from "../components/responsibility/ui/button";
@@ -82,8 +84,12 @@ const ManageAccount = () => {
     const [detailRideId, setDetailRideId] = useState(null)
     const [detailOpen, setDetailOpen] = useState(false)
     const detailTriggerRef = useRef(null)
+    const complaintTriggerRef = useRef(null)
+    const cancelRideTriggerRef = useRef(null)
     const [copied, setCopied] = useState(false)
     const [rideSearch, setRideSearch] = useState("")
+    // The text the ride list was last searched for; until it catches up, suggestions show loading.
+    const [rideSearchedFor, setRideSearchedFor] = useState("")
     const [rideOrder, setRideOrder] = useState(true) // true = as returned (newest first)
     const [rideFilters, setRideFilters] = useState(defaultRideFilters)
     const [rideLoading, setRideLoading] = useState(false)
@@ -130,6 +136,7 @@ const ManageAccount = () => {
             ? { ...booking, complaint: { reasons: complaintReasons } }
             : booking))
         setComplaintRide(null)
+        complaintTriggerRef.current?.focus()
     }
 
     // Clear any tab restore left over from the post-cancel reload.
@@ -272,7 +279,7 @@ const ManageAccount = () => {
         }
         if (rideSearch.trim().length === 1) return
         clearTimeout(rideDebounceRef.current)
-        rideDebounceRef.current = setTimeout(runRideSearch, 400)
+        rideDebounceRef.current = setTimeout(() => { setRideSearchedFor(rideSearch.trim()); runRideSearch() }, 400)
         return () => clearTimeout(rideDebounceRef.current)
     }, [rideSearch])
 
@@ -294,6 +301,14 @@ const ManageAccount = () => {
 
     const quotedCancellationCharge = (booking) => {
         return Number(booking?.cancellationChargeQuote) || 0
+    }
+
+    function keepRide() {
+        flushSync(() => {
+            setCancelConfirmation(null)
+            setRideError(null)
+        })
+        cancelRideTriggerRef.current?.focus()
     }
 
     async function handleCancel(booking) {
@@ -524,178 +539,135 @@ const ManageAccount = () => {
                     <Dialog open={detailOpen && Boolean(activeRide)} onOpenChange={setDetailOpen} onOpenChangeComplete={open => { if (!open) finishClosingRideDetails() }}>
                     {activeRide && (
                     <RecordDetailSheet title={tr("Ride details")} copied={copied} restoreFocus={() => detailTriggerRef.current?.isConnected ? detailTriggerRef.current : null}>
-                        <div className="sheet-panel w-full overflow-hidden rounded-2xl bg-surface-muted">
-                            <div className="border-b border-border/50 px-4 py-2 text-center">
-                                <span className="record-card__status" data-status={activeRide.status}>{activeRide.status.replaceAll("_", " ")}</span>
-                            </div>
-                            <div className="p-4 sm:p-5">
-                                <div className="min-w-0">
-                                    <h3 className="text-2xl font-semibold tracking-tight text-ink">{vehicleLabel(activeRide.vehicleClass)} {tr("Ride")}</h3>
-                                    <p className="mt-1 text-sm text-ink-muted">{formatDateTime(activeRide.scheduledAt ?? activeRide.createdAt)}</p>
-                                    <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">₹{activeRide.fare}</p>
-                                </div>
-
-                                <div className="my-4 h-px w-full bg-border/50" />
-
-                                <div>
-                                    <DetailLabel>{tr("Ride ID")}</DetailLabel>
-                                    <div className="mt-1 flex items-center gap-2 px-1">
-                                        <p className="break-all text-sm font-semibold text-ink">{activeRide.reference}</p>
-                                        <CopyBtn value={activeRide.reference} onCopy={copyRideId} />
-                                    </div>
-                                </div>
-
-                                <div className="mt-5 flex flex-col gap-4">
-                                    <div className="flex items-start gap-3">
-                                        <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-strong" />
-                                        <div className="min-w-0">
-                                            <DetailLabel>{tr("Pickup")}</DetailLabel>
-                                            <p className="mt-1 break-words px-1 text-base font-medium text-ink">{activeRide.pickupAddress}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start gap-3">
-                                        <span className="relative mt-1.5 h-3 w-3 shrink-0 rounded-full bg-primary"><span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-on-strong" /></span>
-                                        <div className="min-w-0">
-                                            <DetailLabel>{tr("Drop")}</DetailLabel>
-                                            <p className="mt-1 break-words px-1 text-base font-medium text-ink">{activeRide.dropAddress}</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="mt-5 flex flex-wrap gap-2 pl-6">
-                                    <FactPill>{vehicleLabel(activeRide.vehicleClass)}</FactPill>
-                                    {activeRide.sharing && <FactPill>{tr("Sharing")}</FactPill>}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                            <DetailLabel>{tr("Trip details")}</DetailLabel>
-                            <DetailCard className="flex flex-col gap-4">
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <DetailLabel>{tr("Driver")}</DetailLabel>
+                        <RideDetailOverview ride={activeRide} onCopy={copyRideId} source={activeRide.source} isOutstation={activeRide.isOutstation} />
+                        <DetailSection title={tr("Trip details")}>
+                            <DetailCard>
+                                <DetailFieldList>
+                                    <DetailField label={tr("Driver")}>
                                         {activeRide.driver
-                                            ? <div className="mt-1 flex flex-wrap items-center gap-2 px-1">
-                                                <p className="font-semibold text-ink">{activeRide.driver.name}</p>
-                                                <PhoneValue className="text-sm text-ink-muted" value={activeRide.driver.phone} onCopy={copyRideId} />
+                                            ? <div className="flex flex-wrap items-center gap-x-3">
+                                                <span className="text-base font-semibold wrap-anywhere">{activeRide.driver.name}</span>
+                                                <PhoneValue className="min-w-0 max-w-full text-ink-muted" value={activeRide.driver.phone} onCopy={copyRideId} />
                                             </div>
-                                            : <p className="mt-1 px-1 font-semibold text-ink-muted">{activeRide.status === "cancelled" ? "—" : activeRideUpcoming ? tr("Yet to be assigned") : tr("Couldn't be assigned")}</p>}
-                                    </div>
-                                    <div>
-                                        <DetailLabel>{tr("Trip")}</DetailLabel>
-                                        <p className="mt-1 px-1 font-semibold text-ink">
+                                            : <span className="text-ink-muted">{activeRide.status === "cancelled" ? "—" : activeRideUpcoming ? tr("Yet to be assigned") : tr("Couldn't be assigned")}</span>}
+                                    </DetailField>
+                                    <DetailField label={tr("Trip")}>
+                                        <span className="text-base font-semibold tabular-nums">
                                             {activeRide.distanceKm ?? "—"}{" " + tr("KM")}
                                             {activeRide.status === "completed" && activeRide.completedAt && activeRide.confirmedAt
-                                                ? tr(" • {{value0}} min", { value0: Math.floor((Date.parse(activeRide.completedAt) - Date.parse(activeRide.confirmedAt)) / 60000) })
+                                                ? tr(" • {{value0}} min", { value0: Math.floor((Date.parse(activeRide.completedAt) - Date.parse(activeRide.confirmedAt)) / 60000) }).replace("•", "·")
                                                 : ""}
-                                        </p>
-                                    </div>
+                                        </span>
+                                    </DetailField>
+                                    {activeRide.sharing && activeRide.soloFare != null && (
+                                        <DetailField label={tr("Sharing")}>
+                                            {activeRide.shareGroupId
+                                                ? <><span className="text-base font-semibold tabular-nums">{tr("Saved ₹")}{Math.round(activeRide.soloFare - activeRide.fare)}</span> <span className="text-ink-muted">{tr("• someone shared this ride")}</span></>
+                                                : activeRide.status === "completed"
+                                                    ? <><span className="text-base font-semibold">{tr("Solo fare")}</span> <span className="text-ink-muted">{tr("• no one shared this ride")}</span></>
+                                                    : <span className="text-base font-semibold tabular-nums">₹{activeRide.fare}{" " + tr("if someone shares · ₹")}{activeRide.soloFare}{" " + tr("if not")}</span>}
+                                        </DetailField>
+                                    )}
+                                </DetailFieldList>
+                            </DetailCard>
+                        </DetailSection>
+
+                        <DetailSection title={tr("Ride support")}>
+                            <DetailCard>
+                                <div className="flex flex-wrap items-center gap-2 py-3">
+                                    {activeRide.status === "completed" && (
+                                        <ReviewButton size="sm" variant={complaintRide === activeRide.id ? "outline" : "default"}
+                                            onClick={() => navigate(`/booking/${activeRide.id}`)}
+                                        >
+                                            {tr("View receipt & payment")}
+                                        </ReviewButton>
+                                    )}
+                                    {activeRideUpcoming && customerCancellableStatuses.has(activeRide.status) && (
+                                        <ReviewButton ref={cancelRideTriggerRef} size="sm" variant="negative"
+                                            onClick={() => handleCancel(activeRide)}
+                                            disabled={cancelConfirmation?.id === activeRide.id && !cancelConfirmation.reasonChoice}
+                                        >
+                                            {cancelConfirmation?.id === activeRide.id
+                                                ? cancelConfirmation.reasonChoice
+                                                    ? cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) > 0
+                                                        ? dc("Yes, cancel and pay ₹{{amount}}", { amount: cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) })
+                                                        : tr("Yes, cancel this ride")
+                                                    : tr("Choose a cancellation reason")
+                                                : tr("Cancel ride")}
+                                        </ReviewButton>
+                                    )}
+                                    {["completed", "cancelled"].includes(activeRide.status) && activeRide.driver && (
+                                        <ReviewButton ref={complaintTriggerRef} variant="outline" size="sm"
+                                            aria-expanded={complaintRide === activeRide.id}
+                                            aria-controls={complaintRide === activeRide.id ? "ride-complaint-form" : undefined}
+                                            onClick={() => complaintRide === activeRide.id ? setComplaintRide(null) : openComplaint(activeRide)}>
+                                            {activeRide.complaint ? tr("Update complaint") : tr("Report driver")}
+                                        </ReviewButton>
+                                    )}
+                                    <p className="text-sm text-ink-muted">{tr("Need help?") + " "}<ReviewButton asChild variant="link" size="sm" className="px-1 text-ink underline"><Link to="/help" state={{ section: 1 }} viewTransition>{tr("Talk to us")}</Link></ReviewButton></p>
                                 </div>
 
-                                {activeRide.sharing && activeRide.soloFare != null && (
-                                    <div className="border-t border-border/50 pt-4">
-                                        <DetailLabel>{tr("Sharing")}</DetailLabel>
-                                        {activeRide.shareGroupId
-                                            ? <p className="mt-1 px-1 font-semibold text-ink">{tr("Saved ₹")}{Math.round(activeRide.soloFare - activeRide.fare)} <span className="font-normal text-ink-muted">{tr("• someone shared this ride")}</span></p>
-                                            : activeRide.status === "completed"
-                                                ? <p className="mt-1 px-1 font-semibold text-ink">{tr("Solo fare")} <span className="font-normal text-ink-muted">{tr("• no one shared this ride")}</span></p>
-                                                : <p className="mt-1 px-1 text-sm text-ink-muted">₹{activeRide.fare}{" " + tr("if someone shares · ₹")}{activeRide.soloFare}{" " + tr("if not")}</p>}
+                                {activeRideUpcoming && cancelConfirmation?.id === activeRide.id && (
+                                    <div className="border-t border-border py-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <h4 className="text-sm font-medium text-ink">{tr("Why are you cancelling?")}</h4>
+                                                <p className="mt-0.5 text-sm text-ink-muted">{tr("Listed valid reasons waive the cancellation fee. Choose Other / none of these if none applies.")}</p>
+                                            </div>
+                                            <HoverLabel label={tr("Keep ride")} delay={400}><ReviewButton variant="outline" size="icon" onClick={keepRide} aria-label={tr("Keep ride")}><Icon path={mdiClose} size={0.9} aria-hidden="true" /></ReviewButton></HoverLabel>
+                                        </div>
+                                        <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={tr("Why are you cancelling?")}>
+                                            {[...CUSTOMER_CANCELLATION_REASONS, { value: OTHER_CANCELLATION_REASON, label: "Other / none of these" }].map(reason => (
+                                                <ReviewButton key={reason.value} variant={cancelConfirmation.reasonChoice === reason.value ? "secondary" : "outline"}
+                                                    size="sm" aria-pressed={cancelConfirmation.reasonChoice === reason.value}
+                                                    className="justify-start text-start aria-pressed:font-semibold"
+                                                    onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: reason.value }))}>
+                                                    {tr(reason.label)}
+                                                </ReviewButton>
+                                            ))}
+                                        </div>
+                                        <p className="mt-3 text-sm text-ink-muted">
+                                            {cancelConfirmation.reasonChoice && cancelConfirmation.reasonChoice !== OTHER_CANCELLATION_REASON
+                                                ? tr("Cancellation charge: ₹0. Any paid scheduled advance will be refunded.")
+                                                : cancelConfirmation.reasonChoice === OTHER_CANCELLATION_REASON
+                                                    ? dc("Cancellation charge: ₹{{amount}}. If charged, only this amount is retained from the advance; the balance is refunded.", { amount: cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) })
+                                                    : tr("Select the reason that best matches what happened.")}
+                                        </p>
+                                    </div>
+                                )}
+
+                                {complaintRide === activeRide.id && (
+                                    <div id="ride-complaint-form" className="border-t border-border py-3">
+                                        <h4 className="text-sm font-medium text-ink">{tr("What happened?")}</h4>
+                                        <p className="mt-0.5 text-sm text-ink-muted">{tr("Choose every option that applies. No written feedback is needed.")}</p>
+                                        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={tr("What happened?")}>
+                                            {COMPLAINT_OPTIONS.map((option) => {
+                                                const selectedReason = complaintReasons.includes(option.value)
+                                                return (
+                                                    <ReviewButton key={option.value} variant={selectedReason ? "secondary" : "outline"} size="sm" aria-pressed={selectedReason}
+                                                        className="justify-start text-start aria-pressed:font-semibold" onClick={() => toggleComplaintReason(option.value)}>
+                                                        {option.label}
+                                                    </ReviewButton>
+                                                )
+                                            })}
+                                        </div>
+                                        <InlineError className="mt-2">{complaintError}</InlineError>
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            <ReviewButton
+                                                size="sm"
+                                                disabled={!complaintReasons.length || complaintBusy}
+                                                onClick={() => saveComplaint(activeRide.id)}
+                                            >
+                                                {complaintBusy ? tr("Saving…") : tr("Submit complaint")}
+                                            </ReviewButton>
+                                            <ReviewButton variant="outline" size="sm" onClick={() => { setComplaintRide(null); complaintTriggerRef.current?.focus(); }}>
+                                                {tr("Cancel")}
+                                            </ReviewButton>
+                                        </div>
                                     </div>
                                 )}
                             </DetailCard>
-                        </div>
-
-                        <DetailCard className="flex flex-col gap-3">
-                            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                                {activeRide.status === "completed" && (
-                                    <ReviewButton variant={complaintRide === activeRide.id ? "outline" : "default"} className="w-60 max-w-full"
-                                        onClick={() => navigate(`/booking/${activeRide.id}`)}
-                                    >
-                                        {tr("View receipt & payment")}
-                                    </ReviewButton>
-                                )}
-                                {activeRideUpcoming && customerCancellableStatuses.has(activeRide.status) && (
-                                    <ReviewButton variant="negative" className="w-50 max-w-full"
-                                        onClick={() => handleCancel(activeRide)}
-                                        disabled={cancelConfirmation?.id === activeRide.id && !cancelConfirmation.reasonChoice}
-                                    >
-                                        {cancelConfirmation?.id === activeRide.id
-                                            ? cancelConfirmation.reasonChoice
-                                                ? cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) > 0
-                                                    ? dc("Yes, cancel and pay ₹{{amount}}", { amount: cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) })
-                                                    : tr("Yes, cancel this ride")
-                                                : tr("Choose a cancellation reason")
-                                            : tr("Cancel ride")}
-                                    </ReviewButton>
-                                )}
-                                {["completed", "cancelled"].includes(activeRide.status) && activeRide.driver && (
-                                    <PillControl type="button" onClick={() => complaintRide === activeRide.id ? setComplaintRide(null) : openComplaint(activeRide)} faceClassName="ring-1 ring-border text-ink hover:bg-surface-muted ">
-                                        {activeRide.complaint ? tr("Update complaint") : tr("Report driver")}
-                                    </PillControl>
-                                )}
-                                <p className="text-sm text-ink-muted">{tr("Need help?") + " "}<ReviewButton asChild variant="link" size="sm" className="px-1 underline"><Link to="/help" state={{ section: 1 }} viewTransition>{tr("Talk to us")}</Link></ReviewButton></p>
-                            </div>
-
-                            {activeRideUpcoming && cancelConfirmation?.id === activeRide.id && (
-                                <div className="rounded-2xl border border-border/50 bg-surface-muted p-4">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <h4 className="font-semibold text-ink">{tr("Why are you cancelling?")}</h4>
-                                            <p className="mt-0.5 text-sm text-ink-muted">{tr("Listed valid reasons waive the cancellation fee. Choose Other / none of these if none applies.")}</p>
-                                        </div>
-                                        <IconButton type="button" onClick={() => { setCancelConfirmation(null); setRideError(null); }} aria-label={tr("Keep ride")} className=""><Icon path={mdiClose} size={0.9} /></IconButton>
-                                    </div>
-                                    <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label={tr("Why are you cancelling?")}>
-                                        {[...CUSTOMER_CANCELLATION_REASONS, { value: OTHER_CANCELLATION_REASON, label: "Other / none of these" }].map(reason => (
-                                            <ReviewButton key={reason.value} variant={cancelConfirmation.reasonChoice === reason.value ? "secondary" : "outline"}
-                                                size="sm" aria-pressed={cancelConfirmation.reasonChoice === reason.value}
-                                                className="justify-start text-left aria-pressed:border-ink"
-                                                onClick={() => setCancelConfirmation(current => ({ ...current, reasonChoice: reason.value }))}>
-                                                {tr(reason.label)}
-                                            </ReviewButton>
-                                        ))}
-                                    </div>
-                                    <p className="mt-3 text-sm text-ink-muted">
-                                        {cancelConfirmation.reasonChoice && cancelConfirmation.reasonChoice !== OTHER_CANCELLATION_REASON
-                                            ? tr("Cancellation charge: ₹0. Any paid scheduled advance will be refunded.")
-                                            : cancelConfirmation.reasonChoice === OTHER_CANCELLATION_REASON
-                                                ? dc("Cancellation charge: ₹{{amount}}. If charged, only this amount is retained from the advance; the balance is refunded.", { amount: cancellationChargeForChoice(cancelConfirmation.charge, cancelConfirmation.reasonChoice) })
-                                                : tr("Select the reason that best matches what happened.")}
-                                    </p>
-                                </div>
-                            )}
-
-                            {complaintRide === activeRide.id && (
-                                <div className="rounded-2xl border border-border/50 bg-surface-muted p-4">
-                                    <h4 className="font-semibold text-ink">{tr("What happened?")}</h4>
-                                    <p className="mt-0.5 text-sm text-ink-muted">{tr("Choose every option that applies. No written feedback is needed.")}</p>
-                                    <div className="mt-3 flex flex-wrap gap-2">
-                                        {COMPLAINT_OPTIONS.map((option) => {
-                                            const selectedReason = complaintReasons.includes(option.value)
-                                            return (
-                                                <PillControl type="button" key={option.value} aria-pressed={selectedReason} onClick={() => toggleComplaintReason(option.value)} faceClassName={`${selectedReason ? "bg-primary text-on-primary ring-primary" : "bg-surface text-ink ring-border hover:bg-surface-muted"} ring-1 `}>
-                                                    {option.label}
-                                                </PillControl>
-                                            )
-                                        })}
-                                    </div>
-                                    <InlineError className="mt-2">{complaintError}</InlineError>
-                                    <div className="mt-4 flex gap-2">
-                                        <ReviewButton
-                                            type="button"
-                                            disabled={!complaintReasons.length || complaintBusy}
-                                            onClick={() => saveComplaint(activeRide.id)}
-                                        >
-                                            {complaintBusy ? tr("Saving…") : tr("Submit complaint")}
-                                        </ReviewButton>
-                                        <PillControl type="button" onClick={() => setComplaintRide(null)} faceClassName="text-ink-muted hover:bg-surface-muted hover:text-ink ">
-                                            {tr("Cancel")}
-                                        </PillControl>
-                                    </div>
-                                </div>
-                            )}
-                        </DetailCard>
+                        </DetailSection>
                     </RecordDetailSheet>
                     )}
                     </Dialog>
@@ -790,11 +762,11 @@ const ManageAccount = () => {
                                 )}
 
                                 {panel === "deactivate" ? (
-                                    <ReviewButton variant="negative" className="w-60 max-w-full" onClick={handleDeactivate} disabled={!deactivateReady || loading}>
+                                    <ReviewButton variant="negative" className="max-w-full" onClick={handleDeactivate} disabled={!deactivateReady || loading}>
                                         {loading ? dc("Deactivating…") : dc("Deactivate")}
                                     </ReviewButton>
                                 ) : panel !== "drivers" && (
-                                    <ReviewButton className="w-60 max-w-full" onClick={handleUpdate} disabled={updateDisabled || loading}>
+                                    <ReviewButton className="max-w-full" onClick={handleUpdate} disabled={updateDisabled || loading}>
                                         {loading ? dc("Saving…") : dc("Update")}
                                     </ReviewButton>
                                 )}
@@ -805,10 +777,17 @@ const ManageAccount = () => {
                 ? <>
                      <div className="account-pane__toolbar px-4 max-sm:px-0">
                          <AccountListSearch value={rideSearch} onChange={setRideSearch} name="ride-search" label={tr("Search")}
-                             className="lg:max-w-xs" onSubmit={() => { clearTimeout(rideDebounceRef.current); runRideSearch() }} />
-                         <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} title={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
+                             onSubmit={() => { clearTimeout(rideDebounceRef.current); setRideSearchedFor(rideSearch.trim()); runRideSearch() }}
+                             minLength={2} items={(bookings ?? []).slice(0, 6)} loading={rideLoading || rideSearch.trim() !== rideSearchedFor}
+                             getItemTitle={booking => splitAddress(booking.dropAddress)[0]}
+                             getItemMeta={booking => `${tr("from")} ${splitAddress(booking.pickupAddress)[0]} · ${new Date(booking.scheduledAt ?? booking.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}
+                             onSelect={(booking, input) => { detailTriggerRef.current = input; setDetailRideId(booking.id); setDetailOpen(true) }}
+                             emptyTitle={tr("No rides match your search")} emptyMessage={tr("Try a place name or a booking ID.")} />
+                         <HoverLabel label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")} delay={400}>
+                         <ReviewButton type="button" variant="outline" className="account-pane__tool account-pane__icon-tool" onClick={toggleRideSortOrder} aria-label={rideOrder ? tr("Sort oldest first") : tr("Sort newest first")}>
                              <Icon path={rideOrder ? mdiSortCalendarDescending : mdiSortCalendarAscending} aria-hidden="true" />
                          </ReviewButton>
+                         </HoverLabel>
                          <ListFilterPopover
                              idPrefix="ride-history-filter"
                              triggerLabel={tr("Filter")}

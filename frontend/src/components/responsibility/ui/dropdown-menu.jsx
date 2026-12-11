@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "@/components/responsibility/utils"
+import { useMorphRef } from "@/lib/morph"
 import "./dropdown-menu.css"
 import { ChevronRightIcon, CheckIcon } from '../story/ui/icons'
 
@@ -30,6 +31,8 @@ function DropdownMenuContent({
   className,
   ...props
 }) {
+  // The menu grows out of the control that opened it (lib/morph.js).
+  const morphRef = useMorphRef();
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -39,6 +42,7 @@ function DropdownMenuContent({
         side={side}
         sideOffset={sideOffset}>
         <MenuPrimitive.Popup
+          ref={morphRef}
           data-slot="dropdown-menu-content"
           className={cn(
             "responsibility-dropdown-menu z-[150] max-h-(--available-height) w-(--anchor-width) min-w-32 max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-surface-raised p-1 text-ink shadow-md outline-none transition-opacity duration-100 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none",

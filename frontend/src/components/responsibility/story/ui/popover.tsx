@@ -3,14 +3,16 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@/components/responsibility/utils"
+import { useMorphRef } from "@/lib/morph"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
-}
+// Forwards its ref so a HoverLabel (tooltip) can wrap the trigger and anchor to it.
+const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverPrimitive.Trigger.Props>(function PopoverTrigger(props, ref) {
+  return <PopoverPrimitive.Trigger ref={ref} data-slot="popover-trigger" {...props} />
+})
 
 function PopoverContent({
   className,
@@ -18,13 +20,22 @@ function PopoverContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  morph = false,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
-  const popupRef = React.useRef<HTMLDivElement>(null)
+  > & {
+    /** Grow out of the control that opened it (lib/morph.js). */
+    morph?: boolean
+  }) {
+  const popupRef = React.useRef<HTMLDivElement | null>(null)
+  const morphRef = useMorphRef(morph)
+  const setPopup = React.useCallback((node: HTMLDivElement | null) => {
+    popupRef.current = node
+    morphRef(node)
+  }, [morphRef])
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -35,7 +46,7 @@ function PopoverContent({
         className="responsibility-layer responsibility-story-layer isolate z-[160]"
       >
         <PopoverPrimitive.Popup
-          ref={popupRef}
+          ref={setPopup}
           data-slot="popover-content"
           initialFocus={openType => openType === "keyboard" ? true : popupRef.current}
           className={cn(

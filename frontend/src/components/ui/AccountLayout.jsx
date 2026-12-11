@@ -6,13 +6,14 @@ import Icon from '@/components/icons/Icon.jsx';
 import { mdiClose, mdiHome, mdiMenu } from '@mdi/js';
 import { useViewNavigate } from "../../hooks/useViewNavigate";
 import { useInputMode } from "../../hooks/useInputMode";
-import { animateStageElement } from "../../lib/motion";
+import { EASE_OUT, animateSwapElement } from "../../lib/motion";
 import BrandWordmark from './BrandWordmark';
 import AppRail, { AppNavMenu, RAIL_PANEL_CORNERS } from './AppRail';
 import { useAuth } from '@clerk/clerk-react';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../responsibility/story/ui/breadcrumb';
 import { Button as ReviewButton } from '../responsibility/ui/button';
 import './account-pane.css';
+import './spring-motion.css';
 
 /** @param {{ items: string[], selected: number, onSelect: (index: number) => void, title?: string, children?: import("react").ReactNode, headerActions?: import("react").ReactNode, startOnContent?: boolean }} props */
 const AccountLayout = ({ items, selected, onSelect, title, children, headerActions = null, startOnContent = false }) => {
@@ -57,10 +58,31 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
         headingAnimRef.current?.cancel();
         bodyAnimRef.current?.cancel();
 
+        // The Liquid Glass swap: the title clears out of a blur, then the section rises in 60 ms behind it.
         const dir = selected > prev.selected ? 1 : -1;
-        headingAnimRef.current = animateStageElement(headingRef.current, { y: dir * 6, duration: 180 });
-        bodyAnimRef.current = animateStageElement(sectionBodyRef.current, { y: dir * 10, duration: 210 });
+        headingAnimRef.current = animateSwapElement(headingRef.current, { y: dir * 6, blur: 6, duration: 300 });
+        bodyAnimRef.current = animateSwapElement(sectionBodyRef.current, { y: dir * 16, duration: 320, delay: 60, easing: EASE_OUT });
     }, [selected, location.pathname, menuOpen]);
+
+    // sm+ side panel: one indicator slides (on a spring, see spring-motion.css) to the selected section.
+    const panelListRef = useRef(null);
+    const indicatorRef = useRef(null);
+    useLayoutEffect(() => {
+        const list = panelListRef.current, indicator = indicatorRef.current;
+        if (!list || !indicator) return undefined;
+        const place = () => {
+            const item = list.querySelector('[data-active]');
+            if (!item || !item.offsetHeight) { indicator.removeAttribute('data-ready'); return; }
+            indicator.style.height = `${item.offsetHeight}px`;
+            indicator.style.transform = `translateY(${item.offsetTop}px)`;
+            // Appear in place first; transitions only apply once it has a position.
+            if (!indicator.hasAttribute('data-ready')) requestAnimationFrame(() => indicator.setAttribute('data-ready', ''));
+        };
+        place();
+        const observer = new ResizeObserver(place);
+        observer.observe(list);
+        return () => observer.disconnect();
+    }, [selected, items.length]);
 
     useEffect(() => {
         if (inputMode === "keyboard") {
@@ -77,7 +99,8 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
     // The section list in two dresses. Phones show it full screen on the page
     // itself; sm+ shows it in the side panel, styled like the rail it sits against.
     const sectionList = (inPanel) => (
-        <ul className="flex w-full flex-col items-start gap-1">
+        <ul ref={inPanel ? panelListRef : undefined} data-indicator={inPanel || undefined} className={`flex w-full flex-col items-start gap-1 ${inPanel ? "account-section-list relative" : ""}`}>
+            {inPanel && <li aria-hidden="true" ref={indicatorRef} className="account-section-indicator" />}
             {items.map((item, i) => (
                 <li key={i} className="w-full max-w-full">
                     <ReviewButton variant="ghost" size="sm"
@@ -86,7 +109,7 @@ const AccountLayout = ({ items, selected, onSelect, title, children, headerActio
                         aria-current={selected === i ? "true" : undefined}
                         data-active={selected === i || undefined}
                         className={inPanel
-                            ? "group flex w-full cursor-pointer select-none items-center justify-start account-squircle-control px-4 py-2 text-left text-ink outline-none hover:bg-surface-muted data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
+                            ? "group flex w-full cursor-pointer select-none items-center justify-start account-squircle-control px-4 py-2 text-left text-ink outline-none hover:bg-transparent dark:hover:bg-transparent data-[active]:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
                             : `flex w-full cursor-pointer select-none items-center justify-start account-squircle-control px-4 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.99] ${selected === i ? "bg-surface-muted text-ink" : "text-ink active:bg-surface-muted/60"}`}
                     >
                         <span className={`block break-words font-semibold leading-snug ${inPanel

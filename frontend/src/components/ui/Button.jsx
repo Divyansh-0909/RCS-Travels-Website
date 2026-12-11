@@ -13,7 +13,7 @@ export const ActionControl = forwardRef(function ActionControl({ icon = false, l
       disabled={disabled || loading}
       aria-busy={loading || props["aria-busy"] || undefined}
       data-size="action"
-      className={`control-button inline-flex min-h-12 min-w-12 items-center gap-2 whitespace-normal break-words py-3 ${icon ? "px-3" : "px-6"} text-base leading-6 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed motion-reduce:transition-none ${className}`}
+      className={`control-button inline-flex min-h-(--control-compact-size) min-w-(--control-compact-size) items-center gap-2 whitespace-normal break-words py-0 ${icon ? "px-0" : "px-3"} text-sm leading-5 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed motion-reduce:transition-none ${className}`}
     />
   );
 });
@@ -124,7 +124,7 @@ const Button = ({ prop = {}, className = "", children, onClick, containerRef, st
         onClick={onClick}
         disabled={isDisabled}
         className={`${isAction ? "" : "control-button"} ${prop.innerClassName ?? ""}
-          flex w-full items-center whitespace-normal break-words ${isAction ? "" : "min-h-10 py-2.5"} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+          flex w-full items-center whitespace-normal break-words ${isAction ? "" : "min-h-(--control-compact-size) py-2 text-sm leading-5"} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
           ${prop.innerClassName ? "" : (isDropdown ? "justify-start" : "justify-center")}
           rounded-[inherit] outline-none
           focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus

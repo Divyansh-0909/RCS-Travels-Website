@@ -33,11 +33,11 @@ const RoutePanel = ({ pickup, drop, className = "", size = "md", header, childre
             {header && (
                 <>
                     <div className="w-full">{header}</div>
-                    <div className="w-full h-px bg-[var(--foreground)]/10 my-3 sm:my-4" />
+                    <div className="w-full h-px bg-[var(--ink)]/10 my-3 sm:my-4" />
                 </>
             )}
             <div className="grid grid-cols-[12px_1fr] gap-x-3 w-full">
-                <div className={`${dotOffset} w-3 h-3 rounded-full bg-[var(--foreground)] shrink-0`} />
+                <div className={`${dotOffset} w-3 h-3 rounded-full bg-[var(--ink)] shrink-0`} />
                 <div className="pb-3">
                     <Address {...from} size={size} />
                 </div>
@@ -48,7 +48,7 @@ const RoutePanel = ({ pickup, drop, className = "", size = "md", header, childre
             </div>
             {children && (
                 <>
-                    <div className="w-full h-px bg-[var(--foreground)]/10 my-3 sm:my-4" />
+                    <div className="w-full h-px bg-[var(--ink)]/10 my-3 sm:my-4" />
                     <div className="w-full flex flex-col gap-2">{children}</div>
                 </>
             )}

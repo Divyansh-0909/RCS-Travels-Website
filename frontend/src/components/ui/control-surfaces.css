@@ -2,6 +2,9 @@
 :root {
   --control-compact-size: 2.25rem;
   --control-target-size: 2.75rem;
+  /* The Responsibility Review search width (its 30rem toolbar less Filter and Refresh).
+     Every account search field uses it from desktop width up, focused or not. */
+  --control-search-width: 24.5rem;
   --control-layer-nested-popover: 180;
   --control-layer-dialog-overlay: 190;
   --control-layer-dialog: 200;
@@ -68,22 +71,19 @@
   }
 }
 
-@media (1024px <= width < 1600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html[data-input-mode="pointer"] .control-search-expand {
-    transition: inline-size var(--duration-feedback) var(--ease-feedback);
-  }
-}
 
-/* Compact faces share a 44px hit area, with room between adjacent controls. */
+/* Compact faces share a 44px hit area, with room between adjacent controls.
+   Fields beside compact buttons (the list search) take the same face and hit area. */
 .compact-action,
 .compact-icon-action,
 .account-pane .account-pane__tool,
 .list-filter-icon,
-.list-filter-count {
+.list-filter-count,
+.account-pane__search {
   position: relative;
 }
 
-:is(.compact-action, .compact-icon-action, .account-pane__tool, .list-filter-icon, .list-filter-count)::before {
+:is(.compact-action, .compact-icon-action, .account-pane__tool, .list-filter-icon, .list-filter-count, .account-pane__search)::before {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;
@@ -92,10 +92,29 @@
   transform: translate(-50%, -50%);
 }
 
+/* Every 36px button keeps the same 44px tap area on touch screens. In the components
+   layer, so a caller's own position or ::before utility still wins. */
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot="button"]:is([data-size="default"], [data-size="sm"], [data-size="lg"], [data-size="icon"], [data-size="icon-lg"]), button[data-size="action"]) {
+      position: relative;
+    }
+
+    :is([data-slot="button"]:is([data-size="default"], [data-size="sm"], [data-size="lg"], [data-size="icon"], [data-size="icon-lg"]), button[data-size="action"])::before {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, var(--control-target-size));
+      height: max(100%, var(--control-target-size));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 .compact-action {
   min-height: var(--control-compact-size);
   min-width: var(--control-target-size);
-  padding: .5rem .75rem;
+  padding: 0 .75rem;
 }
 
 .compact-icon-action {

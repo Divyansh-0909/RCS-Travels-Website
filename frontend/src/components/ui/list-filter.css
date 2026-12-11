@@ -9,8 +9,9 @@
 .account-pane .list-filter-count[data-slot] [data-slot=badge] { min-width: 0; min-height: 0; padding: 0; background: none; color: inherit; font-size: .875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .account-pane :is(.list-filter-icon, .list-filter-count) svg { width: 16px; height: 16px; }
 
-/* Text and date fields match the panel's select triggers. */
-.responsibility-story-layer .case-filter-popover .case-filter-input { min-height: var(--control-target-size); padding: .5rem .75rem; font-size: .875rem; line-height: 1.25rem; border-radius: 8px; }
+/* Text, date and select fields share the compact height of the panel's Reset and Apply buttons. */
+.responsibility-story-layer .case-filter-popover :is(.case-filter-input, .case-filter-select[data-slot=select-trigger]) { height: var(--control-compact-size); min-height: var(--control-compact-size); padding-block: 0; }
+.responsibility-story-layer .case-filter-popover .case-filter-input { padding-inline: .75rem; font-size: .875rem; line-height: 1.25rem; border-radius: 8px; }
 :root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-input:not(:disabled) { background: var(--input-background); border-color: var(--input-border); }
 :root[data-theme] .responsibility-story-layer .case-filter-popover .case-filter-input:not(:disabled):focus { border-color: var(--input-focus-border); }
 

@@ -211,15 +211,7 @@ html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-stor
 html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup)[data-ending-style] { transform: translateY(-4px) scale(.97); transition-duration: 130ms; }
 html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup)[data-side=top][data-ending-style] { transform: translateY(4px) scale(.97); transition-duration: 130ms; }
 :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu, .case-suggestions, .case-filter-popover, .choice-info-popup)[data-ending-style] { pointer-events: none; }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content] { opacity: 1; transform: scale(1); transform-origin: var(--transform-origin); transition-property: opacity, transform; transition-duration: 0ms; transition-timing-function: var(--ease-feedback); }
-html[data-input-mode=pointer] :is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content] { transition-duration: 140ms; }
-html[data-input-mode=pointer] :is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-ending-style] { transition-duration: 100ms; }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content]:is([data-starting-style], [data-ending-style]) { opacity: 0; transform: translateY(4px) scale(.97); }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-side=bottom]:is([data-starting-style], [data-ending-style]) { transform: translateY(-4px) scale(.97); }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-side=left]:is([data-starting-style], [data-ending-style]) { transform: translateX(4px) scale(.97); }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-side=right]:is([data-starting-style], [data-ending-style]) { transform: translateX(-4px) scale(.97); }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-ending-style] { pointer-events: none; transform: scale(.97); }
-:is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content][data-instant] { transition-duration: 0ms !important; }
+/* Tooltip motion lives in components/ui/hover-label.css (the shared HoverLabel pill). */
 html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-story-layer) :where(.responsibility-dropdown-menu [role^=menuitem], .case-suggestions [role=option], .case-filter-popover .case-filter-body > *, .choice-info-popup .level-info dl > div, .choice-info-popup .level-info-policy, .choice-info-popup .level-info-link) { opacity: 1; transform: none; transition-property: opacity, transform; transition-duration: 180ms; transition-timing-function: var(--ease-feedback); }
 html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu [role^=menuitem], .case-suggestions [role=option], .case-filter-popover .case-filter-body > *, .choice-info-popup .level-info dl > div):nth-child(2) { transition-delay: 24ms; }
 html[data-input-mode=pointer] :where(.responsibility-story, .responsibility-story-layer) :is(.responsibility-dropdown-menu [role^=menuitem], .case-suggestions [role=option], .case-filter-popover .case-filter-body > *, .choice-info-popup .level-info dl > div):nth-child(3) { transition-delay: 48ms; }
@@ -395,8 +387,9 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
   background-color: var(--review-option-highlight);
   color: var(--ink);
 }
+/* Suggestions open while typing, often under a resting pointer: they take hover only once the pointer moves over them. */
 @media (hover: hover) and (pointer: fine) {
-  :root[data-theme] :is(.responsibility-story-layer .case-suggestions, .responsibility-story-layer .responsibility-dropdown-menu, .responsibility-story-layer.responsibility-select-content) :is([role=option], [role=menuitemradio]):hover:not([data-disabled]) {
+  :root[data-theme] :is(.responsibility-story-layer .case-suggestions[data-pointer-moved], .responsibility-story-layer .responsibility-dropdown-menu, .responsibility-story-layer.responsibility-select-content) :is([role=option], [role=menuitemradio]):hover:not([data-disabled]) {
     background-color: var(--review-option-highlight);
     color: var(--ink);
   }
@@ -455,10 +448,10 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 }
 @media (max-width:639px) {
   :where(.responsibility-story, .responsibility-story-layer) .case-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-  :where(.responsibility-story, .responsibility-story-layer) .case-toolbar > div.relative { grid-column: 1 / -1; }
+  :where(.responsibility-story, .responsibility-story-layer) .case-toolbar > .case-search { grid-column: 1 / -1; }
   :where(.responsibility-story, .responsibility-story-layer) .case-toolbar > button { justify-self: start; }
   :where(.responsibility-story, .responsibility-story-layer) .case-toolbar .case-refresh { grid-column: 2; justify-self: end; }
-  :where(.responsibility-story, .responsibility-story-layer) .case-toolbar[data-case-open=true] > div.relative { grid-column: 1; }
+  :where(.responsibility-story, .responsibility-story-layer) .case-toolbar[data-case-open=true] > .case-search { grid-column: 1; }
   :where(.responsibility-story, .responsibility-story-layer) .case-toolbar[data-case-open=true] .case-refresh { grid-row: 1; }
   :where(.responsibility-story, .responsibility-story-layer) .case-table-frame :is([data-column=booking], [data-column=reporter]) { display: none; }
   :where(.responsibility-story, .responsibility-story-layer) .case-table-frame :is(th, td) { padding: .75rem .5rem; }
@@ -520,6 +513,25 @@ html[data-input-mode=keyboard] :where(.responsibility-story, .responsibility-sto
 /* From tablet width up the other columns stay on one line; only the case ID gives way. */
 @media (min-width: 768px) {
   .responsibility-story .case-table-frame :is(th, td):not([data-column=id]) { white-space: nowrap; }
+}
+/* Fixed column widths from tablet up, so the loading rows and the loaded rows share
+   one set of columns and nothing jumps sideways when cases arrive or a page changes.
+   The widths are the loaded table's own proportions; a value too long for its column
+   is cut with an ellipsis instead of widening it. */
+@media (min-width: 768px) {
+  .responsibility-story .case-table-frame table { table-layout: fixed; }
+  .responsibility-story .case-table-frame :is(th, td):not([data-column=id]) { overflow: hidden; text-overflow: ellipsis; }
+  .responsibility-story .case-table-frame [data-column=id] { width: 46%; }
+  .responsibility-story .case-table-frame [data-column=status] { width: 17%; }
+  .responsibility-story .case-table-frame [data-column=reporter] { width: 20%; }
+  .responsibility-story .case-table-frame [data-column=opened] { width: 17%; }
+}
+@media (min-width: 1024px) {
+  .responsibility-story .case-table-frame [data-column=id] { width: 40%; }
+  .responsibility-story .case-table-frame [data-column=status] { width: 14%; }
+  .responsibility-story .case-table-frame [data-column=booking] { width: 14%; }
+  .responsibility-story .case-table-frame [data-column=reporter] { width: 17%; }
+  .responsibility-story .case-table-frame [data-column=opened] { width: 15%; }
 }
 
 .responsibility-story .account-messages:focus-visible { outline: 2px solid var(--input-focus-border); outline-offset: 4px; border-radius: .5rem; }
@@ -698,6 +710,11 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 :where(.responsibility-story, .responsibility-story-layer) .chapter-actions-inner > .acknowledge { margin: 0 0 0 auto; min-height: 0; padding: 0; align-items: center; }
 :where(.responsibility-story, .responsibility-story-layer) .chapter-actions-inner > .acknowledge [data-slot=checkbox] { margin-top: 0; }
 .responsibility-story .chapter-actions-inner > .acknowledge + .primary-action { margin-left: 0; }
+/* The step button's label changes each step (View timeline, Earlier reviews, Your decision,
+   Save decision). One minimum width that fits them keeps its left edge from jumping. */
+@media (min-width: 761px) {
+  .responsibility-story .chapter-actions .primary-action { min-inline-size: 9.5rem; justify-content: center; }
+}
 @media (max-width: 639px) {
   :where(.responsibility-story, .responsibility-story-layer) .chapter-actions-inner > .acknowledge { order: -1; flex-basis: 100%; margin: 0; }
 }
@@ -800,9 +817,15 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
     margin-inline-start: auto;
   }
 
-  .responsibility-story .case-header-row .case-toolbar:has(> .case-search:focus-within) {
-    inline-size: clamp(32rem, calc(20vw + 16rem), 36rem);
-  }
+}
+/* An open case drops the Filter button. The toolbar gives up that button and its gap
+   (2.25rem + .5rem) instead of handing them to the search, so the right-aligned
+   Refresh button and search keep their place when a case opens or closes. */
+@media (min-width: 640px) {
+  .responsibility-story .case-header-row .case-toolbar[data-case-open=true] { flex-basis: calc(30rem - 2.75rem); }
+}
+@media (1024px <= width < 1600px) and (hover: hover) and (pointer: fine) {
+  .responsibility-story .case-header-row .case-toolbar[data-case-open=true] { inline-size: calc(30rem - 2.75rem); }
 }
 
 /* Step tabs: the four review steps as a row of tabs above the step heading, replacing the side rail. */
@@ -944,14 +967,13 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
    smaller plain radii stay, so nothing turns into circles or pills. True circles
    (dots, radios, avatars, pills) are left round. */
 @supports (corner-shape: squircle) {
-  :is(.responsibility-story, .responsibility-story-layer), :is(.responsibility-story, .responsibility-story-layer) *:not(.rounded-full, .event-dot, .case-suggestion-thumb, .choice-radio, .choice-info, .history-mark, .review-step-number, .review-check-mark, .ride-route-track > *, .pickup-timing, .skeleton-bone[data-shape=circle], .skeleton-bone[data-shape=pill]) { corner-shape: squircle; }
+  :is(.responsibility-story, .responsibility-story-layer), :is(.responsibility-story, .responsibility-story-layer) *:not(.rounded-full, .event-dot, .case-suggestion-thumb, .choice-radio, .choice-info, .history-mark, .review-step-number, .review-check-mark, .ride-route-track > *, .pickup-timing, .skeleton-bone[data-shape=circle], .skeleton-bone[data-shape=pill], .hover-label) { corner-shape: squircle; }
   .responsibility-story { --review-frame-radius: 2.5rem; }
   :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=button], [data-slot=input], [data-slot=textarea], [data-slot=select-trigger], [data-slot=accordion-trigger], [data-slot=collapsible-trigger], [data-slot=trace-collapsible-trigger], [data-slot=tabs-trigger], [data-slot=bubble], [data-slot=alert], .review-nav li button):not(.rounded-full) { border-radius: 1.125rem; }
   :is(.responsibility-story, .responsibility-story-layer) [data-slot=tabs-list]:not(.rounded-none) { border-radius: 1.375rem; }
   :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=popover-content], [data-slot=select-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=combobox-content]) { border-radius: 1.25rem; }
   :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=select-item], [data-slot=dropdown-menu-item], [data-slot=dropdown-menu-radio-item], [data-slot=dropdown-menu-checkbox-item], [data-slot=dropdown-menu-sub-trigger], [data-slot=case-suggestion-viewport], [role=option]) { border-radius: .875rem; }
   :is(.responsibility-story, .responsibility-story-layer) :is([data-slot=dialog-content], [data-slot=card], [data-slot=frame-panel]) { border-radius: 2.5rem; }
-  :is(.responsibility-story, .responsibility-story-layer) [data-slot=tooltip-content] { border-radius: .75rem; }
   :is(.responsibility-story, .responsibility-story-layer) [data-slot=checkbox] { border-radius: .375rem; }
   /* Bordered cards inside panels (decision choices, driver/rider accounts, notices) take the control radius. */
   :root .responsibility-story :is(.choice-card, .gap-notice) { border-radius: 1.125rem; }
@@ -1157,9 +1179,9 @@ html[data-input-mode=pointer] .responsibility-story .choice-cards:not(:disabled)
 }
 
 .responsibility-story .case-search-field {
-  height: auto;
-  min-height: var(--control-target-size);
-  padding: .5rem 2.75rem .5rem 2.125rem;
+  height: var(--control-compact-size);
+  min-height: var(--control-compact-size);
+  padding: 0 2.75rem 0 2.125rem;
   line-height: 1.25rem;
   font-size: 1rem;
 }
